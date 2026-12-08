@@ -258,6 +258,7 @@ body{transition:background-color .4s}
 .cdet summary{cursor:pointer;padding:8px 0;font:600 18px/1.2 var(--disp);text-transform:uppercase}
 .cdet summary small{display:block;font:400 13px var(--text);text-transform:none;color:var(--mute);margin-top:2px}
 .cdet[open] summary{color:var(--blue)}
+.ours{color:var(--orange);margin-right:6px}
 .cbody{padding:2px 0 12px}
 .cbody .hq{margin-top:8px}
 #mkp .cform{margin:0}
@@ -283,7 +284,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261208-4";
+const BUILD="20261208-5";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -867,9 +868,10 @@ function updHost(){
   $("#adjb").textContent=adjust?"Done fixing":"Fix letters";
   $("#tcount").textContent=nT?"("+nT+")":"";
   $("#hteams").innerHTML=nT?Object.entries(G.teams).map(([id,t])=>`<div class="citem"><div><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${tcol(t)};margin-right:8px"></i>${esc(t.name)}</div><button class="linkb" data-act="rm" data-v="${id}" data-arm="Tap again to remove">Remove</button></div>`).join(""):`<p class="mute">Nobody's joined yet.</p>`;
-  $("#ccount").textContent=cardsReady?"("+nC+")":"";
+  const nOurs=Object.values(cards).filter(isOurs).length;
+  $("#ccount").textContent=cardsReady?"("+nC+(nOurs?", "+nOurs+" ★ ours":"")+")":"";
   const used=G?.deckUsed||G?.used||[],canDeal=!!G&&(G.phase==="won"||G.phase==="dead"||(G.phase==="lobby"&&nT>0));
-  const cl=Object.entries(cards).sort((a,b)=>(a[1].n|0)-(b[1].n|0)).map(([id,k])=>`<details class="cdet" data-id="${id}" ${openCards.has(id)?"open":""}><summary>${esc(k.link)}<small>${k.level?"Level "+(k.level|0)+" · ":""}${id===nextUp?"dealt next · ":""}${G?.cardId===id&&G.phase!=="lobby"&&G.phase!=="over"?"in play now":used.includes(id)?"played":"not played yet"}</small></summary>
+  const cl=Object.entries(cards).sort((a,b)=>(a[1].n|0)-(b[1].n|0)).map(([id,k])=>`<details class="cdet" data-id="${id}" ${openCards.has(id)?"open":""}><summary>${isOurs(k)?'<span class="ours" title="One of ours" aria-label="One of ours">★</span>':""}${esc(k.link)}<small>${isOurs(k)?"One of ours · ":""}${k.level?"Level "+(k.level|0)+" · ":""}${id===nextUp?"dealt next · ":""}${G?.cardId===id&&G.phase!=="lobby"&&G.phase!=="over"?"in play now":used.includes(id)?"played":"not played yet"}</small></summary>
     <div class="cbody">${k.clue?`<p class="mute" style="margin:0">Clue: <b style="color:var(--ink)">${esc(k.clue)}</b></p>`:""}<ol class="hq">${(k.q||[]).map((x,i)=>`<li><p>${esc(x)}</p><b>${esc(k.a?.[i])}</b></li>`).join("")}</ol>
     <div class="btns" style="margin-top:12px;align-items:center">${B("deal","Deal this card next",{v:id,cls:"small",dis:!canDeal})}<button class="linkb" data-act="cdel" data-v="${id}" data-arm="Tap again to delete">Delete card</button></div>${canDeal?"":`<p class="mute">${G?(G.phase==="lobby"?"Wait for a team to join first.":"Finish the card in play first."):"Start a game first."}</p>`}</div></details>`).join("")||`<p class="mute">No cards in the box yet.</p>`;
   if(cl!==lastCl){$("#clist").innerHTML=cl;lastCl=cl}
@@ -877,6 +879,8 @@ function updHost(){
   const gu=$("#gameurl");if(gu&&!gu.textContent)gu.textContent=location.origin+location.pathname;
   mkInit();
 }
+/* our own cards: ones Matt asked for, plus any made in the game */
+function isOurs(k){return!!(k&&(k.ours||k.made==="game"))}
 /* card maker */
 const mkCanDeal=()=>!!G&&(G.phase==="won"||G.phase==="dead"||(G.phase==="lobby"&&Object.keys(G.teams||{}).length>0));
 function mkMsg(t){const m=$("#mkmsg");if(m)m.textContent=t||""}
@@ -924,7 +928,7 @@ async function importCards(){
     if(!link||q.length<4||a.length<4||q.some(x=>!x)||a.some(x=>!x)){bad++;continue}
     const id=/^[A-Za-z0-9_-]{1,40}$/.test(String(c.id||""))?String(c.id):"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),had=!!cards[id];
     const data={n:(+c.n>0?+c.n:had?(cards[id].n|0):++n),link,clue:String(c.clue||"").trim().slice(0,80),q,a};
-    const lv=c.level|0;if(lv>=1&&lv<=4)data.level=lv;if(c.made)data.made=String(c.made).slice(0,20);if(+c.at>0)data.at=+c.at;
+    const lv=c.level|0;if(lv>=1&&lv<=4)data.level=lv;if(c.made)data.made=String(c.made).slice(0,20);if(c.ours||(had&&cards[id].ours))data.ours=true;if(+c.at>0)data.at=+c.at;
     try{await db.doc("cards/"+id).set(data);cards[id]=data;had?upd++:add++}catch(e){bad++}
   }
   const parts=[add&&add+" card"+(add===1?"":"s")+" added",upd&&upd+" updated",bad&&bad+" skipped (each card needs a link and four questions and answers)"].filter(Boolean);
