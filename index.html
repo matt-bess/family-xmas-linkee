@@ -98,6 +98,7 @@ label input,label textarea{margin-top:4px;text-transform:none;letter-spacing:0}
 .vc{min-height:52px;padding:8px 12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 17px/1.15 var(--disp);text-transform:uppercase;text-align:left;cursor:pointer}
 .vc small{display:block;font:18px/1.1 var(--hand);text-transform:none;color:var(--mute)}
 .vc.on{border-color:var(--blue);background:#19b0e614;box-shadow:inset 0 0 0 1px var(--blue)}
+.vc.taken{opacity:.45;cursor:not-allowed;border-style:dotted}.vc.taken small{font-family:inherit;font-size:13px;text-transform:none}
 .trow{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
 .trow:first-child{border-top:0;padding-top:2px}
 .tn{display:flex;align-items:center;gap:8px;font:600 20px var(--disp);text-transform:uppercase;flex-wrap:wrap}
@@ -282,7 +283,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261208-3";
+const BUILD="20261208-4";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -450,6 +451,19 @@ function shout(id){
   try{Object.values(AUD).forEach(a=>{a.pause()});const a=aud(v.id);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>speak(v))}catch(e){speak(v)}
 }
 function note(t){$("#note").textContent=t||""}
+/* Preset voices are one per team: the team that picked a voice first keeps it. */
+function voiceOwners(){const o={};for(const[id,t]of Object.entries(teams)){const v=t?.voice;if(!v||v==="own"||!VOICES.some(x=>x.id===v))continue;const ts=+(t.vat||t.at||0);
+  if(!o[v]||ts<o[v].ts||(ts===o[v].ts&&id<o[v].id))o[v]={id,ts,name:clip(t.name)}}return o}
+const takenBy=v=>{if(!v||v==="own")return null;const o=voiceOwners()[v];return o&&o.id!==me?.id?o:null};
+let voiceFixing=false;
+function fixVoice(){
+  if(voiceFixing||!teamsReady||role!=="team"||!takenBy(voice))return;
+  const free=VOICES.find(x=>!takenBy(x.id)),old=VOICES.find(x=>x.id===voice),tk=takenBy(voice);
+  const nv=free?free.id:(AUD.own?"own":null);if(!nv)return;
+  voice=nv;LS.set("lk_voice",voice);
+  if(me&&teams[me.id]){voiceFixing=true;me.voice=nv;LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:nv,vat:Date.now()}).catch(()=>{}).finally(()=>{voiceFixing=false})}
+  setTimeout(()=>vnote((old?.name||"That voice")+" was taken by "+tk.name+", so you've got "+(VOICES.find(x=>x.id===nv)?.name||"your own voice")+" instead. Tap another to change."),0);
+}
 function vnote(t,ok){note("");const els=document.querySelectorAll(".vnote");if(!els.length){note(t);return}els.forEach(e=>{e.textContent=t||"";e.classList.toggle("ok",!!ok)})}
 
 /* boot: Firebase sign-in, family code, then the game */
@@ -663,7 +677,10 @@ function draw(){
   if(key==="wait")return;
   if(built!==key){built=key;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;app.innerHTML=VIEWS[key]()}
   $("#who").innerHTML=role&&key!=="gate"?`<span>${role==="host"?"Question master":role==="board"?"Scoreboard":me?esc(me.name):"Team"}</span><button class="linkb" data-act="change">Change</button>`:"";
-  document.querySelectorAll(".vc").forEach(b=>{b.classList.toggle("on",b.dataset.v===voice);b.setAttribute("aria-pressed",b.dataset.v===voice)});
+  fixVoice();
+  document.querySelectorAll(".vc").forEach(b=>{b.classList.toggle("on",b.dataset.v===voice);b.setAttribute("aria-pressed",b.dataset.v===voice);
+    const pv=VOICES.find(x=>x.id===b.dataset.v);if(!pv)return;const tk=takenBy(pv.id),sm=b.querySelector("small"),txt=tk?"Taken by "+tk.name:pv.tag;
+    b.classList.toggle("taken",!!tk);b.setAttribute("aria-disabled",tk?"true":"false");if(sm&&sm.textContent!==txt)sm.textContent=txt});
   document.body.dataset.role=key;
   const tc=key==="team"&&me?tcol(me):key==="join"?TEAMCOL[+(document.querySelector("input[name=tc]:checked")?.value||0)]:null;
   if(tc!==curTint){curTint=tc;setTint(tc)}
@@ -949,7 +966,8 @@ app.addEventListener("submit",async e=>{
     const name=clip($("#tname").value.trim()),col=+(document.querySelector("input[name=tc]:checked")?.value||0);
     if(!name.trim())return;
     const id=getTid();
-    try{await db.doc("teams/"+id).set({name,col,voice,at:Date.now()});me={id,name,col,voice};LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw()}
+    const tk=takenBy(voice);if(tk){vnote(VOICES.find(x=>x.id===voice)?.name+" is taken by "+tk.name+". Pick another voice.");return}
+    try{const now=Date.now();await db.doc("teams/"+id).set({name,col,voice,vat:now,at:now});me={id,name,col,voice};LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw()}
     catch(err){note(err?.code==="permission-denied"?"This phone isn't let in any more. Reload the page and type the family code.":"Couldn't join. Try again.")}
   }
 });
@@ -962,8 +980,9 @@ document.addEventListener("click",async e=>{
     case"role":role=v;LS.set("lk_role",role);if(role==="host")hostSubs();break;
     case"change":role=null;LS.set("lk_role",null);break;
     case"tab":tab=v;LS.set("lk_tab",tab);break;
-    case"voice":voice=v;LS.set("lk_voice",voice);shout(v);
-      if(me&&built==="team"){me.voice=v;LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:v}).catch(()=>{})}break;
+    case"voice":{const tk=takenBy(v);if(tk){vnote((VOICES.find(x=>x.id===v)?.name||"That voice")+" is taken by "+tk.name+". Pick another.");return}
+      voice=v;LS.set("lk_voice",voice);shout(v);vnote("");
+      if(me&&built==="team"){me.voice=v;LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:v,vat:Date.now()}).catch(()=>{})}break}
     case"grabclip":grabClip();return;
     case"ownpick":{const fi=b.closest("form,section")?.querySelector(".ownfile")||document.querySelector(".ownfile");if(fi)fi.click();return}
     case"ownvoice":{if(!AUD.own){const fi=b.closest("form,section")?.querySelector(".ownfile")||document.querySelector(".ownfile");if(fi)fi.click();return}
@@ -972,7 +991,7 @@ document.addEventListener("click",async e=>{
     case"buzz":if(!G||!me)return;shout(voice);myBuzz=G.round;myBuzzAt=Date.now();setTimeout(draw,6500);draw();
       try{await db.doc("buzzes/"+me.id).set({round:G.round,at:Date.now()})}catch(err){myBuzz=null;note("Your buzz didn't send. Try again.")}break;
     case"leave":if(me)db.doc("teams/"+me.id).delete().catch(()=>{});me=null;LS.set("lk_team",null);break;
-    case"rejoin":if(me)db.doc("teams/"+me.id).set({name:me.name,col:me.col|0,voice,at:Date.now()}).catch(()=>note("Couldn't rejoin."));break;
+    case"rejoin":if(me){const now=Date.now();db.doc("teams/"+me.id).set({name:me.name,col:me.col|0,voice,vat:now,at:now}).catch(()=>note("Couldn't rejoin."))}break;
     case"ask":{const[type,letter,target]=v.split("|");ask={type,letter,target};askSel=null;break}
     case"tno":ask=null;askSel=null;break;
     case"give":{if(!ask||!askSel||!me)return;const need=ask.type==="swap"?3:2,n=spareList(G?.teams?.[me.id]?.c||blank()).length,i=+v;if(n===need)return;
