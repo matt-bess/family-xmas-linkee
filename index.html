@@ -369,29 +369,71 @@ function b64(u8){let t="";for(let i=0;i<u8.length;i+=0x8000)t+=String.fromCharCo
 function wav16(x,sr){const n=x.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Uint8Array(buf)}
+let pendingClip=null;
 async function handleOwn(f){
   if(!f)return;if(f.size>80*1024*1024){note("That file's too big. Keep the clip to a few seconds.");return}
-  note("Getting your clip ready…");
+  note("Getting your clip ready…");pendingClip=null;
+  let mono,sr;
   try{
     ac=ac||new(window.AudioContext||window.webkitAudioContext)();
     const ab=await f.arrayBuffer();
     const buf=await new Promise((res,rej)=>{const r=ac.decodeAudioData(ab,res,rej);if(r&&r.then)r.then(res,rej)});
-    const sr=buf.sampleRate,len=buf.length,ch=buf.numberOfChannels,mono=new Float32Array(len);
+    sr=buf.sampleRate;const len=buf.length,ch=buf.numberOfChannels;mono=new Float32Array(len);
     for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)mono[i]+=d[i]/ch}
+  }catch(e){
+    /* Some phones (iPhone videos especially) can't decode the file directly: play it silently instead, from a fresh tap. */
+    pendingClip=f;
+    const n=$("#note");n.textContent="Nearly there: ";const b=document.createElement("button");b.className="linkb";b.dataset.act="grabclip";b.textContent="tap here to use the sound from your clip";n.append(b);
+    return;
+  }
+  await finishClip(mono,sr);
+}
+function grabClip(){
+  const f=pendingClip;if(!f)return;pendingClip=null;
+  let url=null,el=null,src=null,sp=null,g=null,done=false;
+  const chunks=[];let got=0;
+  const fail=()=>{if(done)return;done=true;cleanup();note("Couldn't get the sound out of that clip. Try filming it again, or pick a different clip.")};
+  const cleanup=()=>{try{el&&el.pause()}catch(e){}try{src&&src.disconnect();sp&&sp.disconnect();g&&g.disconnect()}catch(e){}if(url)URL.revokeObjectURL(url)};
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();try{ac.resume?.()}catch(e){}
+    url=URL.createObjectURL(f);el=document.createElement("video");
+    el.setAttribute("playsinline","");el.playsInline=true;el.preload="auto";el.src=url;
+    src=ac.createMediaElementSource(el);sp=ac.createScriptProcessor(4096,2,1);g=ac.createGain();g.gain.value=0;
+    sp.onaudioprocess=e=>{if(done||el.paused)return;const ib=e.inputBuffer,len=ib.length,ch=ib.numberOfChannels,m=new Float32Array(len);
+      for(let c=0;c<ch;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)m[i]+=d[i]/ch}chunks.push(m);got+=len};
+    src.connect(sp);sp.connect(g);g.connect(ac.destination);
+  }catch(e){fail();return}
+  note("Listening to your clip…");
+  const finish=async()=>{if(done)return;done=true;cleanup();
+    const mono=new Float32Array(got);let o=0;for(const c of chunks){mono.set(c,o);o+=c.length}
+    if(got<ac.sampleRate*.3){note("Couldn't get the sound out of that clip. Try filming it again, or pick a different clip.");return}
+    await finishClip(mono,ac.sampleRate)};
+  let p;try{p=el.play()}catch(e){fail();return}
+  Promise.resolve(p).then(()=>{
+    const stop=setTimeout(finish,7000);
+    const t=setInterval(()=>{if(done){clearInterval(t);clearTimeout(stop);return}
+      if(el.ended||el.currentTime>=Math.min(isFinite(el.duration)&&el.duration>0?el.duration:4,4)||got>=ac.sampleRate*4){clearInterval(t);clearTimeout(stop);finish()}},100);
+  },fail);
+}
+async function finishClip(mono,sr){
+  let data;
+  try{
+    const len=mono.length;
     let peak=0;for(let i=0;i<len;i++){const a=Math.abs(mono[i]);if(a>peak)peak=a}
-    if(peak<.01)throw new Error("silent");
+    if(peak<.01){note("That clip sounds silent. Try again, a bit louder.");return}
     const th=peak*.08;let st=0;while(st<len&&Math.abs(mono[st])<th)st++;st=Math.max(0,st-Math.round(sr*.05));
     let en=Math.min(len,st+Math.round(sr*2.5)),e2=en;while(e2>st&&Math.abs(mono[e2-1])<th)e2--;en=Math.min(en,e2+Math.round(sr*.15));
     const OUT=16000,k=Math.max(1,Math.round(sr/OUT)),n=Math.max(1,Math.floor((en-st)*OUT/sr)),y=new Float32Array(n),ps=new Float64Array(en-st+1);
     for(let i=st;i<en;i++)ps[i-st+1]=ps[i-st]+mono[i];
     let pk=0;for(let i=0;i<n;i++){const c=Math.floor(i*sr/OUT),a=Math.max(0,c-(k>>1)),b=Math.min(en-st,a+k);y[i]=(ps[b]-ps[a])/Math.max(1,b-a);pk=Math.max(pk,Math.abs(y[i]))}
     const g=.95/(pk||1),fade=Math.round(OUT*.01);for(let i=0;i<n;i++){let v=y[i]*g;if(i<fade)v*=i/fade;if(n-i<fade)v*=(n-i)/fade;y[i]=v}
-    const data=b64(wav16(y,OUT));
-    await db.doc("voices/"+getTid()).set({wav:data,at:Date.now()});
-    setOwn(data);voice="own";LS.set("lk_voice","own");
-    if(me&&built==="team"){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"}).catch(()=>{})}
-    note("Got it! That's your LINKEE voice now. Tap Our own voice to hear it.");shout("own");draw();
-  }catch(e){note(e?.message==="silent"?"That clip sounds silent. Try again, a bit louder.":"Couldn't use that clip. Try filming a short video or recording a voice memo instead.")}
+    data=b64(wav16(y,OUT));
+  }catch(e){note("Couldn't use that clip. Try filming a short video instead.");return}
+  try{await db.doc("voices/"+getTid()).set({wav:data,at:Date.now()})}
+  catch(e){note(e?.code==="permission-denied"?"This phone isn't let in any more. Reload the page and type the family code.":"Couldn't save your clip. Check this phone's signal and try again.");return}
+  setOwn(data);voice="own";LS.set("lk_voice","own");
+  if(me&&built==="team"){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"}).catch(()=>{})}
+  note("Got it! That's your LINKEE voice now. Tap Our own voice to hear it.");shout("own");draw();
 }
 function shout(id){
   if(id==="own"){if(AUD.own){try{Object.values(AUD).forEach(a=>{a.pause()});AUD.own.currentTime=0;const p=AUD.own.play();if(p&&p.catch)p.catch(()=>fx("chime"))}catch(e){fx("chime")}return}id="classic"}
@@ -912,6 +954,7 @@ document.addEventListener("click",async e=>{
     case"tab":tab=v;LS.set("lk_tab",tab);break;
     case"voice":voice=v;LS.set("lk_voice",voice);shout(v);
       if(me&&built==="team"){me.voice=v;LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:v}).catch(()=>{})}break;
+    case"grabclip":grabClip();return;
     case"ownpick":{const fi=b.closest("form,section")?.querySelector(".ownfile")||document.querySelector(".ownfile");if(fi)fi.click();return}
     case"ownvoice":{if(!AUD.own){const fi=b.closest("form,section")?.querySelector(".ownfile")||document.querySelector(".ownfile");if(fi)fi.click();return}
       voice="own";LS.set("lk_voice",voice);shout("own");if(me&&built==="team"){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"}).catch(()=>{})}break}
