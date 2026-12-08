@@ -281,6 +281,13 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 </script>
 <script>
 {
+/* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
+const BUILD="20261208-3";
+(async()=>{try{
+  const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
+  const m=t.match(/const BUILD="([^"]+)"/);
+  if(m&&m[1]!==BUILD&&sessionStorage.getItem("lk_upd")!==m[1]){sessionStorage.setItem("lk_upd",m[1]);location.replace(location.pathname+"?v="+m[1]+location.hash)}
+}catch(e){}})();
 const SLOTS=["L","I","N","K","E1","E2"];
 const COL={L:"#19b0e6",I:"#b3238e",N:"#8dc740",K:"#232323",E1:"#f04323",E2:"#46ac4d"};
 const ITEMS={
