@@ -305,7 +305,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261209-2";
+const BUILD="20261209-3";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -417,14 +417,16 @@ function unlockMus(){musUnlocked=true;musMsg="";try{MUS.src=SILENT;const p=MUS.p
   /* a clip revealed before the sound was on plays now, if it was in the last half minute */
   const p=G?.play;if(p&&!p.stop&&p.r===G.round&&Math.abs(Date.now()-(p.at||0))<30000)musSeen="";}
 const musWant=()=>role==="board"||(role==="host"&&hostPlay);
+window.lkMusic=()=>({src:MUS.src.slice(0,90),time:MUS.currentTime,paused:MUS.paused,on:musOn,seen:musSeen,unlocked:musUnlocked,msg:musMsg});
 function musStop(){musOn=-1;try{if(!MUS.paused)MUS.pause()}catch(e){}}
 function musTick(){
   if(!G)return;
   if(!musWant()){if(musOn>=0)musStop();return}
   if(musOn>=0&&(G.round!==musR||G.phase==="lobby"||G.phase==="over"))musStop();
-  const p=G.play;if(!p)return;
-  const key=p.r+":"+p.n;
+  const p=G.play,key=p?p.r+":"+p.n:"";
+  /* a clip that was already playing when this page opened isn't restarted */
   if(musSeen===null){musSeen=key;return}
+  if(!p)return;
   if(key===musSeen)return;musSeen=key;
   if(p.stop||p.r!==G.round){musStop();return}
   const md=G.media?.[p.i];if(!md||md.k!=="m")return;
@@ -934,7 +936,7 @@ function tradeHTML(){
 /* host */
 function updHost(){
   const nT=Object.keys(G?.teams||{}).length,nC=Object.keys(cards).length;
-  const q=G?.phase==="q"?(!G.shown?"Card's flipped and blank. Reveal question 1 when you're ready.":G.clue?"Clue's out. Wait for a LINKEE, or bin the card.":G.shown===4?"All four questions are up. Reveal the clue if they're stuck.":"Question "+G.shown+" is up. Read it out."):"";
+  const q=G?.phase==="q"?(!G.shown?"Card's flipped and blank. Reveal question 1 when you're ready.":G.clue?"Clue's out. Wait for a LINKEE, or bin the card.":G.shown===4?"All four questions are up. Reveal the clue if they're stuck.":G.kind==="music"?"Clip "+G.shown+" is playing on the scoreboard.":G.kind==="picture"?"Picture "+G.shown+" is up.":"Question "+G.shown+" is up. Read it out."):"";
   $("#hstat").textContent=!gReady?"Connecting…":!G?"No game running. Start one, then each team opens this page and joins.":G.phase==="lobby"?`${nT} team${nT===1?"":"s"} in · ${nC} cards in the box`:G.phase==="back"?"Card "+G.round+" is face down, playing for "+lname(G.letter)+". Flip it when you're ready.":q||statusText();
   let b="";
   if(gReady){if(!G)b=B("start","Start a new game");
