@@ -307,12 +307,15 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261209-5";
+const BUILD="20261209-6";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem("lk_upd")!==m[1]){sessionStorage.setItem("lk_upd",m[1]);location.replace(location.pathname+"?v="+m[1]+location.hash)}
 }catch(e){}})();
+/* every screen follows the question master: if the game was saved by a newer build, reload once to get it */
+const buildNum=b=>{const m=String(b||"").match(/^(\d+)-(\d+)$/);return m?+m[1]*1000+(+m[2]):0};
+function followBuild(b){try{if(buildNum(b)>buildNum(BUILD)&&sessionStorage.getItem("lk_upd")!==b){sessionStorage.setItem("lk_upd",b);location.replace(location.pathname+"?v="+b+location.hash)}}catch(e){}}
 const SLOTS=["L","I","N","K","E1","E2"];
 const COL={L:"#19b0e6",I:"#b3238e",N:"#8dc740",K:"#232323",E1:"#f04323",E2:"#46ac4d"};
 const ITEMS={
@@ -614,6 +617,7 @@ function hostSubs(){
   db.collection("cards").onSnapshot(s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()},()=>{});
 }
 function onData(){
+  if(G?.build)followBuild(G.build);
   if(G?.buzzer&&G.buzzer!==lastBuzzer&&(!(role==="team"&&G.buzzer===me?.id)||lastBuzzer))fx("chime");
   lastBuzzer=G?.buzzer||null;
   if(role==="host")hostTick();
@@ -622,7 +626,7 @@ function onData(){
 
 /* host engine */
 let wq=Promise.resolve();
-function save(){G.v=(G.v|0)+1;const body=JSON.parse(JSON.stringify(G));wq=wq.then(()=>gRef.set(body)).catch(e=>note("Couldn't save that ("+(e?.code||"error")+"). Try again."));draw()}
+function save(){G.v=(G.v|0)+1;G.build=BUILD;const body=JSON.parse(JSON.stringify(G));wq=wq.then(()=>gRef.set(body)).catch(e=>note("Couldn't save that ("+(e?.code||"error")+"). Try again."));draw()}
 function news(t){G.news={t,at:Date.now()}}
 const live=()=>!!G&&(G.phase==="back"||G.phase==="q");
 const canBuzz=id=>live()&&!!id&&!!G.teams[id]&&!G.out.includes(id)&&G.buzzer!==id&&!(G.queue||[]).includes(id);
@@ -965,8 +969,9 @@ function updHost(){
   $("#hcard").innerHTML=!c?`<p class="mute" style="margin:6px 0 0">${cardsReady?nC+" cards in the box, "+(nC-Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length)+" not played yet.":"Loading cards…"}</p>`
     :`<div class="hbig"><span class="htile" style="--c:${COL[G.letter]}">${G.letter[0]}</span><div><div class="hcardno">Card ${G.round}</div><div class="hfor">Playing for ${lname(G.letter)}</div></div></div>`;
   const hm=$("#hmus"),isM=!!c&&kindOf(c)==="music"&&G.phase!=="back"&&G.phase!=="lobby"&&G.phase!=="over";hm.hidden=!isM;
-  if(isM){const n=G.shown|0,cp=G.play&&G.play.r===G.round&&G.media?.[G.play.i]?.k==="m"?G.play:null,ca=cp?(cp.stop?"stop":cp.a||"play"):"";
-    const ctl=cp?`<div class="btns mctl"><span class="mlab">Clip ${cp.i+1}${ca==="pause"?" · paused":ca==="stop"?" · stopped":""}</span>${ca==="pause"?B("resume","▶ Resume",{cls:"small green"}):ca==="stop"?"":B("pause","⏸ Pause",{cls:"small"})}${B("restart","⏮ Restart",{cls:"small ghost"})}${ca==="stop"?"":B("stop","■ Stop",{cls:"small ghost"})}</div>`:"";
+  if(isM){const n=G.shown|0,cp=G.play&&G.play.r===G.round&&G.media?.[G.play.i]?.k==="m"?G.play:null;let ca=cp?(cp.stop?"stop":cp.a||"play"):"";
+    if(ca&&ca!=="stop"&&ca!=="pause"){const left=(cp.at||0)+31000-Date.now();if(left<=0)ca="done";else{clearTimeout(updHost._t);updHost._t=setTimeout(draw,left+200)}}
+    const ctl=cp?`<div class="btns mctl"><span class="mlab">Clip ${cp.i+1}${ca==="pause"?" · paused":ca==="stop"?" · stopped":ca==="done"?" · finished":" · playing"}</span>${ca==="pause"?B("resume","▶ Resume",{cls:"small green"}):ca==="stop"||ca==="done"?"":B("pause","⏸ Pause",{cls:"small"})}${B("restart",ca==="stop"||ca==="done"?"⏮ Play again":"⏮ Restart",{cls:"small ghost"})}${ca==="stop"||ca==="done"?"":B("stop","■ Stop",{cls:"small ghost"})}</div>`:"";
     const hh=`${ctl}<div class="btns">${Array.from({length:n},(_,i)=>B("play","▶ Clip "+(i+1),{v:i,cls:"small ghost"})).join("")}${B("herep",hostPlay?"🔊 Sound here: on":"🔈 Sound here: off",{cls:"small ghost"})}</div>
       <p class="mute" style="margin:8px 0 0">${hostPlay&&musOn>=0?`<b class="playing" style="color:var(--ink)">Playing clip ${musOn+1} here.</b> `:""}Each clip plays on the scoreboard when you reveal its question. Pause and Resume carry on from the same spot; Restart starts the clip again; a clip button plays that clip from the start.${hostPlay?"":" No TV? Turn Sound here on."}${hostPlay&&musMsg?" "+esc(musMsg):""}</p>`;
     if(hm.dataset.h!==hh){hm.innerHTML=hh;hm.dataset.h=hh}}
