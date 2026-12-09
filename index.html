@@ -307,7 +307,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261209-6";
+const BUILD="20261209-7";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -688,6 +688,7 @@ const H={
   next(){const c=cards[G.cardId];if(!c||G.shown>=4)return;const i=G.shown;G.qs.push(c.q?.[i]||"");G.media=(G.media||[]).slice(0,i);G.media.push(mediaOf(c,i));G.shown++;
     if(G.media[i]?.k==="m")G.play={...playMsg(i),a:"play"};save()},
   play(v){if(!G||!(G.media?.[+v]?.k==="m"))return;G.play={...playMsg(v),a:"play"};save()},
+  reshuffle(){if(!G)return;G.deckUsed=G.cardId&&(G.phase==="back"||G.phase==="q")?[G.cardId]:[];news("Every card is back in the box.");save()},
   pause(){const p=G?.play;if(!p||p.r!==G.round)return;G.play={...playMsg(p.i),a:"pause"};save()},
   resume(){const p=G?.play;if(!p||p.r!==G.round)return;G.play={...playMsg(p.i),a:"resume"};save()},
   restart(){const p=G?.play;if(!p||p.r!==G.round)return;G.play={...playMsg(p.i),a:"restart"};save()},
@@ -761,7 +762,7 @@ const VIEWS={
       <div class="btns" style="margin-top:10px">${B("impgo","Add these cards",{cls:"small"})}</div><p class="mute" id="impmsg" aria-live="polite" style="margin:8px 0 0"></p></details>
     <details class="panel"><summary>Teams <small id="tcount"></small></summary><div id="hteams"></div></details>
     <details class="panel"><summary>Cards <small id="ccount"></small></summary>
-      <div id="clist"></div></details></div>`
+      <div id="cdeck"></div><div id="clist"></div></details></div>`
 };
 
 function draw(){
@@ -966,8 +967,11 @@ function updHost(){
   $("#hbtns").innerHTML=b;
   const bz=G?.buzzer&&G.teams[G.buzzer],c=G?.cardId&&cards[G.cardId];
   $("#judge").innerHTML=bz?`<section class="judge"><p class="who">${esc(bz.name)} shouted LINKEE!</p><p>The link is <b>${esc(c?.link||"?")}</b></p>${(G.queue||[]).length?`<p>Next in line if they're wrong: <b>${(G.queue||[]).map(id=>esc(G.teams[id]?.name||"?")).join(", then ")}</b></p>`:""}<div class="btns">${B("right","Correct",{cls:"green"})}${B("wrong","Wrong",{cls:"ghost"})}</div></section>`:"";
-  $("#hcard").innerHTML=!c?`<p class="mute" style="margin:6px 0 0">${cardsReady?nC+" cards in the box, "+(nC-Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length)+" not played yet.":"Loading cards…"}</p>`
+  const nPlayed=Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length;
+  const backB=G&&nPlayed?` <button class="linkb" data-act="reshuffle" data-arm="Tap again: all ${nC} back in">Put them all back</button>`:"";
+  const hc=!c?`<p class="mute" style="margin:6px 0 0">${cardsReady?nC+" cards in the box: "+nPlayed+" played, "+(nC-nPlayed)+" still to come."+backB:"Loading cards…"}</p>`
     :`<div class="hbig"><span class="htile" style="--c:${COL[G.letter]}">${G.letter[0]}</span><div><div class="hcardno">Card ${G.round}</div><div class="hfor">Playing for ${lname(G.letter)}</div></div></div>`;
+  if($("#hcard").dataset.h!==hc){$("#hcard").innerHTML=hc;$("#hcard").dataset.h=hc}
   const hm=$("#hmus"),isM=!!c&&kindOf(c)==="music"&&G.phase!=="back"&&G.phase!=="lobby"&&G.phase!=="over";hm.hidden=!isM;
   if(isM){const n=G.shown|0,cp=G.play&&G.play.r===G.round&&G.media?.[G.play.i]?.k==="m"?G.play:null;let ca=cp?(cp.stop?"stop":cp.a||"play"):"";
     if(ca&&ca!=="stop"&&ca!=="pause"){const left=(cp.at||0)+31000-Date.now();if(left<=0)ca="done";else{clearTimeout(updHost._t);updHost._t=setTimeout(draw,left+200)}}
@@ -985,6 +989,8 @@ function updHost(){
     <div class="cbody">${k.clue?`<p class="mute" style="margin:0">Clue: <b style="color:var(--ink)">${esc(k.clue)}</b></p>`:""}<ol class="hq">${[0,1,2,3].map(i=>`<li>${listQ(k,i)}<b>${esc(k.a?.[i])}</b></li>`).join("")}</ol>
     <div class="btns" style="margin-top:12px;align-items:center">${B("deal","Deal this card next",{v:id,cls:"small",dis:!canDeal})}<button class="linkb" data-act="cdel" data-v="${id}" data-arm="Tap again to delete">Delete card</button></div>${canDeal?"":`<p class="mute">${G?(G.phase==="lobby"?"Wait for a team to join first.":"Finish the card in play first."):"Start a game first."}</p>`}</div></details>`).join("")||`<p class="mute">No cards in the box yet.</p>`;
   if(cl!==lastCl){$("#clist").innerHTML=cl;lastCl=cl}
+  const cdh=cardsReady?`<p class="mute" style="margin:0 0 10px">${nPlayed} of ${nC} played. Cards don't come round again until every card has been played, then they all go back in by themselves.${G&&nPlayed?` <button class="linkb" data-act="reshuffle" data-arm="Tap again: all ${nC} back in">Put every card back in the box</button>`:""}</p>`:"";
+  if($("#cdeck").dataset.h!==cdh){$("#cdeck").innerHTML=cdh;$("#cdeck").dataset.h=cdh}
   const cc=$("#codecur");if(cc)cc.textContent=joinCode?"("+joinCode+")":"(not set yet)";
   const gu=$("#gameurl");if(gu&&!gu.textContent)gu.textContent=location.origin+location.pathname;
   mkInit();
