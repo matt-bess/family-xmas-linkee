@@ -290,6 +290,22 @@ body{transition:background-color .4s}
 .mlab{font:600 18px var(--disp);text-transform:uppercase;letter-spacing:.03em;margin-right:4px}
 .hq .hqimg{display:block;max-height:70px;max-width:120px;margin-top:4px;border-radius:4px}
 .hq .emo{font-size:26px;letter-spacing:.05em}
+/* family photos: zoomed-in pictures and the photo finish */
+.zbox{position:relative;display:inline-block;max-width:100%;overflow:hidden;border-radius:6px;line-height:0;vertical-align:top;background:#ffffff14}
+.zbox img{display:block;max-width:100%;max-height:118px;min-width:60px;min-height:60px;object-fit:contain}
+.tv .zbox img{max-height:190px}
+.zbox.zin img{transform-origin:var(--zx) var(--zy);transform:scale(var(--zs))}
+.zbox.zout img{transform-origin:var(--zx) var(--zy);animation:zout 1.6s ease-in-out both}
+@keyframes zout{from{transform:scale(var(--zs))}to{transform:scale(1)}}
+.zbadge{position:absolute;left:6px;top:6px;background:#ffd23f;color:#232323;font:600 12px/1.5 var(--disp);letter-spacing:.04em;text-transform:uppercase;padding:1px 8px;border-radius:10px;box-shadow:0 1px 3px #0006;pointer-events:none}
+.tv .zbadge{font-size:15px}
+.fin{margin-top:12px;background:#fff;border-radius:10px;padding:10px 10px 12px;box-shadow:-4px 4px 0 rgba(0,0,0,.08);text-align:center}
+.fin b{display:block;font:600 17px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--orange);margin-bottom:6px}
+.fin img{display:block;margin:0 auto;max-width:100%;max-height:260px;border-radius:6px;animation:finin .9s ease-out}
+.tv .fin img{max-height:360px}
+@keyframes finin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.hq .zbox img{max-height:80px}
+@media(prefers-reduced-motion:reduce){.zbox.zout img{animation:none;transform:none}.fin img{animation:none}}
 </style>
 </head><body>
 
@@ -307,7 +323,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261209-7";
+const BUILD="20261209-8";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -397,10 +413,12 @@ function fx(name){try{if(ac&&FX[name])FX[name](ac.currentTime)}catch(e){}}
 const kindOf=c=>c&&(c.type==="music"||c.type==="picture")?c.type:"";
 function mediaOf(c,i){const k=kindOf(c);
   if(k==="music"){const m=c.m?.[i];return m&&m.id?{k:"m",id:String(m.id)}:null}
-  if(k==="picture"){const p=c.p?.[i];return p&&(p.e||p.img)?{k:"p",e:String(p.e||""),img:String(p.img||""),cr:String(p.cr||"")}:null}
+  if(k==="picture"){const p=c.p?.[i];if(!p||!(p.e||p.img||p.pic))return null;const md={k:"p",e:String(p.e||""),img:String(p.img||""),cr:String(p.cr||"")};
+    if(p.pic){md.pic=String(p.pic);const zz=zoomArr(p.z);if(zz)md.z=zz}return md}
   return null}
 function medInner(md,i,where){if(!md)return"";
   if(md.k==="m")return`<span class="mus">🎵 Clip ${i+1}${where==="team"?"<small>listen to the TV</small>":""}</span>`;
+  if(md.pic)return`<span style="position:relative;display:inline-block;max-width:100%">${picHTML(md.pic,md.z,{out:!!G?.reveal})}</span>`;
   if(md.img)return`<img src="${esc(md.img)}" alt="Picture ${i+1}" referrerpolicy="no-referrer">${md.cr?`<small class="cr">${esc(md.cr)}</small>`:""}`;
   return`<span class="emo">${esc(md.e)}</span>`}
 const medHTML=(md,i,where)=>md?`<div class="med">${medInner(md,i,where)}</div>`:"";
@@ -422,6 +440,22 @@ function unlockMus(){musUnlocked=true;musMsg="";try{MUS.src=SILENT;const p=MUS.p
   /* a clip revealed before the sound was on plays now, if it was in the last half minute */
   const p=G?.play;if(p&&!p.stop&&p.a!=="pause"&&p.r===G.round&&Math.abs(Date.now()-(p.at||0))<30000)musSeen="";}
 const musWant=()=>role==="board"||(role==="host"&&hostPlay);
+/* family photos live in the repo only as encrypted files (pics/<id>.bin: 12-byte IV + AES-GCM).
+   The key is in config/pics (question master only); the question master's saves copy it into the game
+   (G.pk), which only phones that know the family code can read. */
+const PIC={},PICQ={};let PKH="",PKRAW="",PKEY=null;
+async function picKey(){const raw=G?.pk||PKH;if(!raw)return null;
+  if(raw!==PKRAW){PKRAW=raw;PKEY=await crypto.subtle.importKey("raw",Uint8Array.from(atob(raw),c=>c.charCodeAt(0)),"AES-GCM",false,["decrypt"])}return PKEY}
+function getPic(id){if(PIC[id]||PICQ[id]||!/^[a-z0-9]{4,16}$/.test(id))return;PICQ[id]=1;
+  (async()=>{try{const k=await picKey();if(!k){delete PICQ[id];return}
+    const r=await fetch("pics/"+id+".bin");if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
+    const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12));
+    PIC[id]=URL.createObjectURL(new Blob([d],{type:"image/jpeg"}));fillPics()}
+  catch(e){setTimeout(()=>{delete PICQ[id]},8000)}})()}
+function fillPics(){document.querySelectorAll("img[data-pic]").forEach(im=>{const id=im.dataset.pic;if(PIC[id]){if(im.getAttribute("src")!==PIC[id])im.src=PIC[id]}else getPic(id)})}
+const zoomArr=z=>Array.isArray(z)&&z.length===3&&z.every(n=>typeof n==="number"&&isFinite(n))&&z[0]>1?z:null;
+function picHTML(id,z,opt={}){const zz=zoomArr(z),out=!!opt.out;
+  return`<span class="zbox ${zz?(out?"zout":"zin"):""}" ${zz?`style="--zs:${zz[0]};--zx:${zz[1]}%;--zy:${zz[2]}%"`:""}><img data-pic="${esc(id)}" alt="Photo"></span>${zz&&!out?`<span class="zbadge">🔍 Zoomed in</span>`:""}`}
 window.lkMusic=()=>({src:MUS.src.slice(0,90),time:MUS.currentTime,paused:MUS.paused,on:musOn,cur:musCur,held:musPaused,seen:musSeen,unlocked:musUnlocked,msg:musMsg});
 function musStop(){musOn=-1;musPaused=false;try{if(!MUS.paused)MUS.pause()}catch(e){}}
 function musGo(i,key){musPaused=false;const pr=MUS.play();return Promise.resolve(pr).then(()=>{musOn=i;musMsg="";draw()})
@@ -614,6 +648,7 @@ function hostSubs(){
   if(hostSubbed)return;hostSubbed=true;
   db.collection("buzzes").onSnapshot(s=>{buzzes={};s.docs.forEach(d=>buzzes[d.id]=d.data());onData()},()=>{});
   db.collection("requests").onSnapshot(s=>{reqs={};s.docs.forEach(d=>reqs[d.id]=d.data());onData()},()=>{});
+  db.doc("config/pics").get().then(s=>{PKH=s.exists?String(s.data()?.k||""):"";if(PKH&&G&&gReady&&G.pk!==PKH)save();fillPics()}).catch(()=>{});
   db.collection("cards").onSnapshot(s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()},()=>{});
 }
 function onData(){
@@ -626,7 +661,7 @@ function onData(){
 
 /* host engine */
 let wq=Promise.resolve();
-function save(){G.v=(G.v|0)+1;G.build=BUILD;const body=JSON.parse(JSON.stringify(G));wq=wq.then(()=>gRef.set(body)).catch(e=>note("Couldn't save that ("+(e?.code||"error")+"). Try again."));draw()}
+function save(){G.v=(G.v|0)+1;G.build=BUILD;if(PKH)G.pk=PKH;const body=JSON.parse(JSON.stringify(G));wq=wq.then(()=>gRef.set(body)).catch(e=>note("Couldn't save that ("+(e?.code||"error")+"). Try again."));draw()}
 function news(t){G.news={t,at:Date.now()}}
 const live=()=>!!G&&(G.phase==="back"||G.phase==="q");
 const canBuzz=id=>live()&&!!id&&!!G.teams[id]&&!G.out.includes(id)&&G.buzzer!==id&&!(G.queue||[]).includes(id);
@@ -669,7 +704,7 @@ function applyTrade(id,r){
     v.c[r.letter]--;news(t.name+" spent 2 spares to bin "+v.name+"'s "+lname(r.letter).replace("the ","")+"!");
   }
 }
-function reveal(){const c=cards[G.cardId]||{};G.reveal={link:c.link||"",answers:(c.a||[]).slice(0,4)};G.qs=[0,1,2,3].map(i=>c.q?.[i]||"");G.media=[0,1,2,3].map(i=>mediaOf(c,i));G.kind=kindOf(c);G.shown=4;if(c.clue)G.clue=c.clue}
+function reveal(){const c=cards[G.cardId]||{};G.reveal={link:c.link||"",answers:(c.a||[]).slice(0,4)};if(c.fin&&/^[a-z0-9]{4,16}$/.test(c.fin))G.reveal.fin=c.fin;G.qs=[0,1,2,3].map(i=>c.q?.[i]||"");G.media=[0,1,2,3].map(i=>mediaOf(c,i));G.kind=kindOf(c);G.shown=4;if(c.clue)G.clue=c.clue}
 const playMsg=i=>({i:+i,n:(G.play?.n|0)+1,at:Date.now(),r:G.round});
 const H={
   start(){const keepUsed=(G?.deckUsed||G?.used||[]).slice(),keepBag=(G?.bag||[]).slice();G={v:(G?.v|0)+1,phase:"lobby",round:0,teams:{},used:[],deckUsed:keepUsed,bag:keepBag,done:{},out:[],qs:[],shown:0,news:null};
@@ -728,7 +763,7 @@ const VIEWS={
     <button class="btn" style="width:100%;margin-top:22px">Join the game</button></form></section>`,
   team:()=>`<div class="game"><nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
-    <div id="tplay">${cardShell()}<div class="status" id="status"></div>
+    <div id="tplay">${cardShell()}<div class="status" id="status"></div><div id="finbox"></div>
       <div class="buzzbar"><button class="buzz" id="buzz" data-act="buzz">LINKEE!</button></div></div>
     <div id="tcards" hidden><section class="panel"><h3>Your letters</h3><div id="mine"></div></section>
       <section class="panel"><h3>Cards you've won <small id="wcount"></small></h3><div id="wonlist"></div></section>
@@ -736,12 +771,12 @@ const VIEWS={
       <section class="panel"><h3>Your LINKEE voice <small>tap one to hear it</small></h3>${voiceGrid("cards")}</section></div>
     <div id="tboard" hidden><section class="panel"><h3>Leaderboard</h3><div id="board"></div></section></div>
     <p style="text-align:center"><button class="linkb" data-act="leave" data-arm="Tap again to leave">Leave this team</button></p></div>`,
-  board:()=>`<div class="game tv"><div class="news" id="news"></div><div class="tvgrid"><div>${cardShell()}<div class="status" id="status"></div><div class="sndbar" id="sndbar"></div></div>
+  board:()=>`<div class="game tv"><div class="news" id="news"></div><div class="tvgrid"><div>${cardShell()}<div class="status" id="status"></div><div class="sndbar" id="sndbar"></div><div id="finbox"></div></div>
     <section class="panel"><h3>Leaderboard</h3><div id="board"></div><div class="joinqr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM17 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM28 13h1v1h-1zM32 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM32 15h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM27 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM4 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM4 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM19 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM4 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM30 23h1v1h-1zM5 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM30 24h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM31 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM25 30h1v1h-1zM27 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM19 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM17 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM31 32h1v1h-1z" fill="#000"/></svg><div><b>Scan to join</b><span>Point your phone camera here to open the game</span></div></div></section></div></div>`,
   host:()=>`<div class="game"><div class="news" id="news"></div>
     <section class="panel"><div id="hstat" class="status" style="margin:0 0 12px"></div><div id="hbtns" class="btns"></div><div id="hmus" class="hmus" hidden></div></section>
     <div id="judge"></div>
-    <div id="hcard" class="hcardwrap"></div>${cardShell()}
+    <div id="hcard" class="hcardwrap"></div>${cardShell()}<div id="finbox"></div>
     <section class="panel"><h3>Leaderboard <button class="linkb" data-act="adj" id="adjb">Fix letters</button></h3><div id="board"></div></section>
     <details class="panel" id="mkp"><summary>Make a card <small>a new link, any time</small></summary>
       <form id="mkf" class="cform" autocomplete="off">
@@ -785,6 +820,8 @@ function draw(){
   if(key==="host")updHost();
   musTick();
   if(key==="board")updSnd();
+  const fb=$("#finbox");if(fb){const fid=(G?.phase==="won"||G?.phase==="dead")&&G.reveal?.fin;const fh=fid?`<div class="fin"><b>📸 Photo finish</b><img data-pic="${esc(fid)}" alt="Photo finish"></div>`:"";if(fb.dataset.h!==fh){fb.innerHTML=fh;fb.dataset.h=fh}}
+  fillPics();
   updWin();
 }
 function updSnd(){const s=$("#sndbar");if(!s)return;
@@ -986,7 +1023,7 @@ function updHost(){
   $("#ccount").textContent=cardsReady?"("+nC+(nOurs?", "+nOurs+" ★ ours":"")+")":"";
   const used=G?.deckUsed||G?.used||[],canDeal=!!G&&(G.phase==="won"||G.phase==="dead"||(G.phase==="lobby"&&nT>0));
   const cl=Object.entries(cards).sort((a,b)=>(a[1].n|0)-(b[1].n|0)).map(([id,k])=>`<details class="cdet" data-id="${id}" ${openCards.has(id)?"open":""}><summary>${isOurs(k)?'<span class="ours" title="One of ours" aria-label="One of ours">★</span>':""}${esc(k.link)}<small>${isOurs(k)?"One of ours · ":""}${kindOf(k)==="music"?"🎵 Music · ":kindOf(k)==="picture"?"🖼️ Picture · ":""}${k.level?"Level "+(k.level|0)+" · ":""}${id===nextUp?"dealt next · ":""}${G?.cardId===id&&G.phase!=="lobby"&&G.phase!=="over"?"in play now":used.includes(id)?"played":"not played yet"}</small></summary>
-    <div class="cbody">${k.clue?`<p class="mute" style="margin:0">Clue: <b style="color:var(--ink)">${esc(k.clue)}</b></p>`:""}<ol class="hq">${[0,1,2,3].map(i=>`<li>${listQ(k,i)}<b>${esc(k.a?.[i])}</b></li>`).join("")}</ol>
+    <div class="cbody">${k.clue?`<p class="mute" style="margin:0">Clue: <b style="color:var(--ink)">${esc(k.clue)}</b></p>`:""}${k.fin?`<p class="mute" style="margin:8px 0 0">📸 Photo finish when it's won:</p><img class="hqimg" data-pic="${esc(k.fin)}" alt="Photo finish">`:""}<ol class="hq">${[0,1,2,3].map(i=>`<li>${listQ(k,i)}<b>${esc(k.a?.[i])}</b></li>`).join("")}</ol>
     <div class="btns" style="margin-top:12px;align-items:center">${B("deal","Deal this card next",{v:id,cls:"small",dis:!canDeal})}<button class="linkb" data-act="cdel" data-v="${id}" data-arm="Tap again to delete">Delete card</button></div>${canDeal?"":`<p class="mute">${G?(G.phase==="lobby"?"Wait for a team to join first.":"Finish the card in play first."):"Start a game first."}</p>`}</div></details>`).join("")||`<p class="mute">No cards in the box yet.</p>`;
   if(cl!==lastCl){$("#clist").innerHTML=cl;lastCl=cl}
   const cdh=cardsReady?`<p class="mute" style="margin:0 0 10px">${nPlayed} of ${nC} played. Cards don't come round again until every card has been played, then they all go back in by themselves.${G&&nPlayed?` <button class="linkb" data-act="reshuffle" data-arm="Tap again: all ${nC} back in">Put every card back in the box</button>`:""}</p>`:"";
@@ -997,7 +1034,7 @@ function updHost(){
 }
 function listQ(k,i){const t=kindOf(k);
   if(t==="music")return`<p>${esc(clipLabel(k.m?.[i]))}</p>`;
-  if(t==="picture"){const md=mediaOf(k,i);return`${k.q?.[i]?`<p>${esc(k.q[i])}</p>`:""}${md?.img?`<img class="hqimg" src="${esc(md.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:md?.e?`<p class="emo">${esc(md.e)}</p>`:""}`}
+  if(t==="picture"){const md=mediaOf(k,i);return`${k.q?.[i]?`<p>${esc(k.q[i])}</p>`:""}${md?.pic?`<span style="position:relative;display:inline-block">${picHTML(md.pic,md.z)}</span>`:md?.img?`<img class="hqimg" src="${esc(md.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:md?.e?`<p class="emo">${esc(md.e)}</p>`:""}`}
   return`<p>${esc(k.q?.[i])}</p>`}
 /* our own cards: ones Matt asked for, plus any made in the game */
 function isOurs(k){return!!(k&&(k.ours||k.made==="game"))}
@@ -1048,13 +1085,15 @@ async function importCards(){
     /* music cards carry four Apple Music track ids (m); picture cards four emoji puzzles or photo links (p); their questions can be blank */
     const type=c?.type==="music"||c?.type==="picture"?c.type:"";let m=null,p=null;
     if(type==="music")m=(Array.isArray(c.m)?c.m:[]).slice(0,4).map(x=>({id:String(x?.id??"").replace(/\D/g,"").slice(0,15),t:String(x?.t||"").trim().slice(0,80),ar:String(x?.ar||"").trim().slice(0,80),y:+x?.y|0}));
-    if(type==="picture")p=(Array.isArray(c.p)?c.p:[]).slice(0,4).map(x=>({e:String(x?.e||"").trim().slice(0,40),img:/^https:\/\//.test(String(x?.img||""))?String(x.img).slice(0,500):"",cr:String(x?.cr||"").trim().slice(0,140)}));
-    const medOk=type==="music"?m.length===4&&m.every(x=>x.id):type==="picture"?p.length===4&&p.every(x=>x.e||x.img):false;
+    if(type==="picture")p=(Array.isArray(c.p)?c.p:[]).slice(0,4).map(x=>{const o={e:String(x?.e||"").trim().slice(0,40),img:/^https:\/\//.test(String(x?.img||""))?String(x.img).slice(0,500):"",cr:String(x?.cr||"").trim().slice(0,140)};
+      if(/^[a-z0-9]{4,16}$/.test(String(x?.pic||""))){o.pic=String(x.pic);const zz=zoomArr(x.z);if(zz)o.z=zz.map(n=>Math.round(n*100)/100)}return o});
+    const medOk=type==="music"?m.length===4&&m.every(x=>x.id):type==="picture"?p.length===4&&p.every(x=>x.e||x.img||x.pic):false;
     if(medOk)q=[0,1,2,3].map(i=>q[i]||"");
     if(!link||q.length<4||a.length<4||(!medOk&&q.some(x=>!x))||a.some(x=>!x)||(type&&!medOk)){bad++;continue}
     const id=/^[A-Za-z0-9_-]{1,40}$/.test(String(c.id||""))?String(c.id):"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),had=!!cards[id];
     const data={n:(+c.n>0?+c.n:had?(cards[id].n|0):++n),link,clue:String(c.clue||"").trim().slice(0,80),q,a};
     if(type){data.type=type;if(m)data.m=m;if(p)data.p=p}
+    if(/^[a-z0-9]{4,16}$/.test(String(c.fin||"")))data.fin=String(c.fin);
     const lv=c.level|0;if(lv>=1&&lv<=4)data.level=lv;if(c.made)data.made=String(c.made).slice(0,20);if(c.ours||(had&&cards[id].ours))data.ours=true;if(+c.at>0)data.at=+c.at;
     try{await db.doc("cards/"+id).set(data);cards[id]=data;had?upd++:add++}catch(e){bad++}
   }
