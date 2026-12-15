@@ -324,7 +324,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261209-9";
+const BUILD="20261215-1";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -379,6 +379,8 @@ const spares=c=>SLOTS.reduce((n,s)=>n+Math.max((c[s]|0)-1,0),0);
 const spareList=c=>SLOTS.flatMap(s=>Array(Math.max((c[s]|0)-1,0)).fill(s));
 const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const filled=c=>SLOTS.filter(s=>c[s]>0).length;
+/* one key per dealt card. Rounds start again at 1 in every new game, so the key also carries the deal's own id */
+const dk=()=>G&&G.cardId?String(G.deal||((G.gid||"")+"|"+(G.round|0)+"|"+G.cardId)):"";
 const tcol=t=>TEAMCOL[t?.col|0]||TEAMCOL[0];
 const clip=s=>String(s||"Team").slice(0,24);
 const tint=(hex,p=.18)=>{const n=parseInt(String(hex).slice(1),16);if(isNaN(n))return"";const m=c=>Math.round(255-(255-c)*p);return`rgb(${m(n>>16&255)},${m(n>>8&255)},${m(n&255)})`};
@@ -573,7 +575,7 @@ function note(t){$("#note").textContent=t||""}
 /* Preset voices are one per team: the team that picked a voice first keeps it. */
 function voiceOwners(){const o={};for(const[id,t]of Object.entries(teams)){const v=t?.voice;if(!v||v==="own"||!VOICES.some(x=>x.id===v))continue;const ts=+(t.vat||t.at||0);
   if(!o[v]||ts<o[v].ts||(ts===o[v].ts&&id<o[v].id))o[v]={id,ts,name:clip(t.name)}}return o}
-const takenBy=v=>{if(!v||v==="own")return null;const o=voiceOwners()[v];return o&&o.id!==me?.id?o:null};
+const takenBy=v=>{if(!v||v==="own")return null;const o=voiceOwners()[v],mine=me?.id||pendingId;return o&&o.id!==mine?o:null};
 let voiceFixing=false;
 function fixVoice(){
   if(voiceFixing||!teamsReady||role!=="team"||!takenBy(voice))return;
@@ -592,7 +594,7 @@ function bootFail(h){app.innerHTML=`<section class="panel pick"><h2>Can't open t
 (()=>{
   const cfg=window.FB_CONFIG||{};
   if(!window.firebase||!cfg.apiKey){bootFail(window.firebase?"The game isn't connected to its database yet.":"Couldn't load the game's database. Check this phone's signal, then reload the page.");return}
-  try{firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore()}catch(e){bootFail("Something went wrong starting the game. Reload the page to try again.");return}
+  try{firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}}catch(e){bootFail("Something went wrong starting the game. Reload the page to try again.");return}
   auth.onAuthStateChanged(async u=>{
     if(!u){try{await auth.signInAnonymously()}catch(e){bootFail("Couldn't connect. Check this phone's signal, then reload the page.")}return}
     if(started&&u.uid!==authUid){location.reload();return}
@@ -610,14 +612,16 @@ function start(){
   if(started)return;started=true;gate=false;
   gRef=db.doc("game/state");loadOwn();
   const timer=setTimeout(()=>{if(!gReady)note("Still connecting. Check this phone's signal.")},10000);
-  gRef.onSnapshot(s=>{
+  listen(gRef,s=>{
     if(!s.metadata.fromCache){gReady=true;clearTimeout(timer);note("")}
     const d=s.exists?JSON.parse(JSON.stringify(s.data())):null;
-    if(!(role==="host"&&G&&(!d||(d.v|0)<=(G.v|0))))G=d;
+    if(role==="host"){if(!(G&&(!d||(d.v|0)<=(G.v|0))))G=d}
+    else if(!(d&&G&&s.metadata.fromCache&&(d.v|0)<(G.v|0)))G=d;
     onData();
-  },()=>{clearTimeout(timer);note("Lost touch with the game. Reload the page to rejoin.")});
-  db.collection("teams").onSnapshot(s=>{teams={};s.docs.forEach(d=>teams[d.id]=d.data());if(!s.metadata.fromCache)teamsReady=true;onData()},()=>{});
+  },"game");
+  listen(db.collection("teams"),s=>{teams={};s.docs.forEach(d=>teams[d.id]=d.data());if(!s.metadata.fromCache)teamsReady=true;onData()});
   if(role==="host")hostSubs();
+  setInterval(()=>checkLive(false),5000);
   draw();
 }
 async function enterCode(raw){
@@ -633,24 +637,49 @@ async function qmSignIn(){
   catch(e){LS.set("lk_wanthost",false);note(e?.code==="auth/popup-closed-by-user"||e?.code==="auth/cancelled-popup-request"?"":e?.code==="auth/popup-blocked"?"Your browser blocked the sign-in window. Allow pop-ups for this page and try again.":"Couldn't sign in with Google. Try again on a laptop.")}
 }
 
-let polling=false;
-async function pollOnce(){
-  if(polling||document.hidden||!db||!gRef)return;polling=true;
+/* Staying in touch. Firestore's live connection can stall on a train, a 4G/5G handover or after a phone sleeps,
+   and the screen then sits on an old question until it's reloaded. So: listeners come back by themselves after an error;
+   waking the phone or getting signal back restarts the connection; and when nothing has come in for 15 seconds, the page
+   asks the database directly (one plain web request, one read) whether it's behind. If it is, it uses that copy and
+   restarts the connection. Team phones and the scoreboard check the game; the question master checks the buzzes. */
+let lastSnapAt=0,lastCheckAt=0,checking=false,reconAt=0,hiddenAt=0;
+function listen(ref,fn,what){
+  const go=()=>ref.onSnapshot(s=>{if(!s.metadata.fromCache)lastSnapAt=Date.now();fn(s)},e=>{
+    if(e?.code==="permission-denied"){if(what==="game")note("This phone needs the family code again. Reload the page.");return}
+    if(what==="game")note("Lost touch with the game. Reconnecting…");setTimeout(go,3000)});
+  go()}
+const FSB="https://firestore.googleapis.com/v1/projects/"+((window.FB_CONFIG||{}).projectId||"")+"/databases/(default)/documents/";
+const fsv=v=>!v||typeof v!=="object"?null:"mapValue"in v?fsm(v.mapValue.fields):"arrayValue"in v?(v.arrayValue.values||[]).map(fsv):"integerValue"in v?+v.integerValue:"doubleValue"in v?+v.doubleValue:"booleanValue"in v?!!v.booleanValue:"stringValue"in v?v.stringValue:"timestampValue"in v?v.timestampValue:null;
+const fsm=f=>{const o={};for(const k in f||{})o[k]=fsv(f[k]);return o};
+async function rest(path){
+  const tok=await auth.currentUser.getIdToken(),ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+  try{const r=await fetch(FSB+path,{headers:{Authorization:"Bearer "+tok},cache:"no-store",signal:ctl.signal});return r.ok?await r.json():null}
+  finally{clearTimeout(t)}}
+function reconnect(){if(!db||Date.now()-reconAt<10000)return;reconAt=Date.now();db.disableNetwork().catch(()=>{}).then(()=>db.enableNetwork()).catch(()=>{})}
+async function checkLive(force){
+  if(checking||!started||!gRef||document.hidden||!auth?.currentUser)return;
+  const now=Date.now();if(!force&&(now-lastSnapAt<15000||now-lastCheckAt<15000))return;
+  checking=true;lastCheckAt=now;
   try{
-    try{const sn=await gRef.get();const d=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;if(d&&(d.v|0)>(G?.v|0)){G=d;gReady=true;onData()}}catch(e){}
-    if(role==="host")for(const name of["buzzes","requests","teams"]){
-      try{const q=await db.collection(name).get();const nb={};q.docs.forEach(x=>{nb[x.id]=x.data()});
-        const cur=name==="buzzes"?buzzes:name==="requests"?reqs:teams;
-        if(JSON.stringify(nb)!==JSON.stringify(cur)){if(name==="buzzes")buzzes=nb;else if(name==="requests")reqs=nb;else teams=nb;onData()}}catch(e){}}
-  }finally{polling=false}
+    if(role==="host"){
+      if(!live())return;
+      const j=await rest("buzzes");if(!j)return;const nb={};(j.documents||[]).forEach(x=>{nb[x.name.split("/").pop()]=fsm(x.fields)});
+      if(Object.entries(nb).some(([id,b])=>b.round===G.round&&(!G.deal||b.deal===G.deal)&&!(buzzes[id]&&buzzes[id].at===b.at))){buzzes=nb;onData();reconnect()}
+    }else{
+      const j=await rest("game/state");if(!j||!j.fields)return;const d=fsm(j.fields);
+      if((d.v|0)>(G?.v|0)){G=d;gReady=true;note("");onData();reconnect()}
+    }
+  }catch(e){}finally{checking=false}
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollOnce()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>15000)reconnect();checkLive(true)});
+addEventListener("online",()=>{reconnect();checkLive(true)});
+addEventListener("pageshow",e=>{if(e.persisted){reconnect();checkLive(true)}});
 function hostSubs(){
   if(hostSubbed)return;hostSubbed=true;
-  db.collection("buzzes").onSnapshot(s=>{buzzes={};s.docs.forEach(d=>buzzes[d.id]=d.data());onData()},()=>{});
-  db.collection("requests").onSnapshot(s=>{reqs={};s.docs.forEach(d=>reqs[d.id]=d.data());onData()},()=>{});
+  listen(db.collection("buzzes"),s=>{buzzes={};s.docs.forEach(d=>buzzes[d.id]=d.data());onData()});
+  listen(db.collection("requests"),s=>{reqs={};s.docs.forEach(d=>reqs[d.id]=d.data());onData()});
   db.doc("config/pics").get().then(s=>{PKH=s.exists?String(s.data()?.k||""):"";if(PKH&&G&&gReady&&G.pk!==PKH)save();fillPics()}).catch(()=>{});
-  db.collection("cards").onSnapshot(s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()},()=>{});
+  listen(db.collection("cards"),s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()});
 }
 function onData(){
   if(G?.build)followBuild(G.build);
@@ -675,7 +704,7 @@ function hostTick(){
     else if(g.name!==clip(t.name)||g.col!==(t.col|0)){g.name=clip(t.name);g.col=t.col|0;ch=true}
   }
   if(live()){
-    const order=Object.entries(buzzes).filter(([id,b])=>b.round===G.round&&G.teams[id]&&!G.out.includes(id)).sort((a,b)=>a[1].at-b[1].at).map(([id])=>id);
+    const order=Object.entries(buzzes).filter(([id,b])=>b.round===G.round&&(!G.deal||b.deal===G.deal)&&G.teams[id]&&!G.out.includes(id)).sort((a,b)=>a[1].at-b[1].at).map(([id])=>id);
     if(!G.buzzer&&order.length){G.buzzer=order[0];news(G.teams[order[0]].name+" shouted LINKEE!");ch=true}
     const q=order.filter(id=>id!==G.buzzer);
     if(q.join()!==(G.queue||[]).join()){G.queue=q;ch=true}
@@ -708,7 +737,7 @@ function applyTrade(id,r){
 function reveal(){const c=cards[G.cardId]||{};G.reveal={link:c.link||"",answers:(c.a||[]).slice(0,4)};if(c.fin&&/^[a-z0-9]{4,16}$/.test(c.fin))G.reveal.fin=c.fin;G.qs=[0,1,2,3].map(i=>c.q?.[i]||"");G.media=[0,1,2,3].map(i=>mediaOf(c,i));G.kind=kindOf(c);G.shown=4;if(c.clue)G.clue=c.clue}
 const playMsg=i=>({i:+i,n:(G.play?.n|0)+1,at:Date.now(),r:G.round});
 const H={
-  start(){const keepUsed=(G?.deckUsed||G?.used||[]).slice(),keepBag=(G?.bag||[]).slice();G={v:(G?.v|0)+1,phase:"lobby",round:0,teams:{},used:[],deckUsed:keepUsed,bag:keepBag,done:{},out:[],qs:[],shown:0,news:null};
+  start(){const keepUsed=(G?.deckUsed||G?.used||[]).slice(),keepBag=(G?.bag||[]).slice();G={v:(G?.v|0)+1,gid:Date.now().toString(36),phase:"lobby",round:0,teams:{},used:[],deckUsed:keepUsed,bag:keepBag,done:{},out:[],qs:[],shown:0,news:null};
     for(const[id,t]of Object.entries(teams))G.teams[id]={name:clip(t.name),col:t.col|0,c:blank(),won:[]};
     news("New game! Teams, grab your phones.");save()},
   deal(pick){const ids=Object.keys(cards);pick=pick&&cards[pick]?pick:(nextUp&&cards[nextUp]?nextUp:null);if(nextUp&&(pick===nextUp||(cardsReady&&!cards[nextUp]))){nextUp=null;LS.set("lk_next",null)}if(!ids.length){news("There are no cards in the box.");save();return}
@@ -717,7 +746,7 @@ const H={
     if(!pick&&!pool.length){reshuffled=true;G.deckUsed=[];pool=ids.filter(id=>id!==G.cardId);if(!pool.length)pool=ids}
     const id=pick||pool[Math.random()*pool.length|0];
     if(!G.bag||!G.bag.length){const b=SLOTS.slice();for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}G.bag=b}
-    Object.assign(G,{cardId:id,round:(G.round|0)+1,letter:G.bag.pop(),phase:"back",qs:[],media:[],kind:"",shown:0,clue:null,reveal:null,buzzer:null,queue:[],out:[],cardWinner:null});
+    Object.assign(G,{cardId:id,deal:Date.now().toString(36)+Math.random().toString(36).slice(2,6),round:(G.round|0)+1,letter:G.bag.pop(),phase:"back",qs:[],media:[],kind:"",shown:0,clue:null,reveal:null,buzzer:null,queue:[],out:[],cardWinner:null});
     G.used.push(id);G.deckUsed=G.deckUsed.filter(x=>x!==id);G.deckUsed.push(id);
     news((reshuffled?"Every card's been played, so the box is reshuffled. ":"")+"Card "+G.round+": playing for "+lname(G.letter)+".");save()},
   flip(){G.phase="q";G.shown=0;G.qs=[];G.media=[];G.kind=kindOf(cards[G.cardId]);save()},
@@ -758,7 +787,7 @@ const VIEWS={
     <button class="btn" style="width:100%;margin-top:18px">Let me in</button></form>
     <p class="mute" style="margin:18px 0 0;text-align:center">Running the game? <button class="linkb" data-act="qmsign">Question master sign-in</button></p></section>`,
   join:()=>`<section class="panel pick"><h2>Name your team</h2><form id="joinf"><label for="tname" style="margin-top:12px">Team name</label>
-    <input id="tname" maxlength="24" placeholder="The Sprockers" required autocomplete="off">
+    <input id="tname" maxlength="24" placeholder="The Sprockers" required autocomplete="off"><p class="mute" id="jteams" style="margin:8px 0 0" hidden></p>
     <div class="swatches" role="radiogroup" aria-label="Team colour">${TEAMCOL.map((c,i)=>`<label><input type="radio" name="tc" value="${i}" ${i?"":"checked"}><span style="background:${c}"></span></label>`).join("")}</div>
     <label style="margin-bottom:8px">Your LINKEE voice <span class="mute">tap one to hear it</span></label>${voiceGrid("join")}
     <button class="btn" style="width:100%;margin-top:22px">Join the game</button></form></section>`,
@@ -819,6 +848,7 @@ function draw(){
   if($("#board"))$("#board").innerHTML=boardHTML();
   if(key==="team")updTeam();
   if(key==="host")updHost();
+  if(key==="join"){const jt=$("#jteams"),ns=Object.values(teams).map(t=>clip(t?.name)).filter(Boolean),h=ns.length?"Already playing: "+ns.join(", ")+". To play for one of them on this phone, type its name.":"";if(jt&&jt.textContent!==h){jt.textContent=h;jt.hidden=!h}}
   musTick();
   if(key==="board")updSnd();
   const fb=$("#finbox");if(fb){const fid=(G?.phase==="won"||G?.phase==="dead")&&G.reveal?.fin;const fh=fid?`<div class="fin"><b>📸 Photo finish</b><img data-pic="${esc(fid)}" alt="Photo finish"></div>`:"";if(fb.dataset.h!==fh){fb.innerHTML=fh;fb.dataset.h=fh}}
@@ -839,8 +869,8 @@ const norm=x=>String(x||"").toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-z0
 const cands=a=>{const s=String(a||""),out=[norm(s)];(s.match(/\(([^)]*)\)/g)||[]).forEach(p=>p.slice(1,-1).split(/[;,/]|\bor\b/).forEach(x=>{x=norm(x.replace(/^\s*(accept|also)\s+/i,""));if(x)out.push(x)}));return out.filter(Boolean)};
 const hit=(m,a)=>!!m&&cands(a).some(k=>m===k||m.includes(k)||(m.length>2&&k.includes(m)));
 function teamFront(front){
-  const r=G.round|0;
-  if(tfRound!==r){tfRound=r;let st=LS.get("lk_pad",{});if(st.round!==r)st={round:r,v:["","","","",""]};LS.set("lk_pad",st);tfSt=st;
+  const r=G.round|0,key=dk();
+  if(tfRound!==key){tfRound=key;let st=LS.get("lk_pad",{});if(st.key!==key)st={key,v:["","","","",""]};LS.set("lk_pad",st);tfSt=st;
     front.innerHTML=`<div class="fhead"><span class="mini" id="fmini"></span><span id="fcard"></span><span class="fnote">Answers stay on this phone</span></div><ol class="qs">${[0,1,2,3].map(i=>`<li id="fq${i}" class="hid"><span class="n">${i+1}</span><p class="qt" hidden></p><div class="med" hidden></div><span class="blank"></span><input class="pin" id="pa${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer ${i+1}" hidden><div class="cmp" hidden><span class="yours"></span><span class="ans"></span></div></li>`).join("")}</ol>
       <div class="clue" id="fclue" hidden></div>
       <div class="plink" id="fplink"><label for="pa5">The link?</label><input class="pin" id="pa5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="What links them?"></div>
@@ -875,18 +905,26 @@ function frontHTML(anim){
     ${G.clue?`<div class="clue ${anim&&!clueSeen?"newc":""}"><b>Clue:</b> ${esc(G.clue)}</div>`:""}
     ${rv?`<div class="lk"><small>${G.cardWinner&&G.teams[G.cardWinner]?esc(G.teams[G.cardWinner].name)+" found the link":"The link was"}</small>${esc(rv.link)}</div>`:""}`;
 }
+/* every player sees a new card's back (the letter it's for) for at least BACK_MIN before it flips,
+   even on a phone that missed the deal or opened mid-card. The question master's own screen isn't held. */
+const BACK_MIN=2200;let backSince=0,backT=null;
 function updCard(){
   const el=$("#card"),back=$("#cback"),front=$("#cfront"),inner=el.firstElementChild;
-  const live=!!(G&&G.phase!=="lobby"&&G.cardId),newRound=live&&cardRound!==G.round;
-  if(newRound){const fresh=G.phase==="back";shownSeen=fresh?0:(G.shown|0);clueSeen=fresh?false:!!G.clue;el.getAnimations?.().forEach(a=>a.cancel())}
-  if(live&&G.phase==="won"&&wonFx.round!==G.round){
-    const saw=!newRound&&lastPhase!=="won",r=G.round,mine=role==="team"&&G.cardWinner===me?.id;
-    wonFx={round:r,stage:saw?0:1};
+  const live=!!(G&&G.phase!=="lobby"&&G.cardId),key=live?dk():null,newRound=live&&cardRound!==key;
+  if(newRound){const fresh=G.phase==="back";shownSeen=fresh?0:(G.shown|0);clueSeen=fresh?false:!!G.clue;el.getAnimations?.().forEach(a=>a.cancel());
+    backSince=G.phase==="back"||G.phase==="q"?Date.now():0;
+    /* a new card brings team phones back to the Play tab (not on first opening the page) */
+    if(role==="team"&&lastPhase!==null&&tab!=="play"&&(G.phase==="back"||G.phase==="q")){tab="play";LS.set("lk_tab",tab)}}
+  if(live&&G.phase==="won"&&wonFx.round!==key){
+    const saw=!newRound&&lastPhase!=="won",mine=role==="team"&&G.cardWinner===me?.id;
+    wonFx={round:key,stage:saw?0:1};
     if(saw){if(mine)fx("fanfare");
-      setTimeout(()=>{if(wonFx.round===r){wonFx.stage=1;draw()}},4200);
-      if(mine)setTimeout(()=>{if(wonFx.round===r&&G?.round===r&&G.phase==="won"){wonFx.stage=2;fly()}},5800)}
+      setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},4200);
+      if(mine)setTimeout(()=>{if(wonFx.round===key&&dk()===key&&G.phase==="won"){wonFx.stage=2;fly()}},5800)}
   }
-  const backTurn=live&&G.phase==="won"&&wonFx.round===G.round&&wonFx.stage>=1;
+  const backTurn=live&&G.phase==="won"&&wonFx.round===key&&wonFx.stage>=1;
+  const hold=live&&role!=="host"&&G.phase==="q"&&!!backSince&&Date.now()-backSince<BACK_MIN;
+  if(hold&&!backT)backT=setTimeout(()=>{backT=null;draw()},BACK_MIN-(Date.now()-backSince)+40);
   let bk,bh,col="#0c1b22";
   if(!live){bh=`<div class="wm">${WORD}</div><div class="wait">${G?"Waiting for the first card":"Waiting for the question master to start"}</div>`;bk=bh}
   else{col=COL[G.letter];const w=G.teams[G.cardWinner],mine=role==="team"&&G.cardWinner===me?.id;
@@ -895,12 +933,12 @@ function updCard(){
   if(bk!==lastBackKey){back.innerHTML=bh;lastBackKey=bk}
   if(live){if(role==="team")teamFront(front);else{const fk=frontHTML(false);if(fk!==lastFrontKey){front.innerHTML=frontHTML(true);lastFrontKey=fk}}shownSeen=G.shown|0;clueSeen=!!G.clue}
   else if(lastFrontKey){front.innerHTML="";lastFrontKey="";tfRound=null}
-  if(newRound&&G.phase==="back"){inner.style.transition="none";el.classList.remove("flipped");void el.offsetWidth;inner.style.transition="";
+  if(newRound&&(G.phase==="back"||G.phase==="q")){inner.style.transition="none";el.classList.remove("flipped");void el.offsetWidth;inner.style.transition="";
     if(!calm()){el.classList.remove("deal");void el.offsetWidth;el.classList.add("deal")}}
-  el.classList.toggle("flipped",live&&G.phase!=="back"&&!backTurn);
-  if(backTurn){if(!el.classList.contains("backonly")&&!el._bo)el._bo=setTimeout(()=>{el._bo=null;if(G?.phase==="won"&&wonFx.round===G.round&&wonFx.stage>=1)el.classList.add("backonly")},850)}
+  el.classList.toggle("flipped",live&&G.phase!=="back"&&!backTurn&&!hold);
+  if(backTurn){if(!el.classList.contains("backonly")&&!el._bo)el._bo=setTimeout(()=>{el._bo=null;if(G?.phase==="won"&&wonFx.round===dk()&&wonFx.stage>=1)el.classList.add("backonly")},850)}
   else{clearTimeout(el._bo);el._bo=null;el.classList.remove("backonly")}
-  cardRound=live?G.round:null;lastPhase=G?.phase||null;
+  cardRound=live?key:null;lastPhase=G?.phase||null;
 }
 function fly(){
   const el=$("#card"),tb=document.querySelector('[data-tab="cards"]');
@@ -919,7 +957,7 @@ function statusText(){
   if(live()){
     if(mine)return"You're up! Say your answer out loud.";
     if(out)return"Wrong! You're frozen out for this card. Everyone else plays on.";
-    if(myBuzz===G.round&&!G.buzzer&&qp<0&&Date.now()-myBuzzAt>6000)return"Your buzz is in. Waiting for the question master's screen to catch up. Make sure it's awake.";
+    if(myBuzz===dk()&&!G.buzzer&&qp<0&&Date.now()-myBuzzAt>6000)return"Your buzz is in. Waiting for the question master's screen to catch up. Make sure it's awake.";
     if(qp>=0)return"You're "+ord(qp+2)+" in line. If "+(bz?.name||"they")+" get it wrong, you're up.";
     if(bz)return bz.name+" is answering"+(waiting.length?". Waiting: "+waiting.join(", "):"")+". You can still shout to join the queue.";
   }
@@ -952,8 +990,8 @@ function updTeam(){
   $("#tplay").hidden=tab!=="play";$("#tcards").hidden=tab!=="cards";$("#tboard").hidden=tab!=="board";
   $("#status").textContent=statusText();
   const b=$("#buzz"),t=me&&G?.teams?.[me.id];
-  const out=t&&G.out.includes(me.id),mine=G?.buzzer===me?.id,qp=(G?.queue||[]).indexOf(me?.id),sent=myBuzz===G?.round&&!mine&&qp<0;
-  b.disabled=!(t&&canBuzz(me.id)&&myBuzz!==G.round);
+  const out=t&&G.out.includes(me.id),mine=G?.buzzer===me?.id,qp=(G?.queue||[]).indexOf(me?.id),sent=!!G&&myBuzz===dk()&&!mine&&qp<0;
+  b.disabled=!(t&&canBuzz(me.id)&&myBuzz!==dk());
   b.classList.toggle("mine",!!(mine||sent||qp>=0));
   b.innerHTML=mine?"Your answer, out loud!":qp>=0?"You're "+ord(qp+2)+" in line":sent?"Buzzing…":out?"Frozen out":G?.buzzer&&live()?"LINKEE!<small>join the queue</small>":"LINKEE!";
   const won=(t?.won||[]).slice().reverse(),wb=$("#wbadge");
@@ -1136,10 +1174,15 @@ app.addEventListener("submit",async e=>{
   if(e.target.id==="joinf"){
     const name=clip($("#tname").value.trim()),col=+(document.querySelector("input[name=tc]:checked")?.value||0);
     if(!name.trim())return;
-    const id=getTid();
+    /* the same team name on another phone or browser carries on as that team, letters, voice and all */
+    const same=Object.entries(teams).find(([,t])=>norm(t?.name)&&norm(t.name)===norm(name));
+    if(same){const[sid,st]=same;me={id:sid,name:clip(st.name),col:st.col|0,voice:st.voice||voice};voice=me.voice;LS.set("lk_voice",voice);LS.set("lk_team",me);
+      ownTried=false;loadOwn();note("This phone is now playing for "+me.name+".");draw();return}
     const tk=takenBy(voice);if(tk){vnote(VOICES.find(x=>x.id===voice)?.name+" is taken by "+tk.name+". Pick another voice.");return}
-    try{const now=Date.now();await db.doc("teams/"+id).set({name,col,voice,vat:now,at:now});me={id,name,col,voice};LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw()}
-    catch(err){note(err?.code==="permission-denied"?"This phone isn't let in any more. Reload the page and type the family code.":"Couldn't join. Try again.")}
+    /* this phone is the new team straight away, so its own entry never shows as someone else's (the save can take a while on poor signal) */
+    const id=getTid(),now=Date.now();me={id,name,col,voice};LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw();
+    try{await db.doc("teams/"+id).set({name,col,voice,vat:now,at:now})}
+    catch(err){if(me?.id===id){me=null;LS.set("lk_team",null)}note(err?.code==="permission-denied"?"This phone isn't let in any more. Reload the page and type the family code.":"Couldn't join. Try again.");draw()}
   }
 });
 document.addEventListener("toggle",e=>{const d=e.target;if(d?.classList?.contains("cdet")){if(d.open)openCards.add(d.dataset.id);else openCards.delete(d.dataset.id)}},true);
@@ -1159,8 +1202,8 @@ document.addEventListener("click",async e=>{
     case"ownvoice":{if(!AUD.own){const fi=b.closest("form,section")?.querySelector(".ownfile")||document.querySelector(".ownfile");if(fi)fi.click();return}
       voice="own";LS.set("lk_voice",voice);shout("own");if(me&&built==="team"){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"}).catch(()=>{})}break}
     case"rival":pickRival=pickRival===v?null:v;ask=null;break;
-    case"buzz":if(!G||!me)return;shout(voice);myBuzz=G.round;myBuzzAt=Date.now();setTimeout(draw,6500);draw();
-      try{await db.doc("buzzes/"+me.id).set({round:G.round,at:Date.now()})}catch(err){myBuzz=null;note("Your buzz didn't send. Try again.")}break;
+    case"buzz":if(!G||!me)return;shout(voice);myBuzz=dk();myBuzzAt=Date.now();setTimeout(draw,6500);draw();
+      try{await db.doc("buzzes/"+me.id).set({round:G.round,deal:G.deal||null,at:Date.now()})}catch(err){myBuzz=null;note("Your buzz didn't send. Try again.")}break;
     case"leave":if(me)db.doc("teams/"+me.id).delete().catch(()=>{});me=null;LS.set("lk_team",null);break;
     case"rejoin":if(me){const now=Date.now();db.doc("teams/"+me.id).set({name:me.name,col:me.col|0,voice,vat:now,at:now}).catch(()=>note("Couldn't rejoin."))}break;
     case"ask":{const[type,letter,target]=v.split("|");ask={type,letter,target};askSel=null;break}
