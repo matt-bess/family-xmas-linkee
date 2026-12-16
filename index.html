@@ -307,8 +307,62 @@ body{transition:background-color .4s}
 @keyframes finin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 .hq .zbox img{max-height:80px}
 @media(prefers-reduced-motion:reduce){.zbox.zout img{animation:none;transform:none}.fin img{animation:none}}
+/* opening animation: a deck of our card backs shuffles, deals out L-I-N-K-E-E and flips over; tap to skip. Once per tab. */
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:clamp(18px,4vh,34px);padding:24px;background:#0c1b22;color:#fff;overflow:hidden;cursor:pointer;transition:opacity .45s}
+#intro.go{opacity:0;pointer-events:none}
+.ideck{--w:clamp(44px,13vw,118px);--g:clamp(5px,1.4vw,12px);position:relative;width:calc(6*var(--w) + 5*var(--g));height:calc(var(--w)*4/3 + 24px)}
+.icard{position:absolute;left:50%;top:12px;width:var(--w);height:calc(var(--w)*4/3);margin-left:calc(var(--w)/-2);perspective:700px;z-index:var(--z);
+  animation:ishuf 1.15s ease-in-out .15s both,ideal .5s cubic-bezier(.3,1.35,.5,1) calc(1.35s + var(--i)*.12s) forwards}
+.icard>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:iflip .45s ease-in-out calc(1.75s + var(--i)*.12s) forwards}
+.ib,.if{position:absolute;inset:0;border-radius:calc(var(--w)*.1);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;box-shadow:-4px 4px 0 #0006;outline:2px dashed #ffffff55;outline-offset:calc(var(--w)*-.08)}
+.ib{background:#1d4255 repeating-linear-gradient(135deg,#ffffff12 0 8px,transparent 8px 16px)}
+.ib svg{width:48%}
+.if{transform:rotateY(180deg);background:var(--c) repeating-linear-gradient(135deg,#ffffff1c 0 8px,transparent 8px 16px);font:700 calc(var(--w)*.84)/1 var(--disp);text-shadow:-3px 3px 0 #0000004d}
+.itext{display:grid;place-items:center;text-align:center}.itext>*{grid-area:1/1}
+.ishuf{margin:0;font:clamp(22px,5vw,34px)/1.2 var(--hand);animation:iout .3s 2.3s forwards}
+.ititle{font:600 clamp(30px,8.5vw,66px)/1.1 var(--disp);text-transform:uppercase;letter-spacing:.01em;opacity:0;transform:scale(.6);animation:ipop .55s cubic-bezier(.3,1.6,.5,1) 2.45s forwards}
+.iskip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom,0px));left:0;right:0;margin:0;text-align:center;font:14px var(--text);opacity:.5}
+@keyframes ishuf{0%,48%,100%{transform:translateY(calc(var(--i)*-2px)) rotate(calc(var(--i)*1.5deg - 4deg))}
+  22%{transform:translateX(calc(var(--s)*var(--w)*.8)) rotate(calc(var(--s)*12deg))}
+  74%{transform:translateX(calc(var(--s)*var(--w)*-.8)) rotate(calc(var(--s)*-12deg))}}
+@keyframes ideal{from{transform:translateY(calc(var(--i)*-2px)) rotate(calc(var(--i)*1.5deg - 4deg))}to{transform:translateX(calc((var(--i) - 2.5)*(var(--w) + var(--g)))) rotate(0deg)}}
+@keyframes iflip{to{transform:rotateY(180deg)}}
+@keyframes iout{to{opacity:0;transform:translateY(-8px)}}
+@keyframes ipop{to{opacity:1;transform:none}}
+/* snow, on the opening screen and the waiting card */
+.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snow b{position:absolute;top:-14px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);animation:fall var(--d) linear var(--dl) infinite}
+.back .snow b{animation-name:fallc}
+@keyframes fall{to{transform:translate(var(--dx),110vh)}}
+@keyframes fallc{to{transform:translate(var(--dx),560px)}}
+/* the waiting card: fairy-light letters on a wire, a wiggling hat and a rolling line of Christmas jobs */
+.back>.wm,.back>.lights,.back>.wait,.back>.wlines,.back>.tin{position:relative}
+.back>.wm{margin-top:6px}
+.lights{display:flex;justify-content:center;gap:clamp(5px,1.6vw,10px);padding:16px 6px 0;margin:4px 0 8px}
+.lights::before{content:"";position:absolute;left:1%;right:1%;top:0;height:26px;border:2px solid #ffffff66;border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%}
+.lights span{position:relative;display:grid;place-items:center;width:clamp(36px,10vw,50px);aspect-ratio:5/6;margin-top:calc(var(--sag)*1px);border-radius:4px;background:var(--c);outline:1px solid #ffffff2e;color:#fff;font:700 clamp(24px,7vw,34px)/1 var(--disp);text-shadow:-2px 2px 0 #0000004d;transform-origin:50% -8px;animation:swing 2.6s ease-in-out calc(var(--i)*-.45s) infinite,twinkle 2.2s ease-in-out calc(var(--i)*.37s) infinite}
+.lights span::before{content:"";position:absolute;top:-8px;left:50%;width:10px;height:8px;margin-left:-5px;border-radius:2px 2px 0 0;background:#c9a227}
+@keyframes swing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes twinkle{0%,100%{filter:brightness(1);box-shadow:0 0 0 #0000}50%{filter:brightness(1.3);box-shadow:0 0 18px var(--c)}}
+.wlines{width:100%;height:1.35em;font:clamp(19px,5vw,24px)/1.3 var(--hand);color:#ffd23f}
+.wlines span{position:absolute;left:0;right:0;opacity:0;animation:wl 24s linear calc(var(--i)*3s) infinite}
+@keyframes wl{0%{opacity:0;transform:translateY(10px)}2%,10.5%{opacity:1;transform:none}12.5%,100%{opacity:0;transform:translateY(-10px)}}
+.tin{font:600 14px/1.35 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:#ffffffcc;max-width:92%;margin-top:6px}
+.back .xh svg,.ititle .xh svg{animation:hat 2.4s ease-in-out infinite;transform-origin:30% 90%}
+@keyframes hat{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-3deg) translateY(-3px)}}
+.tv .lights span{width:clamp(36px,4vw,54px);font-size:clamp(24px,2.6vw,36px)}
+@media(prefers-reduced-motion:reduce){#intro,.snow{display:none}.lights span,.back .xh svg{animation:none}.wlines span{animation:none}.wlines span:first-child{opacity:1}}
 </style>
 </head><body>
+<div id="intro" aria-hidden="true"><div class="snow"><b style="--x:45.2%;--s:4.2px;--o:0.86;--d:7.3s;--dl:-5.1s;--dx:7px"></b><b style="--x:19.0%;--s:5.2px;--o:0.64;--d:8.1s;--dl:-1.9s;--dx:-2px"></b><b style="--x:30.3%;--s:2.4px;--o:0.80;--d:8.5s;--dl:-0.4s;--dx:-5px"></b><b style="--x:96.5%;--s:4.6px;--o:0.71;--d:5.8s;--dl:-0.2s;--dx:3px"></b><b style="--x:6.3%;--s:2.1px;--o:0.84;--d:8.0s;--dl:-7.8s;--dx:-10px"></b><b style="--x:44.1%;--s:5.4px;--o:0.66;--d:8.2s;--dl:-5.0s;--dx:12px"></b><b style="--x:8.5%;--s:4.6px;--o:0.60;--d:7.8s;--dl:-9.3s;--dx:-25px"></b><b style="--x:70.8%;--s:3.3px;--o:0.51;--d:6.4s;--dl:-0.7s;--dx:19px"></b><b style="--x:10.8%;--s:2.4px;--o:0.55;--d:5.3s;--dl:-0.2s;--dx:13px"></b><b style="--x:0.1%;--s:2.8px;--o:0.86;--d:7.3s;--dl:-9.8s;--dx:-5px"></b><b style="--x:42.0%;--s:4.3px;--o:0.50;--d:8.4s;--dl:-3.4s;--dx:-11px"></b><b style="--x:33.3%;--s:5.9px;--o:0.78;--d:5.6s;--dl:-2.5s;--dx:-24px"></b><b style="--x:1.1%;--s:3.9px;--o:0.64;--d:8.4s;--dl:-1.9s;--dx:2px"></b><b style="--x:19.1%;--s:4.9px;--o:0.47;--d:8.2s;--dl:-1.2s;--dx:-4px"></b><b style="--x:99.0%;--s:2.0px;--o:0.83;--d:9.9s;--dl:-5.9s;--dx:26px"></b><b style="--x:2.0%;--s:2.7px;--o:0.90;--d:8.0s;--dl:-5.8s;--dx:-28px"></b></div><div class="ideck"><div class="icard" style="--i:0;--s:-1;--z:3;--c:#19b0e6"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">L</div></div></div><div class="icard" style="--i:1;--s:1;--z:6;--c:#b3238e"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">I</div></div></div><div class="icard" style="--i:2;--s:-1;--z:1;--c:#8dc740"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">N</div></div></div><div class="icard" style="--i:3;--s:1;--z:5;--c:#232323"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">K</div></div></div><div class="icard" style="--i:4;--s:-1;--z:2;--c:#f04323"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">E</div></div></div><div class="icard" style="--i:5;--s:1;--z:4;--c:#46ac4d"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">E</div></div></div></div>
+<div class="itext"><p class="ishuf">Shuffling the cards…</p><div class="ititle">Family <span class="xh">X<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M7 26C9 14 19 5 31 4c9-1 13 6 12 15-3-5-7-6-11-6-2 4-2 8-2 12z" fill="#e3344c"/><path d="M31 13c4 0 8 1 11 6 0-3 0-6-2-9-3 1-6 2-9 3z" fill="#b31f35"/><rect x="4" y="21" width="29" height="9" rx="4.5" fill="#fff" transform="rotate(-6 18 25)"/><circle cx="43" cy="21" r="5" fill="#fff"/></svg></span>mas Linkee</div></div><p class="iskip">Tap to skip</p></div>
+<script>
+(function(){var el=document.getElementById("intro");if(!el)return;var skip=false;
+  try{skip=sessionStorage.getItem("lk_intro")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+  if(skip){el.remove();return}
+  var done=function(){if(!el.isConnected||el.classList.contains("go"))return;try{sessionStorage.setItem("lk_intro","1")}catch(e){}el.classList.add("go");setTimeout(function(){el.remove()},500)};
+  el.addEventListener("click",done);document.addEventListener("keydown",done,{once:true});setTimeout(done,3500);})();
+</script>
 
 <header class="top"><div class="brand"><div class="logo" aria-hidden="true"><span style="--c:#19b0e6">L</span><span style="--c:#b3238e">I</span><span style="--c:#8dc740">N</span><span style="--c:#232323">K</span><span style="--c:#f04323">E</span><span style="--c:#46ac4d">E</span></div><span id="brandname">Family Xmas Linkee</span></div><div id="who"></div></header>
 <div class="wrap"><p id="note"></p><main id="app"><div class="pick"><h1>Shuffling the cards…</h1></div></main></div>
@@ -324,7 +378,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261215-1";
+const BUILD="20261216-1";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -905,6 +959,16 @@ function frontHTML(anim){
     ${G.clue?`<div class="clue ${anim&&!clueSeen?"newc":""}"><b>Clue:</b> ${esc(G.clue)}</div>`:""}
     ${rv?`<div class="lk"><small>${G.cardWinner&&G.teams[G.cardWinner]?esc(G.teams[G.cardWinner].name)+" found the link":"The link was"}</small>${esc(rv.link)}</div>`:""}`;
 }
+/* the waiting card (before the first card): fairy-light letters, snow and a rolling line of Christmas jobs */
+const FLAKES=(()=>{let n=7;const r=()=>(n=n*16807%2147483647)/2147483647;return Array.from({length:18},()=>`<b style="--x:${(r()*100).toFixed(1)}%;--s:${(2+r()*4).toFixed(1)}px;--o:${(.45+r()*.45).toFixed(2)};--d:${(5+r()*6).toFixed(1)}s;--dl:-${(r()*10).toFixed(1)}s;--dx:${Math.round(r()*40-20)}px"></b>`).join("")})();
+const WAITLINES=["Shuffling the deck…","Warming up the mince pies…","Untangling the fairy lights…","Hiding the sprouts…","Polishing the buzzers…","Marley's guarding the cards…","Teaching the elf to spell LINKEE…","Pulling the crackers…"];
+const SAG=[6,13,17,17,13,6];
+function waitBack(){const ts=Object.values(G?.teams||{}),n=ts.length;
+  return`${patSVG("star")}<div class="snow" aria-hidden="true">${FLAKES}</div><div class="wm">${WORD}</div>
+    <div class="lights" aria-hidden="true">${SLOTS.map((s,i)=>`<span style="--c:${COL[s]};--i:${i};--sag:${SAG[i]}">${s[0]}</span>`).join("")}</div>
+    <div class="wait">${G?"Waiting for the first card":"Waiting for the question master to start"}</div>
+    <div class="wlines" aria-hidden="true">${WAITLINES.map((t,i)=>`<span style="--i:${i}">${esc(t)}</span>`).join("")}</div>
+    ${n?`<div class="tin">${n} team${n===1?"":"s"} in: ${ts.map(t=>esc(t.name)).join(" · ")}</div>`:""}`}
 /* every player sees a new card's back (the letter it's for) for at least BACK_MIN before it flips,
    even on a phone that missed the deal or opened mid-card. The question master's own screen isn't held. */
 const BACK_MIN=2200;let backSince=0,backT=null;
@@ -926,7 +990,7 @@ function updCard(){
   const hold=live&&role!=="host"&&G.phase==="q"&&!!backSince&&Date.now()-backSince<BACK_MIN;
   if(hold&&!backT)backT=setTimeout(()=>{backT=null;draw()},BACK_MIN-(Date.now()-backSince)+40);
   let bk,bh,col="#0c1b22";
-  if(!live){bh=`<div class="wm">${WORD}</div><div class="wait">${G?"Waiting for the first card":"Waiting for the question master to start"}</div>`;bk=bh}
+  if(!live){bh=waitBack();bk=bh}
   else{col=COL[G.letter];const w=G.teams[G.cardWinner],mine=role==="team"&&G.cardWinner===me?.id;
     bh=`${patSVG(G.letter)}${stickers(G.letter)}<div class="cap">Card ${G.round} · playing for</div><div class="big">${G.letter[0]}</div>${itemSVG(G.letter,"item")}${backTurn&&w?`<div class="ribbon">${mine?"You won it!":esc(w.name)+" won it"}</div>`:""}`;bk=bh}
   back.style.setProperty("--c",col);
