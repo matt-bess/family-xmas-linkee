@@ -397,8 +397,8 @@ body{transition:background-color .4s}
 .bigw.gold .bw{color:#ffd23f}
 .bigw.red .bw{color:#ff5a3c}
 .card3d.need .back{box-shadow:0 0 0 5px #ffd23f,0 0 44px #ffd23fbb}
-.rxbar{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-.rxbar button{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 15px var(--disp);text-transform:uppercase;cursor:pointer;box-shadow:-3px 3px 0 rgba(0,0,0,.08);touch-action:manipulation}
+.rxbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:440px;margin:12px auto 0}
+.rxbar button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 8px;white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 15px var(--disp);text-transform:uppercase;cursor:pointer;box-shadow:-3px 3px 0 rgba(0,0,0,.08);touch-action:manipulation}
 .rxbar button svg{width:26px;height:26px}
 .fly{position:fixed;z-index:45;left:0;top:0;width:var(--sz,64px);height:var(--sz,64px);pointer-events:none}
 .fly svg,.splat svg{width:100%;height:100%}
@@ -447,6 +447,69 @@ body{transition:background-color .4s}
 .award b{display:block;font:600 20px var(--disp);text-transform:uppercase;color:var(--purple)}
 .award span{display:block;font:600 18px var(--disp);text-transform:uppercase}
 .award small{color:var(--mute);font-size:14px}
+/* ===== build -6: the TV makes the most of the screen, team photos lead the leaderboard, cracker cards are unmistakable, colours are one per team ===== */
+@media(min-width:900px){
+  .tv .face{min-height:max(340px,calc(100vh - 290px))}
+  .tv .front{display:flex;flex-direction:column}
+  .tv .front>.qs{flex:1;align-content:space-evenly}
+  .tv .qs li{grid-template-columns:clamp(34px,4.6vh,54px) minmax(0,1fr);column-gap:clamp(12px,1.4vw,20px)}
+  .tv .qs .n{width:clamp(34px,4.6vh,54px);height:clamp(34px,4.6vh,54px);font-size:clamp(18px,2.6vh,30px);line-height:clamp(34px,4.6vh,54px)}
+  .tv .qs p{font-size:clamp(22px,3.4vh,42px)}
+  .tv .qs .ans{font-size:clamp(19px,3vh,34px)}
+  .tv .blank{height:clamp(12px,1.6vh,18px)}
+  .tv .clue{font-size:clamp(18px,3vh,34px)}.tv .clue b{font-size:clamp(16px,2.4vh,28px)}
+  .tv .lk{font-size:clamp(28px,4.4vh,54px)}.tv .lk small{font-size:clamp(13px,1.6vh,18px)}
+  .tv .fhead{font-size:clamp(15px,2vh,22px)}
+  .tv .back .big{font-size:clamp(130px,34vh,380px)}
+  .tv .back .item{width:24%;max-width:180px}
+  .tv .back .cap{font-size:clamp(18px,2.4vh,28px)}
+  .tv .back>.wm{font-size:clamp(36px,6.5vh,80px)}
+  .tv .lights span{width:clamp(40px,7vh,84px);font-size:clamp(26px,4.6vh,56px)}
+  .tv .back .wait{font-size:clamp(24px,3.6vh,44px);max-width:20em}
+  .tv .wlines{font-size:clamp(20px,3vh,36px)}
+  .tv .tin{font-size:clamp(14px,1.9vh,22px)}
+  .tv .tinp{width:clamp(48px,13vh,150px)}
+}
+.tv #board{--n:4;--rh:calc((100vh - 300px) / var(--n));--ph:clamp(56px,calc(var(--rh) - 26px),180px);--tw:clamp(220px,calc(var(--rh) * 5 - 330px),380px)}
+.tv .trow.tvr{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(12px,1.2vw,22px);align-items:center}
+.tph{position:relative;width:var(--ph);height:var(--ph);flex:none}
+.tph img,.tph>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;border:calc(var(--ph) * .045) solid #fff;box-shadow:0 0 0 calc(var(--ph) * .045) var(--c),-5px 6px 0 calc(var(--ph) * .045) #0000001f}
+.tph>span{background:var(--c);color:#fff;font:700 calc(var(--ph) * .46)/1 var(--disp);text-transform:uppercase;text-shadow:-2px 2px 0 #0000004d}
+.tph .hatc{position:absolute;left:-14%;top:-24%;width:58%;height:auto;transform:rotate(-20deg);z-index:1}
+.tvr .tmain{min-width:0;display:grid;gap:6px}
+.tv .tvr .tn{font-size:clamp(20px,2.8vh,34px)}
+.tv .tvr .tn .tnm{flex:0 1 auto}
+.tv .tvr .tiles{width:min(100%,var(--tw))}
+.tv .tvr .tile{font-size:calc(var(--tw) / 11)}
+.trow.ans .tph img,.trow.ans .tph>span{animation:ring 1.2s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 calc(var(--ph) * .09) var(--c),0 0 32px 12px var(--c)}}
+.trow.frozen .tph img,.trow.frozen .tph>span{filter:grayscale(.75) brightness(1.15);box-shadow:0 0 0 4px #8fcbe6}
+#ansbar{display:flex;align-items:center;justify-content:center;gap:14px}
+.abav{width:clamp(40px,5vh,60px);height:clamp(40px,5vh,60px);border-radius:50%;object-fit:cover;border:3px solid #fff;flex:none}
+.tins{display:flex;justify-content:center;gap:clamp(8px,1vw,14px);flex-wrap:wrap;margin:0 0 10px}
+.tinp{width:clamp(40px,7vh,80px);aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 3px var(--c);animation:tkpop .5s cubic-bezier(.3,1.6,.5,1) both}
+.tinp img{width:100%;height:100%;object-fit:cover}
+.tinp b{font:700 clamp(18px,3vh,34px)/1 var(--disp);color:#fff}
+.tv .tvgrid>section.inplay{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"fin fin" "hd qr" "bd bd";column-gap:12px;align-items:center}
+.tv section.inplay>#finbox{grid-area:fin}.tv section.inplay>h3{grid-area:hd;margin:0}.tv section.inplay>#board{grid-area:bd}
+.tv section.inplay>.joinqr{grid-area:qr;margin:0;padding:0;border:0}.tv section.inplay>.joinqr svg{width:56px}
+.game.tv.answering>#news{display:none}.game.tv.answering>#ansbar{margin-top:0}
+/* cracker cards: red and gold rings round the card, a bigger banner, x2 on the letter, a tag on the question side */
+.card3d.crkc .face{box-shadow:0 0 0 5px #ffd23f,0 0 0 10px #e3172f,0 0 34px 12px #e3172f55}
+.card3d.need.crkc .back{box-shadow:0 0 0 5px #ffd23f,0 0 0 10px #e3172f,0 0 44px 14px #ffd23fbb}
+.crk{background:#ffd23f;font-size:17px}.crk svg{width:70px;height:26px}
+.tv .crk{font-size:clamp(17px,2.6vh,30px);padding:6px 18px 6px 10px}.tv .crk svg{width:clamp(70px,8vh,110px);height:auto}
+.back .big .x2{position:absolute;right:-.36em;top:.04em;font-size:.26em;line-height:1;padding:.08em .14em;background:#ffd23f;color:#e3172f;border-radius:.18em;text-shadow:none;box-shadow:-.04em .04em 0 #0004;transform:rotate(12deg);animation:x2b 1.6s ease-in-out infinite}
+@keyframes x2b{50%{transform:rotate(4deg) scale(1.12)}}
+.fhead{flex-wrap:wrap}
+.crtag{display:inline-flex;align-items:center;gap:6px;margin-left:6px;background:#ffd23f;color:#232323;border-radius:99px;padding:1px 10px 1px 4px;font:600 13px var(--disp);letter-spacing:.03em;white-space:nowrap;transform-origin:left center;animation:crt 1.6s ease-in-out infinite}
+@keyframes crt{50%{transform:rotate(-2deg) scale(1.05)}}
+.crtag[hidden]{display:none}
+.crtag svg{width:40px;height:15px}
+.tv .crtag{font-size:clamp(14px,2vh,22px)}.tv .crtag svg{width:clamp(40px,5vh,64px);height:auto}
+/* colours: one per team */
+.swatches label.taken span{opacity:.3;cursor:not-allowed;background-image:linear-gradient(45deg,transparent 44%,#fff 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44% 56%,transparent 56%)!important}
+@media(prefers-reduced-motion:reduce){.trow.ans .tph img,.trow.ans .tph>span,.x2,.crtag,.tinp{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.tko::before,.tkl,.tkn,.tkav,#ansbar,.tag.need,.crk,.ndeck span,.dots i,.dance span,.tile.pop,.tile.smash,.trow.fnew,.bigw .bw,.frz b{animation:none!important}.award{opacity:1;animation:none}}
 </style>
 </head><body>
@@ -474,7 +537,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261216-5";
+const BUILD="20261216-7";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -507,6 +570,7 @@ const patSVG=k=>{const o=others(k,6),g=(id,x,y,sc,r)=>`<g transform="translate($
 const stickers=k=>others(k,5).map((id,i)=>`<svg class="stk s${i}" viewBox="0 0 100 100" aria-hidden="true">${ICONS[id]}</svg>`).join("");
 const itemSVG=(k,cls)=>SLOTS.includes(k)?`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${ITEMS[k]}</svg>`:"";
 const TEAMCOL=["#19b0e6","#b3238e","#f04323","#46ac4d","#8dc740","#232323","#258ecd","#f5a623"];
+const COLN=["Sky blue","Purple","Orange","Green","Lime","Black","Blue","Gold"];
 const HAT=`<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M7 26C9 14 19 5 31 4c9-1 13 6 12 15-3-5-7-6-11-6-2 4-2 8-2 12z" fill="#e3344c"/><path d="M31 13c4 0 8 1 11 6 0-3 0-6-2-9-3 1-6 2-9 3z" fill="#b31f35"/><rect x="4" y="21" width="29" height="9" rx="4.5" fill="#fff" transform="rotate(-6 18 25)"/><circle cx="43" cy="21" r="5" fill="#fff"/></svg>`;
 const WORD=`Family <span class="xh">X${HAT}</span>mas Linkee`;
 const VOICES=[
@@ -733,6 +797,19 @@ function note(t){$("#note").textContent=t||""}
 function voiceOwners(){const o={};for(const[id,t]of Object.entries(teams)){const v=t?.voice;if(!v||v==="own"||!VOICES.some(x=>x.id===v))continue;const ts=+(t.vat||t.at||0);
   if(!o[v]||ts<o[v].ts||(ts===o[v].ts&&id<o[v].id))o[v]={id,ts,name:clip(t.name)}}return o}
 const takenBy=v=>{if(!v||v==="own")return null;const o=voiceOwners()[v],mine=me?.id||pendingId;return o&&o.id!==mine?o:null};
+/* colours are one per team too: the team that joined (or last changed colour) first keeps it */
+function colourOwners(){const o={};for(const[id,t]of Object.entries(teams)){const c=t?.col;if(typeof c!=="number"||c<0||c>=TEAMCOL.length)continue;const ts=+(t.cat||t.at||0);
+  if(!o[c]||ts<o[c].ts||(ts===o[c].ts&&id<o[c].id))o[c]={id,ts,name:clip(t.name)}}return o}
+const colTaken=c=>{const o=colourOwners()[c],mine=me?.id||pendingId;return o&&o.id!==mine?o:null};
+function fixSwatches(){const ins=[...document.querySelectorAll("#joinf input[name=tc]")];if(!ins.length)return;const tk=[];
+  ins.forEach(inp=>{const c=+inp.value,o=colTaken(c),lab=inp.parentElement;inp.disabled=!!o;lab.classList.toggle("taken",!!o);lab.title=o?COLN[c]+" is taken by "+o.name:COLN[c];if(o)tk.push(COLN[c].toLowerCase()+" ("+o.name+")")});
+  const chk=ins.find(x=>x.checked);if(chk&&chk.disabled){const free=ins.find(x=>!x.disabled);if(free)free.checked=true}
+  const j=$("#jcols"),h=tk.length?"Taken: "+tk.join(", ")+".":"";if(j&&!j.dataset.msg&&j.textContent!==h){j.textContent=h;j.hidden=!h}}
+let colFixing=false;
+function fixColour(){if(colFixing||!teamsReady||role!=="team"||!me||!teams[me.id])return;const c=teams[me.id].col,o=colTaken(c);if(!o)return;
+  const free=TEAMCOL.findIndex((_,i)=>!colTaken(i));if(free<0)return;
+  colFixing=true;me.col=free;LS.set("lk_team",me);db.doc("teams/"+me.id).update({col:free,cat:Date.now()}).catch(()=>{}).finally(()=>{colFixing=false});
+  setTimeout(()=>toast((COLN[c]||"That colour")+" was taken by "+o.name+", so you're "+COLN[free].toLowerCase()+" now"),0)}
 let voiceFixing=false;
 function fixVoice(){
   if(voiceFixing||!teamsReady||role!=="team"||!takenBy(voice))return;
@@ -957,14 +1034,14 @@ const VIEWS={
     <p class="mute" style="margin:18px 0 0;text-align:center">Running the game? <button class="linkb" data-act="qmsign">Question master sign-in</button></p></section>`,
   join:()=>`<section class="panel pick"><h2>Name your team</h2><form id="joinf"><label for="tname" style="margin-top:12px">Team name</label>
     <input id="tname" maxlength="24" placeholder="The Sprockers" required autocomplete="off"><p class="mute" id="jteams" style="margin:8px 0 0" hidden></p>
-    <div class="swatches" role="radiogroup" aria-label="Team colour">${TEAMCOL.map((c,i)=>`<label><input type="radio" name="tc" value="${i}" ${i?"":"checked"}><span style="background:${c}"></span></label>`).join("")}</div>
+    <div class="swatches" role="radiogroup" aria-label="Team colour">${TEAMCOL.map((c,i)=>`<label><input type="radio" name="tc" value="${i}" ${i?"":"checked"}><span style="background:${c}"></span></label>`).join("")}</div><p class="mute" id="jcols" style="margin:-4px 0 12px" hidden></p>
     <label style="margin-bottom:8px">Your LINKEE voice <span class="mute">tap one to hear it</span></label>${voiceGrid("join")}
     <label style="margin:20px 0 8px">Team photo <span class="mute">optional, it shows on the TV</span></label>${picBtn("join")}
     <button class="btn" style="width:100%;margin-top:22px">Join the game</button></form></section>`,
   team:()=>`<div class="game"><nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
     <div id="tplay">${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck<span class="dots"><i>.</i><i>.</i><i>.</i></span></p></div><div class="status" id="status"></div><div id="finbox"></div>
-      <div class="rxbar">${["sprout","snow","cheer"].map(k=>`<button type="button" data-act="rx" data-v="${k}" title="${k==="cheer"?"Cheer on the TV":"Throw at whoever is answering, or the leaders"}">${RX[k].svg}${k==="sprout"?"Sprout":k==="snow"?"Snowball":"Cheer"}</button>`).join("")}</div>
+      <div class="rxbar">${RXL.map(([k,l])=>`<button type="button" data-act="rx" data-v="${k}" title="${k==="cheer"?"Cheer on the TV":"Throw at whoever is answering, or the leaders"}">${RX[k].svg}${l}</button>`).join("")}</div>
       <div class="buzzbar"><button class="buzz" id="buzz" data-act="buzz">LINKEE!</button></div></div>
     <div id="tcards" hidden><section class="panel"><h3>Your letters</h3><div id="mine"></div></section>
       <section class="panel"><h3>Cards you've won <small id="wcount"></small></h3><div id="wonlist"></div></section>
@@ -1007,7 +1084,7 @@ function draw(){
   if(key==="wait")return;
   if(built!==key){built=key;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;app.innerHTML=VIEWS[key]()}
   $("#who").innerHTML=role&&key!=="gate"?`<span>${role==="host"?"Question master":role==="board"?"Scoreboard":me?esc(me.name):"Team"}</span><button class="linkb" data-act="change">Change</button>`:"";
-  fixVoice();
+  fixVoice();fixColour();if(key==="join")fixSwatches();
   document.querySelectorAll(".vc").forEach(b=>{b.classList.toggle("on",b.dataset.v===voice);b.setAttribute("aria-pressed",b.dataset.v===voice);
     const pv=VOICES.find(x=>x.id===b.dataset.v);if(!pv)return;const tk=takenBy(pv.id),sm=b.querySelector("small"),txt=tk?"Taken by "+tk.name:pv.tag;
     b.classList.toggle("taken",!!tk);b.setAttribute("aria-disabled",tk?"true":"false");if(sm&&sm.textContent!==txt)sm.textContent=txt});
@@ -1018,8 +1095,11 @@ function draw(){
   if($("#news"))updNews();
   if($("#card"))updCard();
   if($("#board")){const bd=$("#board"),bh=boardHTML();if(bd.dataset.h!==bh){bd.innerHTML=bh;bd.dataset.h=bh}}
-  if(key==="board"){const ab=$("#ansbar"),bz=G?.buzzer&&live()&&teamOf(G.buzzer);if(ab){ab.hidden=!bz;if(bz){const tx="Over to "+bz.name+"…";if(ab.textContent!==tx)ab.textContent=tx;ab.style.setProperty("--c",tcol(bz))}}
-    document.querySelector(".joinqr")?.classList.toggle("small",!!G&&G.phase!=="lobby")}
+  if(key==="board"){const ab=$("#ansbar"),bz=G?.buzzer&&live()&&teamOf(G.buzzer);if(ab){ab.hidden=!bz;if(bz){const ah=(PICS[G.buzzer]?`<img class="abav" src="${PICS[G.buzzer]}" alt="">`:"")+`<span>Over to ${esc(bz.name)}…</span>`;if(ab.dataset.h!==ah){ab.innerHTML=ah;ab.dataset.h=ah}ab.style.setProperty("--c",tcol(bz))}}
+    $("#board")?.style.setProperty("--n",Math.max(3,teamIds().length));
+    document.querySelector(".joinqr")?.classList.toggle("small",!!G&&G.phase!=="lobby");
+    document.querySelector(".tv .tvgrid>section")?.classList.toggle("inplay",!!G&&G.phase!=="lobby");
+    document.querySelector(".game.tv")?.classList.toggle("answering",!!bz)}
   if(key==="team")updTeam();
   if(key==="host")updHost();
   if(key==="join"){const jt=$("#jteams"),ns=Object.values(teams).map(t=>clip(t?.name)).filter(Boolean),h=ns.length?"Already playing: "+ns.join(", ")+". To play for one of them on this phone, type its name.":"";if(jt&&jt.textContent!==h){jt.textContent=h;jt.hidden=!h}}
@@ -1047,13 +1127,13 @@ const hit=(m,a)=>!!m&&cands(a).some(k=>m===k||m.includes(k)||(m.length>2&&k.incl
 function teamFront(front){
   const r=G.round|0,key=dk();
   if(tfRound!==key){tfRound=key;let st=LS.get("lk_pad",{});if(st.key!==key)st={key,v:["","","","",""]};LS.set("lk_pad",st);tfSt=st;
-    front.innerHTML=`<div class="fhead"><span class="mini" id="fmini"></span><span id="fcard"></span><span class="fnote">Answers stay on this phone</span></div><ol class="qs">${[0,1,2,3].map(i=>`<li id="fq${i}" class="hid"><span class="n">${i+1}</span><p class="qt" hidden></p><div class="med" hidden></div><span class="blank"></span><input class="pin" id="pa${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer ${i+1}" hidden><div class="cmp" hidden><span class="yours"></span><span class="ans"></span></div></li>`).join("")}</ol>
+    front.innerHTML=`<div class="fhead"><span class="mini" id="fmini"></span><span id="fcard"></span><span class="crtag" id="fcrk" hidden><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker · double!</span><span class="fnote">Answers stay on this phone</span></div><ol class="qs">${[0,1,2,3].map(i=>`<li id="fq${i}" class="hid"><span class="n">${i+1}</span><p class="qt" hidden></p><div class="med" hidden></div><span class="blank"></span><input class="pin" id="pa${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer ${i+1}" hidden><div class="cmp" hidden><span class="yours"></span><span class="ans"></span></div></li>`).join("")}</ol>
       <div class="clue" id="fclue" hidden></div>
       <div class="plink" id="fplink"><label for="pa5">The link?</label><input class="pin" id="pa5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="What links them?"></div>
       <div class="lk" id="flk" hidden></div>`;
     [1,2,3,4,5].forEach(i=>{const el=$("#pa"+i);el.value=st.v[i-1]||"";el.oninput=()=>{tfSt.v[i-1]=el.value;LS.set("lk_pad",tfSt)}});
     lastFrontKey="team"}
-  const fm=$("#fmini");fm.style.setProperty("--c",COL[G.letter]);fm.textContent=G.letter[0];$("#fcard").textContent="Card "+r;
+  const fm=$("#fmini");fm.style.setProperty("--c",COL[G.letter]);fm.textContent=G.letter[0];$("#fcard").textContent="Card "+r;$("#fcrk").hidden=!G.cr;
   const rv=G.reveal,sh=G.shown|0;
   for(let i=0;i<4;i++){const li=$("#fq"+i),on=i<sh,p=li.querySelector(".qt"),a=li.querySelector(".ans");
     if(on&&li.classList.contains("hid")){li.classList.remove("hid");if(i>=shownSeen)li.classList.add("newq")}
@@ -1072,10 +1152,10 @@ function frontHTML(anim){
   const hc=role==="host"&&cards[G.cardId];
   if(hc){const sh=G.shown|0;
     const hk=kindOf(hc),hq=i=>hk==="music"?clipLabel(hc.m?.[i]):(hc.q?.[i]||"");
-    return`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round} · answers only on your screen</div><ol class="qs">${[0,1,2,3].map(i=>`<li class="${i<sh?"":"dim"} ${i===sh&&G.phase==="q"?"cur":""}"><span class="n">${i+1}</span>${hq(i)?`<p>${esc(hq(i))}</p>`:""}${hk==="picture"?medHTML(mediaOf(hc,i),i,"host"):""}<span class="ans">${esc(hc.a?.[i])}</span></li>`).join("")}</ol>
+    return`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round} · answers only on your screen${G.cr?`<span class="crtag"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · double!</span>`:""}</div><ol class="qs">${[0,1,2,3].map(i=>`<li class="${i<sh?"":"dim"} ${i===sh&&G.phase==="q"?"cur":""}"><span class="n">${i+1}</span>${hq(i)?`<p>${esc(hq(i))}</p>`:""}${hk==="picture"?medHTML(mediaOf(hc,i),i,"host"):""}<span class="ans">${esc(hc.a?.[i])}</span></li>`).join("")}</ol>
       <div class="clue ${G.clue?"":"dim"}"><b>Clue:</b> ${esc(hc.clue||"none on this card")}</div><div class="lk"><small>The link</small>${esc(hc.link)}</div>`}
   const rv=G.reveal;
-  return`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round}</div><ol class="qs">${[0,1,2,3].map(i=>i<(G.shown|0)
+  return`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round}${G.cr?`<span class="crtag"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · double!</span>`:""}</div><ol class="qs">${[0,1,2,3].map(i=>i<(G.shown|0)
     ?`<li class="${anim&&i>=shownSeen?"newq":""}"><span class="n">${i+1}</span>${G.qs[i]?`<p>${esc(G.qs[i])}</p>`:""}${medHTML(G.media?.[i],i,"board")}${rv?`<span class="ans">${esc(rv.answers[i])}</span>`:""}</li>`
     :`<li class="hid"><span class="n">${i+1}</span><span class="blank"></span></li>`).join("")}</ol>
     ${G.clue?`<div class="clue ${anim&&!clueSeen?"newc":""}"><b>Clue:</b> ${esc(G.clue)}</div>`:""}
@@ -1085,12 +1165,12 @@ function frontHTML(anim){
 const FLAKES=(()=>{let n=7;const r=()=>(n=n*16807%2147483647)/2147483647;return Array.from({length:18},()=>`<b style="--x:${(r()*100).toFixed(1)}%;--s:${(2+r()*4).toFixed(1)}px;--o:${(.45+r()*.45).toFixed(2)};--d:${(5+r()*6).toFixed(1)}s;--dl:-${(r()*10).toFixed(1)}s;--dx:${Math.round(r()*40-20)}px"></b>`).join("")})();
 const WAITLINES=["Shuffling the deck…","Warming up the mince pies…","Untangling the fairy lights…","Hiding the sprouts…","Polishing the buzzers…","Marley's guarding the cards…","Teaching the elf to spell LINKEE…","Pulling the crackers…"];
 const SAG=[6,13,17,17,13,6];
-function waitBack(){const ts=teamIds().map(teamOf),n=ts.length;
+function waitBack(){const ids=teamIds(),ts=ids.map(teamOf),n=ts.length;
   return`${patSVG("star")}<div class="snow" aria-hidden="true">${FLAKES}</div><div class="wm">${WORD}</div>
     <div class="lights" aria-hidden="true">${SLOTS.map((s,i)=>`<span style="--c:${COL[s]};--i:${i};--sag:${SAG[i]}">${s[0]}</span>`).join("")}</div>
     <div class="wait">${G?"Waiting for the first card":"Waiting for the question master to start"}</div>
     <div class="wlines" aria-hidden="true">${WAITLINES.map((t,i)=>`<span style="--i:${i}">${esc(t)}</span>`).join("")}</div>
-    ${n?`<div class="tin">${n} team${n===1?"":"s"} in: ${ts.map(t=>esc(t.name)).join(" · ")}</div>`:""}`}
+    ${n?`<div class="tin">${role==="board"?`<div class="tins">${ids.map(id=>{const t=teamOf(id);return`<span class="tinp" style="--c:${tcol(t)}" title="${esc(t.name)}">${PICS[id]?`<img src="${PICS[id]}" alt="">`:`<b>${esc((String(t.name||"?").trim()[0]||"?").toUpperCase())}</b>`}</span>`}).join("")}</div>`:""}${n} team${n===1?"":"s"} in: ${ts.map(t=>esc(t.name)).join(" · ")}</div>`:""}`}
 /* every player sees a new card's back (the letter it's for) for at least BACK_MIN before it flips,
    even on a phone that missed the deal or opened mid-card. The question master's own screen isn't held. */
 const BACK_MIN=2200;let backSince=0,backT=null;
@@ -1114,11 +1194,12 @@ function updCard(){
   let bk,bh,col="#0c1b22";
   if(!live){bh=waitBack();bk=bh}
   else{col=COL[G.letter];const w=G.teams[G.cardWinner],mine=role==="team"&&G.cardWinner===me?.id;
-    bh=`${patSVG(G.letter)}${stickers(G.letter)}<div class="cap">Card ${G.round} · playing for</div><div class="big">${G.letter[0]}</div>${itemSVG(G.letter,"item")}${G.cr&&!backTurn?`<div class="crk"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · worth double!</div>`:""}${backTurn&&w?`<div class="ribbon">${mine?"You won it!":esc(w.name)+" won it"}</div>`:""}`;bk=bh}
+    bh=`${patSVG(G.letter)}${stickers(G.letter)}<div class="cap">Card ${G.round} · playing for</div><div class="big">${G.letter[0]}${G.cr&&!backTurn?`<span class="x2">×2</span>`:""}</div>${itemSVG(G.letter,"item")}${G.cr&&!backTurn?`<div class="crk"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · worth double!</div>`:""}${backTurn&&w?`<div class="ribbon">${mine?"You won it!":esc(w.name)+" won it"}</div>`:""}`;bk=bh}
   back.style.setProperty("--c",col);
   if(bk!==lastBackKey){back.innerHTML=bh;lastBackKey=bk}
   if(live){if(role==="team")teamFront(front);else{const fk=frontHTML(false);if(fk!==lastFrontKey){front.innerHTML=frontHTML(true);lastFrontKey=fk}}shownSeen=G.shown|0;clueSeen=!!G.clue}
   else if(lastFrontKey){front.innerHTML="";lastFrontKey="";tfRound=null}
+  el.classList.toggle("crkc",live&&!!G.cr&&(G.phase==="back"||G.phase==="q"));
   el.classList.toggle("need",live&&(G.phase==="back"||G.phase==="q")&&teamIds().some(id=>{const c=teamOf(id).c;return filled(c)===5&&!(c[G.letter]>0)}));
   const nu=$("#nextup");if(nu){const show=role==="team"&&live&&G.phase==="won"&&wonFx.round===key&&wonFx.stage>=2;if(nu.hidden===show){nu.hidden=!show;el.parentElement.hidden=show}}
   if(newRound&&(G.phase==="back"||G.phase==="q")){inner.style.transition="none";el.classList.remove("flipped");void el.offsetWidth;inner.style.transition="";
@@ -1145,7 +1226,13 @@ const SPROUT=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34
 const SNOWB=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#9cc6dc" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="#e6f3fa"/><circle cx="41" cy="39" r="4" fill="#d3e7f2"/></svg>`;
 const CHEER=`<svg viewBox="0 0 100 100" aria-hidden="true">${EXTRA.star}</svg>`;
 const splatSVG=(f,s)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="${f}" stroke="${s}" stroke-width="1.5"><ellipse cx="38" cy="62" rx="22" ry="13"/><ellipse cx="84" cy="60" rx="20" ry="11"/><circle cx="60" cy="60" r="30"/><circle cx="24" cy="38" r="9"/><circle cx="97" cy="34" r="7"/><circle cx="98" cy="86" r="10"/><circle cx="28" cy="92" r="8"/><circle cx="62" cy="15" r="6"/><circle cx="64" cy="107" r="7"/></g></svg>`;
-const RX={sprout:{n:"sprout",svg:SPROUT,sp:splatSVG("#6aa531","#3d6e1a")},snow:{n:"snowball",svg:SNOWB,sp:splatSVG("#ffffff","#9cc6dc")},cheer:{n:"cheer",svg:CHEER}};
+const PIE=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="25" fill="#c8843a" stroke="#7a4a1c" stroke-width="3" stroke-dasharray="4 3"/><circle cx="32" cy="34" r="18" fill="#e9b268"/><path d="M32 22l3.5 7.5 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1Z" fill="#c8843a" stroke="#7a4a1c" stroke-width="1.5"/><g fill="#fff" opacity=".85"><circle cx="20" cy="25" r="1.6"/><circle cx="45" cy="45" r="1.4"/><circle cx="42" cy="23" r="1.2"/><circle cx="21" cy="44" r="1.2"/></g></svg>`;
+const SATS=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="23" fill="#f7931e" stroke="#c35f00" stroke-width="2"/><circle cx="24" cy="29" r="5" fill="#ffb347" opacity=".7"/><g fill="#c35f00" opacity=".45"><circle cx="38" cy="31" r="1.3"/><circle cx="30" cy="43" r="1.3"/><circle cx="43" cy="43" r="1.3"/><circle cx="21" cy="41" r="1.3"/><circle cx="35" cy="50" r="1.3"/></g><path d="M32 14v-5" stroke="#7a4a1c" stroke-width="2.5" stroke-linecap="round"/><path d="M33 13c3-5 10-6 14-4-3 5-9 7-14 4Z" fill="#46ac4d" stroke="#2c7a33" stroke-width="1.5"/></svg>`;
+const PUD=`<svg viewBox="0 0 100 100" aria-hidden="true">${ITEMS.E1}</svg>`;
+const RX={sprout:{n:"sprout",svg:SPROUT,sp:splatSVG("#6aa531","#3d6e1a")},snow:{n:"snowball",svg:SNOWB,sp:splatSVG("#ffffff","#9cc6dc")},
+  pie:{n:"mince pie",svg:PIE,sp:splatSVG("#e2a85a","#8a5a2b")},sats:{n:"satsuma",svg:SATS,sp:splatSVG("#f7931e","#c35f00")},
+  pud:{n:"Christmas pudding",svg:PUD,sp:splatSVG("#5a2e17","#2b1408")},cheer:{n:"cheer",svg:CHEER}};
+const RXL=[["sprout","Sprout"],["snow","Snowball"],["pie","Mince pie"],["sats","Satsuma"],["pud","Pudding"],["cheer","Cheer"]];
 const CRK=`<path d="M4 8L26 16V32L4 40Z" fill="#e3172f"/><path d="M124 8L102 16V32L124 40Z" fill="#e3172f"/><rect x="26" y="12" width="76" height="24" rx="4" fill="#e3172f"/><rect x="26" y="12" width="8" height="24" fill="#ffd23f"/><rect x="94" y="12" width="8" height="24" fill="#ffd23f"/><path d="M44 12v24M56 12v24M68 12v24M80 12v24" stroke="#fff" stroke-width="3" opacity=".55"/>`;
 const HATC=`<svg class="hatc" viewBox="0 0 26 20" role="img" aria-label="Paper hat"><path d="M1 19L3 4L8 11L13 2L18 11L23 4L25 19Z" fill="#ffd23f" stroke="#a8800b" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 const ICE=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50L18 4M50 50L92 10M50 50L97 70M50 50L60 99M50 50L3 76M34 27L20 31M73 29L82 40M71 61L88 58M45 76L33 87M28 64L12 60" stroke="#fff" stroke-width=".7" fill="none"/></svg>`;
@@ -1306,7 +1393,7 @@ function statusText(){
     case"lobby":return"Teams are joining. First card coming up.";
     case"back":{const t=role==="team"&&me&&G.teams[me.id],win=t&&filled(t.c)===5&&!(t.c[G.letter]>0);
       return(G.cr?"Cracker card, worth double! ":"")+(win?"This card could win it for you! ":"")+"Playing for "+lname(G.letter)+". Brave enough to shout already?"}
-    case"q":return!G.shown?"Card's flipped. First question coming up…":"Question "+G.shown+" of 4"+(G.clue?" · clue's out":"")+". Shout LINKEE when you've got it.";
+    case"q":return(G.cr?"Cracker card! ":"")+(!G.shown?"Card's flipped. First question coming up…":"Question "+G.shown+" of 4"+(G.clue?" · clue's out":"")+". Shout LINKEE when you've got it.");
     case"won":return role==="team"&&G.cardWinner===me?.id?"You won "+lname(G.letter)+"! It's going in My cards.":(G.teams[G.cardWinner]?.name||"A team")+" won "+lname(G.letter)+".";
     case"dead":return"Nobody got that one.";
     case"over":return(G.teams[G.winner]?.name||"A team")+" win!";
@@ -1322,6 +1409,10 @@ function rowHTML(id,opt={}){
   const tags=(role==="team"&&id===me?.id&&!opt.bare?`<span class="tag you">you</span>`:"")+(t.pending&&!opt.bare?`<span class="tag q">just joined</span>`:"")+(miss?`<span class="tag need">needs ${lname(miss)}</span>`:"")+(G&&id===G.buzzer?`<span class="tag bz">LINKEE!</span>`:"")+((G?.queue||[]).includes(id)?`<span class="tag q">${ord((G?.queue||[]).indexOf(id)+2)} in line</span>`:"")+(fz?`<span class="tag out">frozen out</span>`:"");
   const tiles=opt.adjust?`<div class="steps">${SLOTS.map(s=>`<div class="step"><button data-act="step" data-v="${id}|${s}|1" aria-label="Add ${s[0]}">+</button><span class="tile ${c[s]>0?"on":""}" style="--c:${COL[s]};width:100%">${s[0]}</span><button data-act="step" data-v="${id}|${s}|-1" aria-label="Remove ${s[0]}">−</button></div>`).join("")}</div>`
     :`<div class="tiles">${SLOTS.map(s=>`<span class="tile ${c[s]>0?"on":""}${pop(s)}" style="--c:${COL[s]}">${s[0]}</span>`).join("")}</div>`;
+  const spH=`<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div>`;
+  /* the TV: a big team photo (or initial) leads each row, name and tags above the letters */
+  if(role==="board"&&!opt.bare){const ini=esc((String(t.name||"?").trim()[0]||"?").toUpperCase());
+    return`<div class="trow tvr${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}${G&&id===G.buzzer&&live()?" ans":""}" data-id="${esc(id)}" style="--c:${tcol(t)}"><div class="tph">${t.hat?HATC:""}${PICS[id]?`<img src="${PICS[id]}" alt="">`:`<span>${ini}</span>`}</div><div class="tmain"><div class="tn"><span class="tnm">${esc(t.name)}</span>${tags}</div><div class="lt">${tiles}${spH}</div></div></div>`}
   return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}" data-id="${esc(id)}">${opt.bare?"":`<div class="tn" style="--c:${tcol(t)}"><i style="background:${tcol(t)}"></i>${t.hat?HATC:""}${avatar(id)}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${tiles}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;
 }
 function boardHTML(){
@@ -1378,8 +1469,8 @@ function tradeHTML(){
 /* host */
 function updHost(){
   const nT=Object.keys(G?.teams||{}).length,nC=Object.keys(cards).length;
-  const q=G?.phase==="q"?(!G.shown?"Card's flipped and blank. Reveal question 1 when you're ready.":G.clue?"Clue's out. Wait for a LINKEE, or bin the card.":G.shown===4?"All four questions are up. Reveal the clue if they're stuck.":G.kind==="music"?"Clip "+G.shown+" is playing on the scoreboard.":G.kind==="picture"?"Picture "+G.shown+" is up.":"Question "+G.shown+" is up. Read it out."):"";
-  $("#hstat").textContent=!gReady?"Connecting…":!G?"No game running. Start one, then each team opens this page and joins.":G.phase==="lobby"?`${nT} team${nT===1?"":"s"} in · ${nC} cards in the box`:G.phase==="back"?"Card "+G.round+" is face down, playing for "+lname(G.letter)+". Flip it when you're ready.":q||statusText();
+  const q=G?.phase==="q"?(G.cr?"Cracker card! ":"")+(!G.shown?"Card's flipped and blank. Reveal question 1 when you're ready.":G.clue?"Clue's out. Wait for a LINKEE, or bin the card.":G.shown===4?"All four questions are up. Reveal the clue if they're stuck.":G.kind==="music"?"Clip "+G.shown+" is playing on the scoreboard.":G.kind==="picture"?"Picture "+G.shown+" is up.":"Question "+G.shown+" is up. Read it out."):"";
+  $("#hstat").textContent=!gReady?"Connecting…":!G?"No game running. Start one, then each team opens this page and joins.":G.phase==="lobby"?`${nT} team${nT===1?"":"s"} in · ${nC} cards in the box`:G.phase==="back"?"Card "+G.round+" is face down, playing for "+lname(G.letter)+". Flip it when you're ready."+(G.cr?" It's a cracker card: the winner gets the letter twice.":""):q||statusText();
   let b="";
   if(gReady){if(!G)b=B("start","Start a new game");
     else switch(G.phase){
@@ -1538,10 +1629,11 @@ app.addEventListener("submit",async e=>{
     const same=Object.entries(teams).find(([,t])=>norm(t?.name)&&norm(t.name)===norm(name));
     if(same){const[sid,st]=same;me={id:sid,name:clip(st.name),col:st.col|0,voice:st.voice||voice};voice=me.voice;LS.set("lk_voice",voice);LS.set("lk_team",me);
       ownTried=false;loadOwn();note("This phone is now playing for "+me.name+".");draw();return}
+    const ct=colTaken(col);if(ct&&TEAMCOL.some((_,i)=>!colTaken(i))){const j=$("#jcols");if(j){j.textContent=COLN[col]+" is taken by "+ct.name+". Pick another colour.";j.dataset.msg="1";j.hidden=false;setTimeout(()=>{delete j.dataset.msg;draw()},4000)}return}
     const tk=takenBy(voice);if(tk){vnote(VOICES.find(x=>x.id===voice)?.name+" is taken by "+tk.name+". Pick another voice.");return}
     /* this phone is the new team straight away, so its own entry never shows as someone else's (the save can take a while on poor signal) */
     const id=getTid(),now=Date.now();me={id,name,col,voice};LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw();
-    try{await db.doc("teams/"+id).set({name,col,voice,vat:now,at:now,...(pendingPicAt&&PICS[id]?{picAt:pendingPicAt}:{})})}
+    try{await db.doc("teams/"+id).set({name,col,voice,vat:now,cat:now,at:now,...(pendingPicAt&&PICS[id]?{picAt:pendingPicAt}:{})})}
     catch(err){if(me?.id===id){me=null;LS.set("lk_team",null)}note(err?.code==="permission-denied"?"This phone isn't let in any more. Reload the page and type the family code.":"Couldn't join. Try again.");draw()}
   }
 });
