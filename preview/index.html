@@ -468,12 +468,12 @@ body{transition:background-color .4s}
   .tv .back .wait{font-size:clamp(24px,3.6vh,44px);max-width:20em}
   .tv .wlines{font-size:clamp(20px,3vh,36px)}
   .tv .tin{font-size:clamp(14px,1.9vh,22px)}
-  .tv .tinp{width:clamp(44px,9vh,110px)}
+  .tv .tinp{width:clamp(48px,13vh,150px)}
 }
-.tv #board{--n:4;--ph:clamp(52px,calc((100vh - 330px) / var(--n) - 40px),110px);--tw:clamp(240px,calc((100vh - 330px) * 5 / var(--n) - 280px),500px)}
+.tv #board{--n:4;--rh:calc((100vh - 300px) / var(--n));--ph:clamp(56px,calc(var(--rh) - 26px),180px);--tw:clamp(220px,calc(var(--rh) * 5 - 330px),380px)}
 .tv .trow.tvr{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(12px,1.2vw,22px);align-items:center}
 .tph{position:relative;width:var(--ph);height:var(--ph);flex:none}
-.tph img,.tph>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 0 0 4px var(--c),-4px 5px 0 4px #0000001f}
+.tph img,.tph>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;border:calc(var(--ph) * .045) solid #fff;box-shadow:0 0 0 calc(var(--ph) * .045) var(--c),-5px 6px 0 calc(var(--ph) * .045) #0000001f}
 .tph>span{background:var(--c);color:#fff;font:700 calc(var(--ph) * .46)/1 var(--disp);text-transform:uppercase;text-shadow:-2px 2px 0 #0000004d}
 .tph .hatc{position:absolute;left:-14%;top:-24%;width:58%;height:auto;transform:rotate(-20deg);z-index:1}
 .tvr .tmain{min-width:0;display:grid;gap:6px}
@@ -482,7 +482,7 @@ body{transition:background-color .4s}
 .tv .tvr .tiles{width:min(100%,var(--tw))}
 .tv .tvr .tile{font-size:calc(var(--tw) / 11)}
 .trow.ans .tph img,.trow.ans .tph>span{animation:ring 1.2s ease-in-out infinite}
-@keyframes ring{50%{box-shadow:0 0 0 9px var(--c),0 0 26px 10px var(--c)}}
+@keyframes ring{50%{box-shadow:0 0 0 calc(var(--ph) * .09) var(--c),0 0 32px 12px var(--c)}}
 .trow.frozen .tph img,.trow.frozen .tph>span{filter:grayscale(.75) brightness(1.15);box-shadow:0 0 0 4px #8fcbe6}
 #ansbar{display:flex;align-items:center;justify-content:center;gap:14px}
 .abav{width:clamp(40px,5vh,60px);height:clamp(40px,5vh,60px);border-radius:50%;object-fit:cover;border:3px solid #fff;flex:none}
@@ -490,6 +490,10 @@ body{transition:background-color .4s}
 .tinp{width:clamp(40px,7vh,80px);aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 3px var(--c);animation:tkpop .5s cubic-bezier(.3,1.6,.5,1) both}
 .tinp img{width:100%;height:100%;object-fit:cover}
 .tinp b{font:700 clamp(18px,3vh,34px)/1 var(--disp);color:#fff}
+.tv .tvgrid>section.inplay{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"fin fin" "hd qr" "bd bd";column-gap:12px;align-items:center}
+.tv section.inplay>#finbox{grid-area:fin}.tv section.inplay>h3{grid-area:hd;margin:0}.tv section.inplay>#board{grid-area:bd}
+.tv section.inplay>.joinqr{grid-area:qr;margin:0;padding:0;border:0}.tv section.inplay>.joinqr svg{width:56px}
+.game.tv.answering>#news{display:none}.game.tv.answering>#ansbar{margin-top:0}
 /* cracker cards: red and gold rings round the card, a bigger banner, x2 on the letter, a tag on the question side */
 .card3d.crkc .face{box-shadow:0 0 0 5px #ffd23f,0 0 0 10px #e3172f,0 0 34px 12px #e3172f55}
 .card3d.need.crkc .back{box-shadow:0 0 0 5px #ffd23f,0 0 0 10px #e3172f,0 0 44px 14px #ffd23fbb}
@@ -533,7 +537,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261216-6";
+const BUILD="20261216-7";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -1093,7 +1097,9 @@ function draw(){
   if($("#board")){const bd=$("#board"),bh=boardHTML();if(bd.dataset.h!==bh){bd.innerHTML=bh;bd.dataset.h=bh}}
   if(key==="board"){const ab=$("#ansbar"),bz=G?.buzzer&&live()&&teamOf(G.buzzer);if(ab){ab.hidden=!bz;if(bz){const ah=(PICS[G.buzzer]?`<img class="abav" src="${PICS[G.buzzer]}" alt="">`:"")+`<span>Over to ${esc(bz.name)}…</span>`;if(ab.dataset.h!==ah){ab.innerHTML=ah;ab.dataset.h=ah}ab.style.setProperty("--c",tcol(bz))}}
     $("#board")?.style.setProperty("--n",Math.max(3,teamIds().length));
-    document.querySelector(".joinqr")?.classList.toggle("small",!!G&&G.phase!=="lobby")}
+    document.querySelector(".joinqr")?.classList.toggle("small",!!G&&G.phase!=="lobby");
+    document.querySelector(".tv .tvgrid>section")?.classList.toggle("inplay",!!G&&G.phase!=="lobby");
+    document.querySelector(".game.tv")?.classList.toggle("answering",!!bz)}
   if(key==="team")updTeam();
   if(key==="host")updHost();
   if(key==="join"){const jt=$("#jteams"),ns=Object.values(teams).map(t=>clip(t?.name)).filter(Boolean),h=ns.length?"Already playing: "+ns.join(", ")+". To play for one of them on this phone, type its name.":"";if(jt&&jt.textContent!==h){jt.textContent=h;jt.hidden=!h}}
