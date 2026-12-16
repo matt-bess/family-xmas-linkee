@@ -378,7 +378,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261216-2";
+const BUILD="20261216-3";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -544,7 +544,9 @@ function musTick(){
 }
 try{speechSynthesis.getVoices()}catch(e){}
 const AUD={};
-function aud(id){if(!AUD[id]){const a=new Audio("voices/"+id+".mp3");a.preload="auto";AUD[id]=a}return AUD[id]}
+/* VOICEV changes when the clips are remade, so phones fetch the new ones rather than a copy they kept */
+const VOICEV="2";
+function aud(id){if(!AUD[id]){const a=new Audio("voices/"+id+".mp3?v="+VOICEV);a.preload="auto";AUD[id]=a}return AUD[id]}
 function speak(v){fx(v.fx);try{const u=new SpeechSynthesisUtterance(v.line);u.pitch=v.pitch;u.rate=v.rate;
   const vs=speechSynthesis.getVoices(),pick=vs.find(x=>x.lang==="en-GB")||vs.find(x=>/^en/i.test(x.lang));
   if(pick){u.voice=pick;u.lang=pick.lang}speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
