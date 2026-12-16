@@ -308,23 +308,23 @@ body{transition:background-color .4s}
 .hq .zbox img{max-height:80px}
 @media(prefers-reduced-motion:reduce){.zbox.zout img{animation:none;transform:none}.fin img{animation:none}}
 /* opening animation: a deck of our card backs shuffles, deals out L-I-N-K-E-E and flips over; tap to skip. Once per tab. */
-#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:clamp(18px,4vh,34px);padding:24px;background:#0c1b22;color:#fff;overflow:hidden;cursor:pointer;transition:opacity .45s}
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:clamp(18px,4vh,34px);padding:24px;background:#0c1b22;color:#fff;overflow:hidden;cursor:pointer;transition:opacity .6s}
 #intro.go{opacity:0;pointer-events:none}
 .ideck{--w:clamp(44px,13vw,118px);--g:clamp(5px,1.4vw,12px);position:relative;width:calc(6*var(--w) + 5*var(--g));height:calc(var(--w)*4/3 + 24px)}
 .icard{position:absolute;left:50%;top:12px;width:var(--w);height:calc(var(--w)*4/3);margin-left:calc(var(--w)/-2);perspective:700px;z-index:var(--z);
-  animation:ishuf 1.15s ease-in-out .15s both,ideal .5s cubic-bezier(.3,1.35,.5,1) calc(1.35s + var(--i)*.12s) forwards}
-.icard>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:iflip .45s ease-in-out calc(1.75s + var(--i)*.12s) forwards}
+  animation:ishuf 2s ease-in-out .25s both,ideal .7s cubic-bezier(.3,1.35,.5,1) calc(2.35s + var(--i)*.2s) forwards}
+.icard>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:iflip .6s ease-in-out calc(2.9s + var(--i)*.2s) forwards}
 .ib,.if{position:absolute;inset:0;border-radius:calc(var(--w)*.1);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;box-shadow:-4px 4px 0 #0006;outline:2px dashed #ffffff55;outline-offset:calc(var(--w)*-.08)}
 .ib{background:#1d4255 repeating-linear-gradient(135deg,#ffffff12 0 8px,transparent 8px 16px)}
 .ib svg{width:48%}
 .if{transform:rotateY(180deg);background:var(--c) repeating-linear-gradient(135deg,#ffffff1c 0 8px,transparent 8px 16px);font:700 calc(var(--w)*.84)/1 var(--disp);text-shadow:-3px 3px 0 #0000004d}
 .itext{display:grid;place-items:center;text-align:center}.itext>*{grid-area:1/1}
-.ishuf{margin:0;font:clamp(22px,5vw,34px)/1.2 var(--hand);animation:iout .3s 2.3s forwards}
-.ititle{font:600 clamp(30px,8.5vw,66px)/1.1 var(--disp);text-transform:uppercase;letter-spacing:.01em;opacity:0;transform:scale(.6);animation:ipop .55s cubic-bezier(.3,1.6,.5,1) 2.45s forwards}
+.ishuf{margin:0;font:clamp(22px,5vw,34px)/1.2 var(--hand);animation:iout .45s 4.1s forwards}
+.ititle{font:600 clamp(30px,8.5vw,66px)/1.1 var(--disp);text-transform:uppercase;letter-spacing:.01em;opacity:0;transform:scale(.6);animation:ipop .75s cubic-bezier(.3,1.6,.5,1) 4.35s forwards}
 .iskip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom,0px));left:0;right:0;margin:0;text-align:center;font:14px var(--text);opacity:.5}
-@keyframes ishuf{0%,48%,100%{transform:translateY(calc(var(--i)*-2px)) rotate(calc(var(--i)*1.5deg - 4deg))}
-  22%{transform:translateX(calc(var(--s)*var(--w)*.8)) rotate(calc(var(--s)*12deg))}
-  74%{transform:translateX(calc(var(--s)*var(--w)*-.8)) rotate(calc(var(--s)*-12deg))}}
+@keyframes ishuf{0%,33%,66%,100%{transform:translateY(calc(var(--i)*-2px)) rotate(calc(var(--i)*1.5deg - 4deg))}
+  16%,82%{transform:translateX(calc(var(--s)*var(--w)*.8)) rotate(calc(var(--s)*12deg))}
+  49%{transform:translateX(calc(var(--s)*var(--w)*-.8)) rotate(calc(var(--s)*-12deg))}}
 @keyframes ideal{from{transform:translateY(calc(var(--i)*-2px)) rotate(calc(var(--i)*1.5deg - 4deg))}to{transform:translateX(calc((var(--i) - 2.5)*(var(--w) + var(--g)))) rotate(0deg)}}
 @keyframes iflip{to{transform:rotateY(180deg)}}
 @keyframes iout{to{opacity:0;transform:translateY(-8px)}}
@@ -360,8 +360,8 @@ body{transition:background-color .4s}
 (function(){var el=document.getElementById("intro");if(!el)return;var skip=false;
   try{skip=sessionStorage.getItem("lk_intro")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
   if(skip){el.remove();return}
-  var done=function(){if(!el.isConnected||el.classList.contains("go"))return;try{sessionStorage.setItem("lk_intro","1")}catch(e){}el.classList.add("go");setTimeout(function(){el.remove()},500)};
-  el.addEventListener("click",done);document.addEventListener("keydown",done,{once:true});setTimeout(done,3500);})();
+  var done=function(){if(!el.isConnected||el.classList.contains("go"))return;try{sessionStorage.setItem("lk_intro","1")}catch(e){}el.classList.add("go");setTimeout(function(){el.remove()},650)};
+  el.addEventListener("click",done);document.addEventListener("keydown",done,{once:true});setTimeout(done,6300);})();
 </script>
 
 <header class="top"><div class="brand"><div class="logo" aria-hidden="true"><span style="--c:#19b0e6">L</span><span style="--c:#b3238e">I</span><span style="--c:#8dc740">N</span><span style="--c:#232323">K</span><span style="--c:#f04323">E</span><span style="--c:#46ac4d">E</span></div><span id="brandname">Family Xmas Linkee</span></div><div id="who"></div></header>
@@ -378,7 +378,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261216-1";
+const BUILD="20261216-2";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -433,6 +433,9 @@ const spares=c=>SLOTS.reduce((n,s)=>n+Math.max((c[s]|0)-1,0),0);
 const spareList=c=>SLOTS.flatMap(s=>Array(Math.max((c[s]|0)-1,0)).fill(s));
 const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const filled=c=>SLOTS.filter(s=>c[s]>0).length;
+/* a team shows on every leaderboard as soon as it joins, before the question master's screen has added it to the game */
+const teamOf=id=>G?.teams?.[id]||(G&&G.phase!=="over"&&teams[id]?{name:clip(teams[id].name),col:teams[id].col|0,c:blank(),won:[],pending:true}:null);
+const teamIds=()=>[...new Set([...Object.keys(G?.teams||{}),...(G&&G.phase!=="over"?Object.keys(teams):[])])].filter(id=>teamOf(id));
 /* one key per dealt card. Rounds start again at 1 in every new game, so the key also carries the deal's own id */
 const dk=()=>G&&G.cardId?String(G.deal||((G.gid||"")+"|"+(G.round|0)+"|"+G.cardId)):"";
 const tcol=t=>TEAMCOL[t?.col|0]||TEAMCOL[0];
@@ -695,7 +698,7 @@ async function qmSignIn(){
    and the screen then sits on an old question until it's reloaded. So: listeners come back by themselves after an error;
    waking the phone or getting signal back restarts the connection; and when nothing has come in for 15 seconds, the page
    asks the database directly (one plain web request, one read) whether it's behind. If it is, it uses that copy and
-   restarts the connection. Team phones and the scoreboard check the game; the question master checks the buzzes. */
+   restarts the connection. Team phones and the scoreboard check the game; the question master checks for new teams and, during a card, the buzzes. */
 let lastSnapAt=0,lastCheckAt=0,checking=false,reconAt=0,hiddenAt=0;
 function listen(ref,fn,what){
   const go=()=>ref.onSnapshot(s=>{if(!s.metadata.fromCache)lastSnapAt=Date.now();fn(s)},e=>{
@@ -716,6 +719,8 @@ async function checkLive(force){
   checking=true;lastCheckAt=now;
   try{
     if(role==="host"){
+      const tj=await rest("teams");if(tj){const nt={};(tj.documents||[]).forEach(x=>{nt[x.name.split("/").pop()]=fsm(x.fields)});
+        if(Object.keys(nt).some(id=>!teams[id])){teams=nt;teamsReady=true;onData();reconnect()}}
       if(!live())return;
       const j=await rest("buzzes");if(!j)return;const nb={};(j.documents||[]).forEach(x=>{nb[x.name.split("/").pop()]=fsm(x.fields)});
       if(Object.entries(nb).some(([id,b])=>b.round===G.round&&(!G.deal||b.deal===G.deal)&&!(buzzes[id]&&buzzes[id].at===b.at))){buzzes=nb;onData();reconnect()}
@@ -963,7 +968,7 @@ function frontHTML(anim){
 const FLAKES=(()=>{let n=7;const r=()=>(n=n*16807%2147483647)/2147483647;return Array.from({length:18},()=>`<b style="--x:${(r()*100).toFixed(1)}%;--s:${(2+r()*4).toFixed(1)}px;--o:${(.45+r()*.45).toFixed(2)};--d:${(5+r()*6).toFixed(1)}s;--dl:-${(r()*10).toFixed(1)}s;--dx:${Math.round(r()*40-20)}px"></b>`).join("")})();
 const WAITLINES=["Shuffling the deck…","Warming up the mince pies…","Untangling the fairy lights…","Hiding the sprouts…","Polishing the buzzers…","Marley's guarding the cards…","Teaching the elf to spell LINKEE…","Pulling the crackers…"];
 const SAG=[6,13,17,17,13,6];
-function waitBack(){const ts=Object.values(G?.teams||{}),n=ts.length;
+function waitBack(){const ts=teamIds().map(teamOf),n=ts.length;
   return`${patSVG("star")}<div class="snow" aria-hidden="true">${FLAKES}</div><div class="wm">${WORD}</div>
     <div class="lights" aria-hidden="true">${SLOTS.map((s,i)=>`<span style="--c:${COL[s]};--i:${i};--sag:${SAG[i]}">${s[0]}</span>`).join("")}</div>
     <div class="wait">${G?"Waiting for the first card":"Waiting for the question master to start"}</div>
@@ -1035,16 +1040,17 @@ function statusText(){
   }return"";
 }
 function rowHTML(id,opt={}){
-  const t=G.teams[id],c=t.c,sp=SLOTS.flatMap(s=>Array(Math.max((c[s]|0)-1,0)).fill(s));
-  const tags=(role==="team"&&id===me?.id&&!opt.bare?`<span class="tag you">you</span>`:"")+(id===G.buzzer?`<span class="tag bz">LINKEE!</span>`:"")+((G.queue||[]).includes(id)?`<span class="tag q">${ord((G.queue||[]).indexOf(id)+2)} in line</span>`:"")+((G.out||[]).includes(id)?`<span class="tag out">frozen out</span>`:"");
+  const t=teamOf(id),c=t.c,sp=SLOTS.flatMap(s=>Array(Math.max((c[s]|0)-1,0)).fill(s));
+  if(t.pending)opt={...opt,adjust:false};
+  const tags=(role==="team"&&id===me?.id&&!opt.bare?`<span class="tag you">you</span>`:"")+(t.pending&&!opt.bare?`<span class="tag q">just joined</span>`:"")+(id===G.buzzer?`<span class="tag bz">LINKEE!</span>`:"")+((G.queue||[]).includes(id)?`<span class="tag q">${ord((G.queue||[]).indexOf(id)+2)} in line</span>`:"")+((G.out||[]).includes(id)?`<span class="tag out">frozen out</span>`:"");
   const tiles=opt.adjust?`<div class="steps">${SLOTS.map(s=>`<div class="step"><button data-act="step" data-v="${id}|${s}|1" aria-label="Add ${s[0]}">+</button><span class="tile ${c[s]>0?"on":""}" style="--c:${COL[s]};width:100%">${s[0]}</span><button data-act="step" data-v="${id}|${s}|-1" aria-label="Remove ${s[0]}">−</button></div>`).join("")}</div>`
     :`<div class="tiles">${SLOTS.map(s=>`<span class="tile ${c[s]>0?"on":""}" style="--c:${COL[s]}">${s[0]}</span>`).join("")}</div>`;
   return`<div class="trow">${opt.bare?"":`<div class="tn"><i style="background:${tcol(t)}"></i>${esc(t.name)}${tags}</div>`}<div class="lt">${tiles}<div class="sp">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;
 }
 function boardHTML(){
-  const ids=Object.keys(G?.teams||{});
+  const ids=teamIds();
   if(!ids.length)return`<p class="mute">No teams yet. Each team opens this page on a phone and taps "Play as a team".</p>`;
-  ids.sort((a,b)=>{const x=G.teams[a].c,y=G.teams[b].c;return filled(y)-filled(x)||spares(y)-spares(x)});
+  ids.sort((a,b)=>{const x=teamOf(a).c,y=teamOf(b).c;return filled(y)-filled(x)||spares(y)-spares(x)});
   return ids.map(id=>rowHTML(id,{adjust:role==="host"&&adjust})).join("");
 }
 
@@ -1060,7 +1066,7 @@ function updTeam(){
   b.innerHTML=mine?"Your answer, out loud!":qp>=0?"You're "+ord(qp+2)+" in line":sent?"Buzzing…":out?"Frozen out":G?.buzzer&&live()?"LINKEE!<small>join the queue</small>":"LINKEE!";
   const won=(t?.won||[]).slice().reverse(),wb=$("#wbadge");
   wb.hidden=!won.length;wb.textContent=won.length;
-  $("#mine").innerHTML=t?rowHTML(me.id,{bare:true}):`<p class="mute">Your letters appear once the question master adds you to the game.</p>`;
+  $("#mine").innerHTML=teamOf(me.id)?rowHTML(me.id,{bare:true}):`<p class="mute">Your letters appear once the question master adds you to the game.</p>`;
   $("#wcount").textContent=won.length?won.length+" so far":"";
   $("#wonlist").innerHTML=won.length?`<div class="wonlist">${won.map(x=>`<div class="wcard"><div class="wl" style="--c:${COL[x.l]||"#5a6"}"><span>${esc(String(x.l||"?")[0])}</span>${itemSVG(x.l,"witem")}</div><p><small>Card ${x.r|0}</small>${esc(x.k)}</p></div>`).join("")}</div>`:`<p class="mute">Win a card and it lands here.</p>`;
   $("#trade").innerHTML=tradeHTML();
