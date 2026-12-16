@@ -470,6 +470,21 @@ body{transition:background-color .4s}
   .tv .tin{font-size:clamp(14px,1.9vh,22px)}
   .tv .tinp{width:clamp(48px,13vh,150px)}
 }
+/* ===== build -8: picture cards fit a 1080p TV: picture on the left, question, answer and photo credit beside it, picture height from the screen height ===== */
+@media(min-width:900px){
+  .tv .front{--pmh:clamp(80px,calc((100vh - 490px) / 4),190px)}
+  .tv .qs li.pm{grid-template-columns:clamp(34px,4.6vh,54px) auto minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;align-items:center;row-gap:0}
+  .tv .qs li.pm>.n{grid-row:1/-1}
+  .tv .qs li.pm>.med{display:contents}
+  .tv .qs li.pm>.med>*{grid-column:2;grid-row:1/-1;align-self:center;max-width:min(26vw,var(--pmh) * 2)}
+  .tv .qs li.pm>.med>.cr{grid-column:3;grid-row:4;align-self:start;margin:clamp(4px,.7vh,9px) 0 0;max-width:none;font-size:clamp(11px,1.3vh,15px)}
+  .tv .qs li.pm>p{grid-column:3;grid-row:2;margin:0}
+  .tv .qs li.pm>.ans{grid-column:3;grid-row:3;margin-top:clamp(4px,.7vh,9px)}
+  .tv .qs li.pm.np>.ans{margin-top:0}
+  .tv .qs li.pm .med img,.tv .qs li.pm .zbox img{max-height:var(--pmh)}
+  .tv .qs li.pm .med .emo{font-size:clamp(40px,6.5vh,72px)}
+  .tv .qs li.pm .zbadge{white-space:nowrap}
+}
 .tv #board{--n:4;--rh:calc((100vh - 300px) / var(--n));--ph:clamp(56px,calc(var(--rh) - 26px),180px);--tw:clamp(220px,calc(var(--rh) * 5 - 330px),380px)}
 .tv .trow.tvr{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(12px,1.2vw,22px);align-items:center}
 .tph{position:relative;width:var(--ph);height:var(--ph);flex:none}
@@ -537,7 +552,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261216-7";
+const BUILD="20261216-8";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -1156,7 +1171,7 @@ function frontHTML(anim){
       <div class="clue ${G.clue?"":"dim"}"><b>Clue:</b> ${esc(hc.clue||"none on this card")}</div><div class="lk"><small>The link</small>${esc(hc.link)}</div>`}
   const rv=G.reveal;
   return`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round}${G.cr?`<span class="crtag"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · double!</span>`:""}</div><ol class="qs">${[0,1,2,3].map(i=>i<(G.shown|0)
-    ?`<li class="${anim&&i>=shownSeen?"newq":""}"><span class="n">${i+1}</span>${G.qs[i]?`<p>${esc(G.qs[i])}</p>`:""}${medHTML(G.media?.[i],i,"board")}${rv?`<span class="ans">${esc(rv.answers[i])}</span>`:""}</li>`
+    ?`<li class="${anim&&i>=shownSeen?"newq":""}${G.media?.[i]?.k==="p"?" pm"+(G.qs[i]?"":" np"):""}"><span class="n">${i+1}</span>${G.qs[i]?`<p>${esc(G.qs[i])}</p>`:""}${medHTML(G.media?.[i],i,"board")}${rv?`<span class="ans">${esc(rv.answers[i])}</span>`:""}</li>`
     :`<li class="hid"><span class="n">${i+1}</span><span class="blank"></span></li>`).join("")}</ol>
     ${G.clue?`<div class="clue ${anim&&!clueSeen?"newc":""}"><b>Clue:</b> ${esc(G.clue)}</div>`:""}
     ${rv?`<div class="lk"><small>${G.cardWinner&&G.teams[G.cardWinner]?esc(G.teams[G.cardWinner].name)+" found the link":"The link was"}</small>${esc(rv.link)}</div>`:""}`;
