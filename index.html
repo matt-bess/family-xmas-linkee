@@ -236,7 +236,9 @@ body{transition:background-color .4s}
 .joinqr{display:flex;align-items:center;gap:16px;margin-top:16px;padding-top:16px;border-top:2px dashed var(--line)}.joinqr svg{flex:none;width:clamp(120px,14vw,170px);height:auto;border-radius:6px;box-shadow:-4px 4px 0 rgba(0,0,0,.08)}.joinqr b{display:block;font:600 clamp(22px,2.4vw,30px)/1.1 var(--disp);text-transform:uppercase}.joinqr span{display:block;color:var(--mute);margin-top:4px}
 .tv .trow{padding:10px 0}
 @media(min-width:900px){.tv .tvgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tv .tvgrid>section{order:0}.tv .qs p{font-size:23px}}
-@media(min-width:1200px){.tv .trow{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+/* build -5: the scoreboard uses the whole TV, and each leaderboard row gives the name a fixed share so tiles and tags never cover it */
+[data-role=board] .top,[data-role=board] .wrap,.game.tv{max-width:1760px}
+@media(min-width:1200px){.tv .trow{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;column-gap:14px}.tv .trow .tn{align-self:center}}
 .back .item{position:absolute;right:18px;bottom:18px;width:32%;max-width:140px;transform:rotate(9deg)}
 .ribbon{z-index:2;width:max-content;max-width:88%;text-align:center}
 .wcard .wl{position:relative;overflow:hidden;font-size:68px}
@@ -426,7 +428,7 @@ body{transition:background-color .4s}
 .dots i{display:inline-block;font-style:normal;animation:dot 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes dot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-6px);opacity:1}}
-.sndpill{position:fixed;top:12px;right:12px;z-index:25;border:0;border-radius:99px;padding:10px 18px;background:var(--green);color:#fff;font:600 18px var(--disp);text-transform:uppercase;box-shadow:-3px 3px 0 #0002;cursor:pointer;animation:pulse 1.6s infinite}
+.sndpill{position:fixed;bottom:16px;right:16px;z-index:25;border:0;border-radius:99px;padding:10px 18px;background:var(--green);color:#fff;font:600 18px var(--disp);text-transform:uppercase;box-shadow:-3px 3px 0 #0002;cursor:pointer;animation:pulse 1.6s infinite}
 .joinqr.small svg{width:76px}.joinqr.small span{display:none}.joinqr.small b{font-size:20px}
 .picbtn{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px dashed var(--purple);background:var(--field);color:var(--ink);font:600 17px var(--disp);text-transform:uppercase;letter-spacing:0;cursor:pointer;min-height:56px}
 .picprev{width:44px;height:44px;border-radius:50%;flex:none;background:#eee radial-gradient(circle at 50% 38%,#c9c9c9 0 22%,transparent 23%),radial-gradient(ellipse at 50% 100%,#c9c9c9 0 45%,transparent 46%);overflow:hidden}
@@ -470,7 +472,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261216-4";
+const BUILD="20261216-5";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -527,8 +529,8 @@ const spareList=c=>SLOTS.flatMap(s=>Array(Math.max((c[s]|0)-1,0)).fill(s));
 const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const filled=c=>SLOTS.filter(s=>c[s]>0).length;
 /* a team shows on every leaderboard as soon as it joins, before the question master's screen has added it to the game */
-const teamOf=id=>G?.teams?.[id]||(G&&G.phase!=="over"&&teams[id]?{name:clip(teams[id].name),col:teams[id].col|0,c:blank(),won:[],pending:true}:null);
-const teamIds=()=>[...new Set([...Object.keys(G?.teams||{}),...(G&&G.phase!=="over"?Object.keys(teams):[])])].filter(id=>teamOf(id));
+const teamOf=id=>G?.teams?.[id]||((!G||G.phase!=="over")&&teams[id]?{name:clip(teams[id].name),col:teams[id].col|0,c:blank(),won:[],pending:true}:null);
+const teamIds=()=>[...new Set([...Object.keys(G?.teams||{}),...(!G||G.phase!=="over"?Object.keys(teams):[])])].filter(id=>teamOf(id));
 /* one key per dealt card. Rounds start again at 1 in every new game, so the key also carries the deal's own id */
 const dk=()=>G&&G.cardId?String(G.deal||((G.gid||"")+"|"+(G.round|0)+"|"+G.cardId)):"";
 const tcol=t=>TEAMCOL[t?.col|0]||TEAMCOL[0];
@@ -638,7 +640,7 @@ function musTick(){
 try{speechSynthesis.getVoices()}catch(e){}
 const AUD={};
 /* VOICEV changes when the clips are remade, so phones fetch the new ones rather than a copy they kept */
-const VOICEV="2";
+const VOICEV="3";
 function aud(id){if(!AUD[id]){const a=new Audio("voices/"+id+".mp3?v="+VOICEV);a.preload="auto";AUD[id]=a}return AUD[id]}
 function speak(v){fx(v.fx);try{const u=new SpeechSynthesisUtterance(v.line);u.pitch=v.pitch;u.rate=v.rate;
   const vs=speechSynthesis.getVoices(),pick=vs.find(x=>x.lang==="en-GB")||vs.find(x=>/^en/i.test(x.lang));
@@ -838,7 +840,7 @@ function hostSubs(){
 function onData(){
   loadPics();
   if(G?.build)followBuild(G.build);
-  if(G?.buzzer&&G.buzzer!==lastBuzzer&&(!(role==="team"&&G.buzzer===me?.id)||lastBuzzer))fx("chime");
+  if(G?.buzzer&&G.buzzer!==lastBuzzer&&(!(role==="team"&&G.buzzer===me?.id)||lastBuzzer)&&!voiceHere())fx("chime");
   lastBuzzer=G?.buzzer||null;
   if(role==="host")hostTick();
   draw();
@@ -958,7 +960,7 @@ const VIEWS={
     <button class="btn" style="width:100%;margin-top:22px">Join the game</button></form></section>`,
   team:()=>`<div class="game"><nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
-    <div id="tplay">${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Next card incoming<span class="dots"><i>.</i><i>.</i><i>.</i></span></p></div><div class="status" id="status"></div><div id="finbox"></div>
+    <div id="tplay">${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck<span class="dots"><i>.</i><i>.</i><i>.</i></span></p></div><div class="status" id="status"></div><div id="finbox"></div>
       <div class="rxbar">${["sprout","snow","cheer"].map(k=>`<button type="button" data-act="rx" data-v="${k}" title="${k==="cheer"?"Cheer on the TV":"Throw at whoever is answering, or the leaders"}">${RX[k].svg}${k==="sprout"?"Sprout":k==="snow"?"Snowball":"Cheer"}</button>`).join("")}</div>
       <div class="buzzbar"><button class="buzz" id="buzz" data-act="buzz">LINKEE!</button></div></div>
     <div id="tcards" hidden><section class="panel"><h3>Your letters</h3><div id="mine"></div></section>
@@ -1013,7 +1015,7 @@ function draw(){
   if($("#news"))updNews();
   if($("#card"))updCard();
   if($("#board")){const bd=$("#board"),bh=boardHTML();if(bd.dataset.h!==bh){bd.innerHTML=bh;bd.dataset.h=bh}}
-  if(key==="board"){const ab=$("#ansbar"),bz=G?.buzzer&&live()&&teamOf(G.buzzer);if(ab){ab.hidden=!bz;if(bz){const tx=bz.name+" is answering…";if(ab.textContent!==tx)ab.textContent=tx;ab.style.setProperty("--c",tcol(bz))}}
+  if(key==="board"){const ab=$("#ansbar"),bz=G?.buzzer&&live()&&teamOf(G.buzzer);if(ab){ab.hidden=!bz;if(bz){const tx="Over to "+bz.name+"…";if(ab.textContent!==tx)ab.textContent=tx;ab.style.setProperty("--c",tcol(bz))}}
     document.querySelector(".joinqr")?.classList.toggle("small",!!G&&G.phase!=="lobby")}
   if(key==="team")updTeam();
   if(key==="host")updHost();
@@ -1198,7 +1200,7 @@ function boom(x0,y0){const c=LCOL[Math.random()*LCOL.length|0];for(let i=0;i<60;
 function fireworks(ms){if(calm())return;cvs();PT.fw=Date.now()+ms;pgo()}
 /* full-screen moments and small toasts */
 function overlay(cls,html,ms,tap){const o=document.createElement("div");o.className="fxo "+cls+(tap?" tap":"");o.setAttribute("aria-live","polite");o.innerHTML=html;document.body.appendChild(o);
-  const close=()=>{if(!o.isConnected||o.classList.contains("out"))return;o.classList.add("out");setTimeout(()=>o.remove(),450)};if(tap)o.addEventListener("click",close);setTimeout(close,ms);return o}
+  const close=()=>{if(!o.isConnected||o.classList.contains("out"))return;o.classList.add("out");setTimeout(()=>o.remove(),450)};o._close=close;if(tap)o.addEventListener("click",close);setTimeout(close,ms);return o}
 function toast(t,big){const d=document.createElement("div");d.className="toast"+(big?" big":"");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3300)}
 const rowEl=id=>{try{return document.querySelector(`#board .trow[data-id="${CSS.escape(id)}"]`)}catch(e){return null}};
 const rowAt=id=>{const r=rowEl(id)?.getBoundingClientRect();return r&&r.width?{x:(r.left+r.width*.35)/innerWidth,y:(r.top+r.height/2)/innerHeight}:null};
@@ -1224,7 +1226,7 @@ function teamVoice(id){const v=teams[id]?.voice||"classic";
   if(AUDT[id]){play(AUDT[id]);return}
   db.doc("voices/"+id).get().then(s=>{const w=s.exists?s.data()?.wav:null;if(typeof w==="string"&&w.length<360000&&/^[A-Za-z0-9+/=]+$/.test(w)){AUDT[id]=new Audio("data:audio/wav;base64,"+w);play(AUDT[id])}else fx("chime")}).catch(()=>fx("chime"))}
 /* each screen plays each new moment once */
-let evSeen=null,rxSeen=null,rxAt=0,smashAt=null;
+let evSeen=null,rxSeen=null,rxAt=0,smashAt=null,frzUntil=0;
 function fxTick(){
   if(!G)return;const evs=Array.isArray(G.evs)?G.evs:[];
   if(evSeen===null)evSeen=Math.max(0,...evs.map(e=>+e.at||0));
@@ -1235,22 +1237,24 @@ function fxTick(){
 }
 function runEv(e){const tv=role==="board",team=role==="team",mine=team&&me&&e.id===me.id,t=teamOf(e.id),nm=t?.name||"A team";
   switch(e.k){
-    case"buzz":
-      if(tv)overlay("tko",`${avatar(e.id,"tkav")}<div class="tkn">${esc(nm)}</div><div class="tkl">LINKEE!</div>${musUnlocked?"":`<div class="tkh">Tap the screen to hear the voices</div>`}`,2800).style.setProperty("--c",tcol(t));
-      if(voiceHere())teamVoice(e.id);break;
+    case"buzz":{const go=()=>{
+        if(tv)overlay("tko",`${avatar(e.id,"tkav")}<div class="tkn">${esc(nm)}</div><div class="tkl">LINKEE!</div>${musUnlocked?"":`<div class="tkh">Tap the screen to hear the voices</div>`}`,2800).style.setProperty("--c",tcol(t));
+        if(voiceHere())teamVoice(e.id)};
+      /* straight after a wrong answer, let "Frozen!" play out first */
+      const w=frzUntil-Date.now();if(w>0)setTimeout(()=>{if(G&&G.buzzer===e.id&&live())go()},w);else go();break}
     case"right":
       if(tv){const p=rowAt(e.id)||{x:.5,y:.45};confetti(170,p.x,p.y,[tcol(t),...LCOL]);fx("fanfare")}
       if(mine)confetti(120,.5,.42,[tcol(t),...LCOL]);
-      if(e.cr&&(tv||team))setTimeout(()=>crackerShow(e,nm),tv?1300:900);break;
+      if(e.cr&&(tv||team)){const k=dk();setTimeout(()=>{if(dk()===k)crackerShow(e,nm)},tv?1300:900)}break;
     case"wrong":
-      if(tv)overlay("frz",`${ICE}<b>Frozen!</b><span>${esc(nm)}</span>`,2300);
+      if(tv){overlay("frz",`${ICE}<b>Frozen!</b><span>${esc(nm)}</span>`,2300);frzUntil=Date.now()+2200}
       if(mine)overlay("frz",`${ICE}<b>Frozen out!</b><span>Everyone else plays on</span>`,2500);
       if(tv||mine)fx("wah");break;
     case"dead":if(e.cr&&(tv||team)){overlay("bigw",`<div class="bw">Fizzle…</div><div class="bs">Nobody pulled the cracker</div>`,2600);fx("fizzle")}break;
-    case"deal":{const need=(Array.isArray(e.need)?e.need:[]).filter(id=>teamOf(id)),meNeed=team&&me&&need.includes(me.id);
+    case"deal":{document.querySelectorAll(".fxo.crx").forEach(o=>o._close?.());const need=(Array.isArray(e.need)?e.need:[]).filter(id=>teamOf(id)),meNeed=team&&me&&need.includes(me.id);
       if(need.length&&(tv||meNeed))setTimeout(()=>{overlay("bigw gold",`<div class="bw">Could this be it?</div><div class="bs">${esc(meNeed?"Win this card and you win the game!":need.map(id=>teamOf(id)?.name).join(" and ")+" need "+lname(e.l)+"!")}</div>`,3200);fx("roll")},800);
       if(e.cr&&(tv||team))setTimeout(()=>{overlay("bigw",`<div class="bw">Cracker card!</div><div class="bs">Win it and get the letter twice</div>`,2600);fx("pop")},need.length&&(tv||meNeed)?4300:800);break}
-    case"bin":{const vic=teamOf(e.to),vmine=team&&me&&e.to===me.id,l=lname(e.l).replace("the ","");smashAt={id:e.to,l:e.l,until:Date.now()+1600};
+    case"bin":{const vic=teamOf(e.to),vmine=team&&me&&e.to===me.id,l=lname(e.l).replace("the ","");smashAt={id:e.to,l:e.l,until:Date.now()+1600};setTimeout(draw,30);
       if(tv)overlay("bigw red",`<div class="bw">Binned!</div><div class="bs">${esc(nm)} binned ${esc(vic?.name||"them")}'s ${esc(l)}</div>`,2800);
       if(vmine)overlay("bigw red",`<div class="bw">Binned!</div><div class="bs">${esc(nm)} binned your ${esc(l)}</div>`,3000);
       if(tv||vmine)fx("crash");break}
@@ -1273,14 +1277,15 @@ function throwAt(k,el,atMe){const W=innerWidth,H=innerHeight,r=el?.getBoundingCl
   const a=f.animate([{transform:`translate(${sx}px,${sy}px) rotate(0deg)`},{transform:`translate(${(sx+tx)/2}px,${Math.min(sy,ty)-H*.3}px) rotate(380deg)`,offset:.5},{transform:`translate(${tx-sz/2}px,${ty-sz/2}px) rotate(760deg)`}],{duration:950,easing:"ease-in"});
   a.onfinish=()=>{f.remove();splat()}}
 /* awards for the finale, from the scores the question master keeps (G.teams[id].st) */
-function awards(){const ts=Object.entries(G?.teams||{}),A=[],nm=id=>G.teams[id]?.name||"?";
-  const best=(f,better)=>{let b=null;for(const[id,t]of ts){const v=f(t.st||{});if(v==null)continue;if(!b||better(v,b.v))b={id,v}}return b};
-  let b=best(s=>s.fast||null,(a,c)=>a<c);if(b)A.push(["Speediest Elf",nm(b.id),"Fastest right answer: "+(b.v/1000).toFixed(1)+" seconds after the flip"]);
-  b=best(s=>s.fq??null,(a,c)=>a<c);if(b)A.push(["Sharpest Guesser",nm(b.id),b.v?"Got a link after just "+b.v+" question"+(b.v===1?"":"s"):"Got a link before a single question!"]);
-  b=best(s=>s.w||null,(a,c)=>a>c);if(b)A.push(["Brave But Wrong",nm(b.id),b.v+" wrong shout"+(b.v===1?"":"s")+" and no regrets"]);
-  b=best(s=>s.b||null,(a,c)=>a>c);if(b)A.push(["Bin Monster",nm(b.id),"Binned "+b.v+" rival letter"+(b.v===1?"":"s")]);
-  b=best(s=>s.cr||null,(a,c)=>a>c);if(b)A.push(["Cracker Champion",nm(b.id),"Pulled "+b.v+" cracker"+(b.v===1?"":"s")]);
-  b=best(s=>s.r||null,(a,c)=>a>c);if(b)A.push(["Card Shark",nm(b.id),"Won "+b.v+" card"+(b.v===1?"":"s")]);
+function awards(){const ts=Object.entries(G?.teams||{}),A=[],nm=ids=>ids.map(x=>G.teams[x]?.name||"?").join(" & ");
+  /* a tie between two teams is shared; if three or more tie it isn't really an award, so it's left out */
+  const best=(f,better)=>{let b=null;for(const[id,t]of ts){const v=f(t.st||{});if(v==null)continue;if(!b||better(v,b.v))b={id,v,ids:[id]};else if(v===b.v)b.ids.push(id)}return b&&b.ids.length<=2?b:null};
+  let b=best(s=>s.fast||null,(a,c)=>a<c);if(b)A.push(["Speediest Elf",nm(b.ids),"Fastest right answer: "+(b.v/1000).toFixed(1)+" seconds after the flip"]);
+  b=best(s=>s.fq??null,(a,c)=>a<c);if(b)A.push(["Sharpest Guesser",nm(b.ids),b.v?"Got a link after just "+b.v+" question"+(b.v===1?"":"s"):"Got a link before a single question!"]);
+  b=best(s=>s.w||null,(a,c)=>a>c);if(b)A.push(["Brave But Wrong",nm(b.ids),b.v+" wrong shout"+(b.v===1?"":"s")+" and no regrets"]);
+  b=best(s=>s.b||null,(a,c)=>a>c);if(b)A.push(["Bin Monster",nm(b.ids),"Binned "+b.v+" rival letter"+(b.v===1?"":"s")]);
+  b=best(s=>s.cr||null,(a,c)=>a>c);if(b)A.push(["Cracker Champion",nm(b.ids),"Pulled "+b.v+" cracker"+(b.v===1?"":"s")]);
+  b=best(s=>s.r||null,(a,c)=>a>c);if(b)A.push(["Card Shark",nm(b.ids),"Won "+b.v+" card"+(b.v===1?"":"s")]);
   return A}
 
 function statusText(){
@@ -1292,7 +1297,7 @@ function statusText(){
     if(out)return"Wrong! You're frozen out for this card. Everyone else plays on.";
     if(myBuzz===dk()&&!G.buzzer&&qp<0&&Date.now()-myBuzzAt>6000)return"Your buzz is in. Waiting for the question master's screen to catch up. Make sure it's awake.";
     if(qp>=0)return"You're "+ord(qp+2)+" in line. If "+(bz?.name||"they")+" get it wrong, you're up.";
-    if(bz)return bz.name+" is answering"+(waiting.length?". Waiting: "+waiting.join(", "):"")+". You can still shout to join the queue.";
+    if(bz)return"Over to "+bz.name+(waiting.length?". Waiting: "+waiting.join(", "):"")+". You can still shout to join the queue.";
   }
   switch(G.phase){
     case"lobby":return"Teams are joining. First card coming up.";
@@ -1310,8 +1315,8 @@ function rowHTML(id,opt={}){
   if(t.pending)opt={...opt,adjust:false};
   const key=(opt.bare?"m":"b")+id,was=lastC[key],now=Date.now();if(was)for(const s of SLOTS)if(c[s]>0&&!(was[s]>0))POP[key+s]=now+900;lastC[key]={...c};
   const fz=live()&&(G.out||[]).includes(id),fk=dk()+id;if(fz&&!frozeShown.has(fk)){frozeShown.add(fk);POP["f"+key]=now+600}
-  const miss=G.phase!=="over"&&filled(c)===5?SLOTS.find(s=>!(c[s]>0)):null,pop=s=>((POP[key+s]||0)>now?" pop":"")+(smashAt&&smashAt.id===id&&smashAt.l===s&&smashAt.until>now?" smash":"");
-  const tags=(role==="team"&&id===me?.id&&!opt.bare?`<span class="tag you">you</span>`:"")+(t.pending&&!opt.bare?`<span class="tag q">just joined</span>`:"")+(miss?`<span class="tag need">needs ${lname(miss)}</span>`:"")+(id===G.buzzer?`<span class="tag bz">LINKEE!</span>`:"")+((G.queue||[]).includes(id)?`<span class="tag q">${ord((G.queue||[]).indexOf(id)+2)} in line</span>`:"")+((G.out||[]).includes(id)?`<span class="tag out">frozen out</span>`:"");
+  const miss=G?.phase!=="over"&&filled(c)===5?SLOTS.find(s=>!(c[s]>0)):null,pop=s=>((POP[key+s]||0)>now?" pop":"")+(smashAt&&smashAt.id===id&&smashAt.l===s&&smashAt.until>now?" smash":"");
+  const tags=(role==="team"&&id===me?.id&&!opt.bare?`<span class="tag you">you</span>`:"")+(t.pending&&!opt.bare?`<span class="tag q">just joined</span>`:"")+(miss?`<span class="tag need">needs ${lname(miss)}</span>`:"")+(G&&id===G.buzzer?`<span class="tag bz">LINKEE!</span>`:"")+((G?.queue||[]).includes(id)?`<span class="tag q">${ord((G?.queue||[]).indexOf(id)+2)} in line</span>`:"")+(fz?`<span class="tag out">frozen out</span>`:"");
   const tiles=opt.adjust?`<div class="steps">${SLOTS.map(s=>`<div class="step"><button data-act="step" data-v="${id}|${s}|1" aria-label="Add ${s[0]}">+</button><span class="tile ${c[s]>0?"on":""}" style="--c:${COL[s]};width:100%">${s[0]}</span><button data-act="step" data-v="${id}|${s}|-1" aria-label="Remove ${s[0]}">−</button></div>`).join("")}</div>`
     :`<div class="tiles">${SLOTS.map(s=>`<span class="tile ${c[s]>0?"on":""}${pop(s)}" style="--c:${COL[s]}">${s[0]}</span>`).join("")}</div>`;
   return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}" data-id="${esc(id)}">${opt.bare?"":`<div class="tn" style="--c:${tcol(t)}"><i style="background:${tcol(t)}"></i>${t.hat?HATC:""}${avatar(id)}${esc(t.name)}${tags}</div>`}<div class="lt">${tiles}<div class="sp">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;
@@ -1329,7 +1334,7 @@ function updTeam(){
   $("#tplay").hidden=tab!=="play";$("#tcards").hidden=tab!=="cards";$("#tboard").hidden=tab!=="board";
   $("#status").textContent=statusText();
   const b=$("#buzz"),t=me&&G?.teams?.[me.id];
-  const out=t&&G.out.includes(me.id),mine=G?.buzzer===me?.id,qp=(G?.queue||[]).indexOf(me?.id),sent=!!G&&myBuzz===dk()&&!mine&&qp<0;
+  const out=t&&G.out.includes(me.id),mine=G?.buzzer===me?.id,qp=(G?.queue||[]).indexOf(me?.id),sent=!!G&&myBuzz===dk()&&!mine&&qp<0&&!out;
   b.disabled=!(t&&canBuzz(me.id)&&myBuzz!==dk());
   const between=G?.phase==="won"||G?.phase==="dead";
   b.classList.toggle("mine",!between&&!!(mine||sent||qp>=0));
