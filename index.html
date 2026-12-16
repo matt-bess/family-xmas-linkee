@@ -238,6 +238,8 @@ body{transition:background-color .4s}
 @media(min-width:900px){.tv .tvgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tv .tvgrid>section{order:0}.tv .qs p{font-size:23px}}
 /* build -5: the scoreboard uses the whole TV, and each leaderboard row gives the name a fixed share so tiles and tags never cover it */
 [data-role=board] .top,[data-role=board] .wrap,.game.tv{max-width:1760px}
+.tn .tnm{min-width:0;overflow-wrap:anywhere}.tv .tn .tnm{flex:1 1 7em}.tv .sp.none{display:none}
+@media(max-height:820px){.tv .trow{padding:6px 0}.tv .tiles{width:min(100%,360px)}.tv .tn{font-size:21px}.tv .av{width:36px;height:36px}}
 @media(min-width:1200px){.tv .trow{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;column-gap:14px}.tv .trow .tn{align-self:center}}
 .back .item{position:absolute;right:18px;bottom:18px;width:32%;max-width:140px;transform:rotate(9deg)}
 .ribbon{z-index:2;width:max-content;max-width:88%;text-align:center}
@@ -428,7 +430,7 @@ body{transition:background-color .4s}
 .dots i{display:inline-block;font-style:normal;animation:dot 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes dot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-6px);opacity:1}}
-.sndpill{position:fixed;bottom:16px;right:16px;z-index:25;border:0;border-radius:99px;padding:10px 18px;background:var(--green);color:#fff;font:600 18px var(--disp);text-transform:uppercase;box-shadow:-3px 3px 0 #0002;cursor:pointer;animation:pulse 1.6s infinite}
+.sndpill{position:fixed;bottom:16px;left:16px;z-index:25;border:0;border-radius:99px;padding:10px 18px;background:var(--green);color:#fff;font:600 18px var(--disp);text-transform:uppercase;box-shadow:-3px 3px 0 #0002;cursor:pointer;animation:pulse 1.6s infinite}
 .joinqr.small svg{width:76px}.joinqr.small span{display:none}.joinqr.small b{font-size:20px}
 .picbtn{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px dashed var(--purple);background:var(--field);color:var(--ink);font:600 17px var(--disp);text-transform:uppercase;letter-spacing:0;cursor:pointer;min-height:56px}
 .picprev{width:44px;height:44px;border-radius:50%;flex:none;background:#eee radial-gradient(circle at 50% 38%,#c9c9c9 0 22%,transparent 23%),radial-gradient(ellipse at 50% 100%,#c9c9c9 0 45%,transparent 46%);overflow:hidden}
@@ -440,7 +442,7 @@ body{transition:background-color .4s}
 .dance span{width:clamp(42px,10vw,80px);aspect-ratio:5/6;display:grid;place-items:center;border-radius:6px;background:var(--c);font:700 clamp(30px,7vw,58px)/1 var(--disp);text-shadow:-2px 2px 0 #0000004d;animation:dance 1s ease-in-out calc(var(--i)*.12s) infinite}
 @keyframes awin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @keyframes dance{0%,100%{transform:none}30%{transform:translateY(-22px) rotate(-8deg)}60%{transform:rotate(6deg)}}
-.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;width:min(96vw,980px)}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;width:min(calc(100vw - 32px),980px)}
 .award{background:#fff;color:var(--ink);border-radius:10px;padding:12px 14px;text-align:left;box-shadow:-4px 4px 0 #0004;opacity:0;animation:awin .5s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(1.2s + var(--i)*.35s)}
 .award b{display:block;font:600 20px var(--disp);text-transform:uppercase;color:var(--purple)}
 .award span{display:block;font:600 18px var(--disp);text-transform:uppercase}
@@ -522,6 +524,7 @@ const voiceGrid=sx=>`<div class="voices">${VOICES.map(v=>`<button type="button" 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const poss=n=>{n=String(n||"");return n+(/s$/i.test(n)?"'":"'s")};
 const lname=s=>s==="E1"?"the orange E":s==="E2"?"the green E":"the "+s;
 const blank=()=>({L:0,I:0,N:0,K:0,E1:0,E2:0});
 const spares=c=>SLOTS.reduce((n,s)=>n+Math.max((c[s]|0)-1,0),0);
@@ -529,8 +532,8 @@ const spareList=c=>SLOTS.flatMap(s=>Array(Math.max((c[s]|0)-1,0)).fill(s));
 const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const filled=c=>SLOTS.filter(s=>c[s]>0).length;
 /* a team shows on every leaderboard as soon as it joins, before the question master's screen has added it to the game */
-const teamOf=id=>G?.teams?.[id]||((!G||G.phase!=="over")&&teams[id]?{name:clip(teams[id].name),col:teams[id].col|0,c:blank(),won:[],pending:true}:null);
-const teamIds=()=>[...new Set([...Object.keys(G?.teams||{}),...(!G||G.phase!=="over"?Object.keys(teams):[])])].filter(id=>teamOf(id));
+const teamOf=id=>G?.teams?.[id]||(teams[id]?{name:clip(teams[id].name),col:teams[id].col|0,c:blank(),won:[],pending:true}:null);
+const teamIds=()=>[...new Set([...Object.keys(G?.teams||{}),...Object.keys(teams)])].filter(id=>teamOf(id));
 /* one key per dealt card. Rounds start again at 1 in every new game, so the key also carries the deal's own id */
 const dk=()=>G&&G.cardId?String(G.deal||((G.gid||"")+"|"+(G.round|0)+"|"+G.cardId)):"";
 const tcol=t=>TEAMCOL[t?.col|0]||TEAMCOL[0];
@@ -840,7 +843,7 @@ function hostSubs(){
 function onData(){
   loadPics();
   if(G?.build)followBuild(G.build);
-  if(G?.buzzer&&G.buzzer!==lastBuzzer&&(!(role==="team"&&G.buzzer===me?.id)||lastBuzzer)&&!voiceHere())fx("chime");
+  if(G?.buzzer&&G.buzzer!==lastBuzzer&&(!(role==="team"&&G.buzzer===me?.id)||lastBuzzer)&&!voiceHere()&&!(role==="team"&&me&&lastBuzzer===me.id))fx("chime");
   lastBuzzer=G?.buzzer||null;
   if(role==="host")hostTick();
   draw();
@@ -851,7 +854,7 @@ let wq=Promise.resolve();
 function save(){G.v=(G.v|0)+1;G.build=BUILD;if(PKH)G.pk=PKH;const body=JSON.parse(JSON.stringify(G));wq=wq.then(()=>gRef.set(body)).catch(e=>note("Couldn't save that ("+(e?.code||"error")+"). Try again."));draw()}
 function news(t){G.news={t,at:Date.now()}}
 /* a moment for every screen to play once (kept to the last six) */
-function pushEv(k,o){const last=(G.evs||[]).slice(-1)[0];let at=Date.now();if(last&&at<=last.at)at=last.at+1;G.evs=(G.evs||[]).slice(-5).concat({k,at,...o})}
+function pushEv(k,o){const last=(G.evs||[]).slice(-1)[0];let at=Date.now();if(last&&at<=last.at)at=last.at+1;G.evs=(G.evs||[]).slice(-5).concat({k,at,dk:G.deal||null,...o})}
 const stOf=t=>t.st||(t.st={});
 const live=()=>!!G&&(G.phase==="back"||G.phase==="q");
 const canBuzz=id=>live()&&!!id&&!!G.teams[id]&&!G.out.includes(id)&&G.buzzer!==id&&!(G.queue||[]).includes(id);
@@ -886,12 +889,12 @@ function applyTrade(id,r){
   if(G.buzzer||G.phase==="over"){news(t.name+": no trading while someone's answering.");return}
   const n=spares(t.c);
   if(r.type==="swap"&&SLOTS.includes(r.letter)){
-    if(!handIn(t.c,r.give,3)){news(t.name+"'s swap didn't go through.");return}
+    if(!handIn(t.c,r.give,3)){news(poss(t.name)+" swap didn't go through.");return}
     t.c[r.letter]=(t.c[r.letter]|0)+1;news(t.name+" swapped 3 spares for "+lname(r.letter)+".");pushEv("swap",{id,l:r.letter});checkWin(id);
   }else if(r.type==="steal"&&SLOTS.includes(r.letter)&&G.teams[r.target]&&r.target!==id){
     const v=G.teams[r.target];
-    if(!(v.c[r.letter]>0)||!handIn(t.c,r.give,2)){news(t.name+"'s steal didn't go through.");return}
-    v.c[r.letter]--;news(t.name+" spent 2 spares to bin "+v.name+"'s "+lname(r.letter).replace("the ","")+"!");stOf(t).b=(stOf(t).b|0)+1;pushEv("bin",{id,to:r.target,l:r.letter});
+    if(!(v.c[r.letter]>0)||!handIn(t.c,r.give,2)){news(poss(t.name)+" steal didn't go through.");return}
+    v.c[r.letter]--;news(t.name+" spent 2 spares to bin "+poss(v.name)+" "+lname(r.letter).replace("the ","")+"!");stOf(t).b=(stOf(t).b|0)+1;pushEv("bin",{id,to:r.target,l:r.letter});
   }
 }
 function reveal(){const c=cards[G.cardId]||{};G.reveal={link:c.link||"",answers:(c.a||[]).slice(0,4)};if(c.fin&&/^[a-z0-9]{4,16}$/.test(c.fin))G.reveal.fin=c.fin;G.qs=[0,1,2,3].map(i=>c.q?.[i]||"");G.media=[0,1,2,3].map(i=>mediaOf(c,i));G.kind=kindOf(c);G.shown=4;if(c.clue)G.clue=c.clue}
@@ -1235,7 +1238,7 @@ function fxTick(){
   if(rxSeen===null){rxSeen={};for(const[id,t]of Object.entries(teams))rxSeen[id]=+t?.rx?.at||0}
   for(const[id,t]of Object.entries(teams)){const r=t?.rx;if(!r||!(+r.at>(rxSeen[id]||0)))continue;rxSeen[id]=+r.at;if(Math.abs(Date.now()-r.at)<30000)try{runRx(id,r)}catch(err){}}
 }
-function runEv(e){const tv=role==="board",team=role==="team",mine=team&&me&&e.id===me.id,t=teamOf(e.id),nm=t?.name||"A team";
+function runEv(e){if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.deal&&e.dk!==G.deal)return;const tv=role==="board",team=role==="team",mine=team&&me&&e.id===me.id,t=teamOf(e.id),nm=t?.name||"A team";
   switch(e.k){
     case"buzz":{const go=()=>{
         if(tv)overlay("tko",`${avatar(e.id,"tkav")}<div class="tkn">${esc(nm)}</div><div class="tkl">LINKEE!</div>${musUnlocked?"":`<div class="tkh">Tap the screen to hear the voices</div>`}`,2800).style.setProperty("--c",tcol(t));
@@ -1255,7 +1258,7 @@ function runEv(e){const tv=role==="board",team=role==="team",mine=team&&me&&e.id
       if(need.length&&(tv||meNeed))setTimeout(()=>{overlay("bigw gold",`<div class="bw">Could this be it?</div><div class="bs">${esc(meNeed?"Win this card and you win the game!":need.map(id=>teamOf(id)?.name).join(" and ")+" need "+lname(e.l)+"!")}</div>`,3200);fx("roll")},800);
       if(e.cr&&(tv||team))setTimeout(()=>{overlay("bigw",`<div class="bw">Cracker card!</div><div class="bs">Win it and get the letter twice</div>`,2600);fx("pop")},need.length&&(tv||meNeed)?4300:800);break}
     case"bin":{const vic=teamOf(e.to),vmine=team&&me&&e.to===me.id,l=lname(e.l).replace("the ","");smashAt={id:e.to,l:e.l,until:Date.now()+1600};setTimeout(draw,30);
-      if(tv)overlay("bigw red",`<div class="bw">Binned!</div><div class="bs">${esc(nm)} binned ${esc(vic?.name||"them")}'s ${esc(l)}</div>`,2800);
+      if(tv)overlay("bigw red",`<div class="bw">Binned!</div><div class="bs">${esc(nm)} binned ${esc(vic?poss(vic.name):"their")} ${esc(l)}</div>`,2800);
       if(vmine)overlay("bigw red",`<div class="bw">Binned!</div><div class="bs">${esc(nm)} binned your ${esc(l)}</div>`,3000);
       if(tv||vmine)fx("crash");break}
     case"swap":if(tv){toast(nm+" swapped 3 spares for "+lname(e.l),1);fx("pop")}break;
@@ -1319,7 +1322,7 @@ function rowHTML(id,opt={}){
   const tags=(role==="team"&&id===me?.id&&!opt.bare?`<span class="tag you">you</span>`:"")+(t.pending&&!opt.bare?`<span class="tag q">just joined</span>`:"")+(miss?`<span class="tag need">needs ${lname(miss)}</span>`:"")+(G&&id===G.buzzer?`<span class="tag bz">LINKEE!</span>`:"")+((G?.queue||[]).includes(id)?`<span class="tag q">${ord((G?.queue||[]).indexOf(id)+2)} in line</span>`:"")+(fz?`<span class="tag out">frozen out</span>`:"");
   const tiles=opt.adjust?`<div class="steps">${SLOTS.map(s=>`<div class="step"><button data-act="step" data-v="${id}|${s}|1" aria-label="Add ${s[0]}">+</button><span class="tile ${c[s]>0?"on":""}" style="--c:${COL[s]};width:100%">${s[0]}</span><button data-act="step" data-v="${id}|${s}|-1" aria-label="Remove ${s[0]}">−</button></div>`).join("")}</div>`
     :`<div class="tiles">${SLOTS.map(s=>`<span class="tile ${c[s]>0?"on":""}${pop(s)}" style="--c:${COL[s]}">${s[0]}</span>`).join("")}</div>`;
-  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}" data-id="${esc(id)}">${opt.bare?"":`<div class="tn" style="--c:${tcol(t)}"><i style="background:${tcol(t)}"></i>${t.hat?HATC:""}${avatar(id)}${esc(t.name)}${tags}</div>`}<div class="lt">${tiles}<div class="sp">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;
+  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}" data-id="${esc(id)}">${opt.bare?"":`<div class="tn" style="--c:${tcol(t)}"><i style="background:${tcol(t)}"></i>${t.hat?HATC:""}${avatar(id)}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${tiles}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;
 }
 function boardHTML(){
   const ids=teamIds();
@@ -1362,10 +1365,10 @@ function tradeHTML(){
   if(!rivals.length)h+=`<p class="mute">No rivals yet.</p>`;
   else{h+=`<p class="mute step-l">1. Pick a rival</p><div class="opts">${rivals.map(([id,r])=>`<button class="chip ${pickRival===id?"on":""}" data-act="rival" data-v="${id}" ${off2?"disabled":""}>${esc(r.name)}</button>`).join("")}</div>`;
     if(pickRival){const r=G.teams[pickRival],has=SLOTS.filter(s=>r.c[s]>0);
-      h+=`<p class="mute step-l">2. Pick which of ${esc(r.name)}'s letters to bin</p><div class="opts">${has.length?has.map(s=>`<button class="mini" data-act="ask" data-v="steal|${s}|${pickRival}" style="--c:${COL[s]}" ${off2?"disabled":""} aria-label="Bin ${lname(s)}">${s[0]}</button>`).join(""):`<span class="mute">They've no letters yet.</span>`}</div>`}}
+      h+=`<p class="mute step-l">2. Pick which of ${esc(poss(r.name))} letters to bin</p><div class="opts">${has.length?has.map(s=>`<button class="mini" data-act="ask" data-v="steal|${s}|${pickRival}" style="--c:${COL[s]}" ${off2?"disabled":""} aria-label="Bin ${lname(s)}">${s[0]}</button>`).join(""):`<span class="mute">They've no letters yet.</span>`}</div>`}}
   if(ask){const r=ask.type==="steal"?G.teams[ask.target]:null,dup=ask.type==="swap"&&t.c[ask.letter]>0,need=ask.type==="swap"?3:2,sp=spareList(t.c),key=[ask.type,ask.letter,ask.target,sp.join()].join("|");
     if(!askSel||askSel.key!==key)askSel={key,sel:sp.length===need?sp.map((_,i)=>i):[]};
-    h+=`<div class="ask"><p>${ask.type==="swap"?"Swap 3 spares for "+lname(ask.letter)+"?"+(dup?" You've already got one, so it'll be another spare.":""):"Spend 2 spares to bin "+esc(r?.name||"them")+"'s "+lname(ask.letter).replace("the ","")+"?"}</p>
+    h+=`<div class="ask"><p>${ask.type==="swap"?"Swap 3 spares for "+lname(ask.letter)+"?"+(dup?" You've already got one, so it'll be another spare.":""):"Spend 2 spares to bin "+esc(r?poss(r.name):"their")+" "+lname(ask.letter).replace("the ","")+"?"}</p>
       <p class="mute" style="margin:0 0 8px">${sp.length>need?"Tap the "+need+" spares you want to hand in ("+askSel.sel.length+" of "+need+" picked)":"You'll hand in these spares:"}</p>
       <div class="opts" style="margin-bottom:12px">${sp.map((x,i)=>`<button class="mini ${askSel.sel.includes(i)?"sel":""}" data-act="give" data-v="${i}" style="--c:${COL[x]}" aria-pressed="${askSel.sel.includes(i)}" aria-label="Spare ${x[0]}">${x[0]}</button>`).join("")}</div>
       <div class="btns">${B("tgo","Do it",{cls:"small",dis:askSel.sel.length!==need})}${B("tno","Cancel",{cls:"small ghost"})}</div></div>`}
@@ -1503,9 +1506,12 @@ async function mkSave(deal){
   else mkMsg("Saved. "+link+" is in the box for any game.");
   draw();
 }
+let sawLive=false;
 function updWin(){
   const w=$("#win"),t=G?.phase==="over"&&G.teams[G.winner],k=t?G.winner+":"+G.round:"";
-  if(!t||winSeen===k){w.hidden=true;w.dataset.k="";return}
+  if(G&&G.phase!=="over")sawLive=true;
+  const here=["team","board","host"].includes(built),fresh=sawLive||Date.now()-(+G?.news?.at||0)<20*60000;
+  if(!t||winSeen===k||!here||!fresh){w.hidden=true;w.dataset.k="";return}
   if(w.dataset.k===k&&!w.hidden)return;
   w.dataset.k=k;w.hidden=false;w.className="fin2";const aw=awards();
   w.innerHTML=`${avatar(G.winner,"wav")}<h2>${esc(t.name)} win!</h2><div class="dance" aria-hidden="true">${SLOTS.map((s,i)=>`<span style="--c:${COL[s]};--i:${i}">${s[0]}</span>`).join("")}</div>
