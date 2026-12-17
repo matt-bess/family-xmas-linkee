@@ -552,7 +552,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261216-8";
+const BUILD="20261217-1";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -634,8 +634,13 @@ const app=$("#app");
 
 /* sound */
 let ac=null;
-document.addEventListener("pointerdown",()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch(e){}
-  try{if(!musUnlocked&&(role==="board"||(role==="host"&&hostPlay)))unlockMus()}catch(e){}});
+/* Browsers only let a page start sound inside a tap or click. iPhones count the end of a tap, not the first touch,
+   so try on every kind of tap until the sound is running; a one-sample silent sound finishes the unlock on iPhones. */
+function unlockSound(){
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=="running"){ac.resume?.();const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start(0)}}catch(e){}
+  try{if(!musUnlocked&&musWant())unlockMus()}catch(e){}}
+["pointerdown","pointerup","touchend","click","keydown"].forEach(t=>document.addEventListener(t,unlockSound,{capture:true,passive:true}));
 function tone(f,t0,d,type="triangle",vol=.3){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.05)}
 const FX={
   chime(t){[523,784,1047].forEach((f,i)=>tone(f,t+i*.09,.4))},
@@ -673,9 +678,12 @@ function lookupPrev(id){
     window[cb]=d=>{done();const u=d?.results?.find(r=>r.previewUrl)?.previewUrl;if(u){PREV[id]=u;res(u)}else rej("none")};
     s.onerror=()=>{done();rej("err")};
     s.src="https://itunes.apple.com/lookup?country=gb&id="+encodeURIComponent(id)+"&callback="+cb;document.head.appendChild(s)})}
-function unlockMus(){musUnlocked=true;musMsg="";try{MUS.src=SILENT;const p=MUS.play();if(p)p.catch(()=>{})}catch(e){}
-  /* a clip revealed before the sound was on plays now, if it was in the last half minute */
-  const p=G?.play;if(p&&!p.stop&&p.a!=="pause"&&p.r===G.round&&Math.abs(Date.now()-(p.at||0))<30000)musSeen="";}
+let musTrying=false;
+function unlockMus(){if(musUnlocked||musTrying)return;musMsg="";musTrying=true;
+  const ok=()=>{if(!musTrying)return;musTrying=false;musUnlocked=true;
+    /* a clip revealed before the sound was on plays now, if it was in the last half minute */
+    const p=G?.play;if(p&&!p.stop&&p.a!=="pause"&&p.r===G.round&&Math.abs(Date.now()-(p.at||0))<30000)musSeen="";draw()};
+  try{MUS.src=SILENT;const p=MUS.play();if(p&&p.then){p.then(ok,()=>{musTrying=false});setTimeout(ok,2000)}else ok()}catch(e){musTrying=false}}
 const musWant=()=>role==="board"||(role==="host"&&hostPlay);
 /* family photos live in the repo only as encrypted files (pics/<id>.bin: 12-byte IV + AES-GCM).
    The key is in config/pics (question master only); the question master's saves copy it into the game
@@ -724,6 +732,15 @@ const AUD={};
 /* VOICEV changes when the clips are remade, so phones fetch the new ones rather than a copy they kept */
 const VOICEV="3";
 function aud(id){if(!AUD[id]){const a=new Audio("voices/"+id+".mp3?v="+VOICEV);a.preload="auto";AUD[id]=a}return AUD[id]}
+/* Some browsers (Safari, iPads) refuse to start a clip that wasn't started by a tap; the Web Audio sound, once a tap
+   has allowed it, can play anything, so a refused voice is decoded and played that way. */
+const VBUF={};let vSrc=null;
+function bufPlay(key,getBytes){
+  if(!ac||ac.state!=="running")return Promise.reject("no sound");
+  VBUF[key]=VBUF[key]||getBytes().then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej)));
+  return VBUF[key].then(b=>{try{vSrc&&vSrc.stop()}catch(e){}const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vSrc=s},e=>{delete VBUF[key];throw e})}
+const voiceBytes=id=>()=>fetch("voices/"+id+".mp3?v="+VOICEV).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()});
+const wavBytes=w=>()=>Promise.resolve(Uint8Array.from(atob(w),c=>c.charCodeAt(0)).buffer);
 function speak(v){fx(v.fx);try{const u=new SpeechSynthesisUtterance(v.line);u.pitch=v.pitch;u.rate=v.rate;
   const vs=speechSynthesis.getVoices(),pick=vs.find(x=>x.lang==="en-GB")||vs.find(x=>/^en/i.test(x.lang));
   if(pick){u.voice=pick;u.lang=pick.lang}speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -805,7 +822,8 @@ async function finishClip(mono,sr){
 function shout(id){
   if(id==="own"){if(AUD.own){try{Object.values(AUD).forEach(a=>{a.pause()});AUD.own.currentTime=0;const p=AUD.own.play();if(p&&p.catch)p.catch(()=>fx("chime"))}catch(e){fx("chime")}return}id="classic"}
   const v=VOICES.find(x=>x.id===id)||VOICES[0];
-  try{Object.values(AUD).forEach(a=>{a.pause()});const a=aud(v.id);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>speak(v))}catch(e){speak(v)}
+  const alt=()=>bufPlay("v:"+v.id,voiceBytes(v.id)).catch(()=>speak(v));
+  try{Object.values(AUD).forEach(a=>{a.pause()});const a=aud(v.id);a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(alt)}catch(e){alt()}
 }
 function note(t){$("#note").textContent=t||""}
 /* Preset voices are one per team: the team that picked a voice first keeps it. */
@@ -1327,9 +1345,10 @@ const AUDT={};
 const voiceHere=()=>G?.vtv!==false&&((role==="board"&&musUnlocked)||(role==="host"&&hostPlay));
 function teamVoice(id){const v=teams[id]?.voice||"classic";
   if(v!=="own"){shout(v);return}
-  const play=a=>{try{Object.values(AUD).forEach(x=>x.pause());a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>fx("chime"))}catch(e){}};
-  if(AUDT[id]){play(AUDT[id]);return}
-  db.doc("voices/"+id).get().then(s=>{const w=s.exists?s.data()?.wav:null;if(typeof w==="string"&&w.length<360000&&/^[A-Za-z0-9+/=]+$/.test(w)){AUDT[id]=new Audio("data:audio/wav;base64,"+w);play(AUDT[id])}else fx("chime")}).catch(()=>fx("chime"))}
+  const play=(a,w)=>{const alt=()=>bufPlay("o:"+id,wavBytes(w)).catch(()=>fx("chime"));
+    try{Object.values(AUD).forEach(x=>x.pause());a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(alt)}catch(e){alt()}};
+  if(AUDT[id]){play(AUDT[id],AUDT[id]._w);return}
+  db.doc("voices/"+id).get().then(s=>{const w=s.exists?s.data()?.wav:null;if(typeof w==="string"&&w.length<360000&&/^[A-Za-z0-9+/=]+$/.test(w)){AUDT[id]=new Audio("data:audio/wav;base64,"+w);AUDT[id]._w=w;play(AUDT[id],w)}else fx("chime")}).catch(()=>fx("chime"))}
 /* each screen plays each new moment once */
 let evSeen=null,rxSeen=null,rxAt=0,smashAt=null,frzUntil=0;
 function fxTick(){
