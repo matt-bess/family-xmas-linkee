@@ -558,7 +558,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261218-1";
+const BUILD="20261218-2";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -921,10 +921,13 @@ async function qmSignIn(){
    asks the database directly (one plain web request, one read) whether it's behind. If it is, it uses that copy and
    restarts the connection. Team phones and the scoreboard check the game; the question master checks for new teams and, during a card, the buzzes. */
 let lastSnapAt=0,lastCheckAt=0,checking=false,reconAt=0,hiddenAt=0;
+/* The card list rarely changes, so if its first copy came from the local cache, the later "now confirmed by the database"
+   change carries no new cards and is only reported with includeMetadataChanges: without it the list stayed on "Loading cards…". */
 function listen(ref,fn,what){
-  const go=()=>ref.onSnapshot(s=>{if(!s.metadata.fromCache)lastSnapAt=Date.now();fn(s)},e=>{
+  const ok=s=>{if(!s.metadata.fromCache)lastSnapAt=Date.now();fn(s)},bad=e=>{
     if(e?.code==="permission-denied"){if(what==="game")note("This phone needs the family code again. Reload the page.");return}
-    if(what==="game")note("Lost touch with the game. Reconnecting…");setTimeout(go,3000)});
+    if(what==="game")note("Lost touch with the game. Reconnecting…");setTimeout(go,3000)};
+  const go=()=>what==="cards"?ref.onSnapshot({includeMetadataChanges:true},ok,bad):ref.onSnapshot(ok,bad);
   go()}
 const FSB="https://firestore.googleapis.com/v1/projects/"+((window.FB_CONFIG||{}).projectId||"")+"/databases/(default)/documents/";
 const fsv=v=>!v||typeof v!=="object"?null:"mapValue"in v?fsm(v.mapValue.fields):"arrayValue"in v?(v.arrayValue.values||[]).map(fsv):"integerValue"in v?+v.integerValue:"doubleValue"in v?+v.doubleValue:"booleanValue"in v?!!v.booleanValue:"stringValue"in v?v.stringValue:"timestampValue"in v?v.timestampValue:null;
@@ -959,7 +962,7 @@ function hostSubs(){
   listen(db.collection("buzzes"),s=>{buzzes={};s.docs.forEach(d=>buzzes[d.id]=d.data());onData()});
   listen(db.collection("requests"),s=>{reqs={};s.docs.forEach(d=>reqs[d.id]=d.data());onData()});
   db.doc("config/pics").get().then(s=>{PKH=s.exists?String(s.data()?.k||""):"";if(PKH&&G&&gReady&&G.pk!==PKH)save();fillPics()}).catch(()=>{});
-  listen(db.collection("cards"),s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()});
+  listen(db.collection("cards"),s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()},"cards");
 }
 function onData(){
   loadPics();
