@@ -486,6 +486,12 @@ body{transition:background-color .4s}
   .tv .qs li.pm .zbadge{white-space:nowrap}
 }
 .tv #board{--n:4;--rh:calc((100vh - 300px) / var(--n));--ph:clamp(56px,calc(var(--rh) - 26px),180px);--tw:clamp(220px,calc(var(--rh) * 5 - 330px),380px)}
+/* before the first card the full-size Scan to join sits under the rows, so the rows leave room for it;
+   during a photo finish the photo sits above the rows, so it and the rows share the height and every team stays on screen */
+.tv .tvgrid>section{--n:4;--fimg:clamp(150px,calc(100vh - 360px - var(--n) * 120px),360px)}
+.tv .tvgrid>section:not(.inplay) #board{--rh:calc((100vh - 430px) / var(--n))}
+.tv .tvgrid>section.hasfin #board{--rh:calc((100vh - 330px - var(--fimg)) / var(--n))}
+.tv .tvgrid>section.hasfin .fin img{max-height:var(--fimg)}
 .tv .trow.tvr{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(12px,1.2vw,22px);align-items:center}
 .tph{position:relative;width:var(--ph);height:var(--ph);flex:none}
 .tph img,.tph>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;object-fit:cover;border:calc(var(--ph) * .045) solid #fff;box-shadow:0 0 0 calc(var(--ph) * .045) var(--c),-5px 6px 0 calc(var(--ph) * .045) #0000001f}
@@ -552,7 +558,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261217-1";
+const BUILD="20261218-1";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -623,6 +629,11 @@ const calm=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matche
 $("#brandname").innerHTML=WORD;
 
 let db=null,canHost=false,gRef=null;
+/* two-tap buttons ("Tap again to…") stay armed for 3 seconds even if the screen is redrawn between the taps */
+let armK=null;
+function showArm(){document.querySelectorAll("button[data-arm]").forEach(b=>{const on=!!armK&&armK.k===b.dataset.act+"|"+(b.dataset.v||"")&&Date.now()<armK.until;
+  if(on&&!b.classList.contains("armed")){b.dataset.orig=b.textContent;b.classList.add("armed");b.textContent=b.dataset.arm}
+  else if(!on&&b.classList.contains("armed")){b.classList.remove("armed");if(b.dataset.orig!=null)b.textContent=b.dataset.orig}})}
 let G=null,gReady=false,teams={},teamsReady=false,buzzes={},reqs={},cards={},cardsReady=false;
 let role=LS.get("lk_role",null),me=LS.get("lk_team",null),tab=LS.get("lk_tab","play"),voice=LS.get("lk_voice","classic");
 let myBuzzAt=0,curTint=null,askSel=null,openCards=new Set(),lastCl="",pickRival=null,built=null,padRound=null,myBuzz=null,ask=null,sentRid=null,adjust=false,lastNews=0,lastBuzzer=null,winSeen=null,hostSubbed=false;
@@ -1044,8 +1055,9 @@ const H={
   wrong(){const t=G.teams[G.buzzer];if(t)stOf(t).w=(stOf(t).w|0)+1;pushEv("wrong",{id:G.buzzer});G.out.push(G.buzzer);
     const next=(G.queue||[]).find(id=>G.teams[id]&&!G.out.includes(id))||null;
     G.buzzer=next;G.queue=(G.queue||[]).filter(id=>id!==next&&!G.out.includes(id));
-    news((t?.name||"That team")+" got it wrong and are frozen out."+(next?" "+G.teams[next].name+", you're up!":" Everyone else, play on!"));if(next)pushEv("buzz",{id:next});
-    if(Object.keys(G.teams).every(id=>G.out.includes(id))){G.phase="dead";G.buzzer=null;G.queue=[];reveal();pushEv("dead",{cr:!!G.cr})}save()},
+    const allOut=Object.keys(G.teams).every(id=>G.out.includes(id));
+    news((t?.name||"That team")+" got it wrong and are frozen out."+(next?" "+G.teams[next].name+", you're up!":allOut?" That's everyone, so the card's binned.":" Everyone else, play on!"));if(next)pushEv("buzz",{id:next});
+    if(allOut){G.phase="dead";G.buzzer=null;G.queue=[];reveal();pushEv("dead",{cr:!!G.cr})}save()},
   dead(){G.phase="dead";G.buzzer=null;G.queue=[];reveal();pushEv("dead",{cr:!!G.cr});news("Nobody got it. Card binned.");save()},
   vtv(v){if(!G)return;G.vtv=v==="1";save()},
   step(id,s,d){const t=G.teams[id];if(!t)return;t.c[s]=Math.max(0,(t.c[s]|0)+d);if(d>0)checkWin(id);save()},
@@ -1129,7 +1141,7 @@ function draw(){
   if($("#card"))updCard();
   if($("#board")){const bd=$("#board"),bh=boardHTML();if(bd.dataset.h!==bh){bd.innerHTML=bh;bd.dataset.h=bh}}
   if(key==="board"){const ab=$("#ansbar"),bz=G?.buzzer&&live()&&teamOf(G.buzzer);if(ab){ab.hidden=!bz;if(bz){const ah=(PICS[G.buzzer]?`<img class="abav" src="${PICS[G.buzzer]}" alt="">`:"")+`<span>Over to ${esc(bz.name)}…</span>`;if(ab.dataset.h!==ah){ab.innerHTML=ah;ab.dataset.h=ah}ab.style.setProperty("--c",tcol(bz))}}
-    $("#board")?.style.setProperty("--n",Math.max(3,teamIds().length));
+    $("#board")?.style.setProperty("--n",Math.max(3,teamIds().length));document.querySelector(".tv .tvgrid>section")?.style.setProperty("--n",Math.max(3,teamIds().length));
     document.querySelector(".joinqr")?.classList.toggle("small",!!G&&G.phase!=="lobby");
     document.querySelector(".tv .tvgrid>section")?.classList.toggle("inplay",!!G&&G.phase!=="lobby");
     document.querySelector(".game.tv")?.classList.toggle("answering",!!bz)}
@@ -1138,7 +1150,9 @@ function draw(){
   if(key==="join"){const jt=$("#jteams"),ns=Object.values(teams).map(t=>clip(t?.name)).filter(Boolean),h=ns.length?"Already playing: "+ns.join(", ")+". To play for one of them on this phone, type its name.":"";if(jt&&jt.textContent!==h){jt.textContent=h;jt.hidden=!h}}
   musTick();
   if(key==="board")updSnd();
-  const fb=$("#finbox");if(fb){const fid=(G?.phase==="won"||G?.phase==="dead")&&G.reveal?.fin;const fh=fid?`<div class="fin"><b>📸 Photo finish</b><img data-pic="${esc(fid)}" alt="Photo finish"></div>`:"";if(fb.dataset.h!==fh){fb.innerHTML=fh;fb.dataset.h=fh}}
+  const fb=$("#finbox");if(fb){const fid=(G?.phase==="won"||G?.phase==="dead")&&G.reveal?.fin;const fh=fid?`<div class="fin"><b>📸 Photo finish</b><img data-pic="${esc(fid)}" alt="Photo finish"></div>`:"";if(fb.dataset.h!==fh){fb.innerHTML=fh;fb.dataset.h=fh}
+    if(key==="board")document.querySelector(".tv .tvgrid>section")?.classList.toggle("hasfin",!!fid)}
+  showArm();
   fillPics();
   updWin();
   updPicBtns();
@@ -1372,9 +1386,10 @@ function runEv(e){if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.dea
       if(e.cr&&(tv||team)){const k=dk();setTimeout(()=>{if(dk()===k)crackerShow(e,nm)},tv?1300:900)}break;
     case"wrong":
       if(tv){overlay("frz",`${ICE}<b>Frozen!</b><span>${esc(nm)}</span>`,2300);frzUntil=Date.now()+2200}
-      if(mine)overlay("frz",`${ICE}<b>Frozen out!</b><span>Everyone else plays on</span>`,2500);
+      if(mine){overlay("frz",`${ICE}<b>Frozen out!</b><span>${G?.phase==="dead"?"That was the last guess":"Everyone else plays on"}</span>`,2500);frzUntil=Date.now()+2400}
       if(tv||mine)fx("wah");break;
-    case"dead":if(e.cr&&(tv||team)){overlay("bigw",`<div class="bw">Fizzle…</div><div class="bs">Nobody pulled the cracker</div>`,2600);fx("fizzle")}break;
+    /* when the last wrong answer bins a cracker card, let "Frozen!" finish before "Fizzle…" */
+    case"dead":if(e.cr&&(tv||team)){const k=dk(),go=()=>{if(dk()===k){overlay("bigw",`<div class="bw">Fizzle…</div><div class="bs">Nobody pulled the cracker</div>`,2600);fx("fizzle")}},w=frzUntil-Date.now();if(w>0)setTimeout(go,w);else go()}break;
     case"deal":{document.querySelectorAll(".fxo.crx").forEach(o=>o._close?.());const need=(Array.isArray(e.need)?e.need:[]).filter(id=>teamOf(id)),meNeed=team&&me&&need.includes(me.id);
       if(need.length&&(tv||meNeed))setTimeout(()=>{overlay("bigw gold",`<div class="bw">Could this be it?</div><div class="bs">${esc(meNeed?"Win this card and you win the game!":need.map(id=>teamOf(id)?.name).join(" and ")+" need "+lname(e.l)+"!")}</div>`,3200);fx("roll")},800);
       if(e.cr&&(tv||team))setTimeout(()=>{overlay("bigw",`<div class="bw">Cracker card!</div><div class="bs">Win it and get the letter twice</div>`,2600);fx("pop")},need.length&&(tv||meNeed)?4300:800);break}
@@ -1674,7 +1689,7 @@ app.addEventListener("submit",async e=>{
 document.addEventListener("toggle",e=>{const d=e.target;if(d?.classList?.contains("cdet")){if(d.open)openCards.add(d.dataset.id);else openCards.delete(d.dataset.id)}},true);
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;
-  if(b.dataset.arm&&!b.classList.contains("armed")){const old=b.textContent;b.classList.add("armed");b.textContent=b.dataset.arm;setTimeout(()=>{if(b.isConnected){b.classList.remove("armed");b.textContent=old}},3000);return}
+  if(b.dataset.arm){const k=b.dataset.act+"|"+(b.dataset.v||"");if(!(armK&&armK.k===k&&Date.now()<armK.until)){armK={k,until:Date.now()+3000};showArm();setTimeout(()=>{if(armK&&armK.k===k&&Date.now()>=armK.until)armK=null;showArm()},3050);return}armK=null;showArm()}
   const act=b.dataset.act,v=b.dataset.v;
   switch(act){
     case"role":role=v;LS.set("lk_role",role);if(role==="host")hostSubs();break;
