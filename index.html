@@ -53,6 +53,11 @@ h3 small,.mute{color:var(--mute);font:400 14px/1.45 var(--text);text-transform:n
 .card3d .inner{display:grid;transition:transform .8s cubic-bezier(.3,1.25,.5,1);transform-style:preserve-3d}
 .card3d.flipped .inner{transform:rotateY(180deg)}
 .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;min-height:390px;box-shadow:-6px 6px 0 rgba(0,0,0,.12)}
+/* build 20261220-1: phones (iPhone Safari especially) ignore backface-visibility for anything that wobbles or pulses inside a face
+   (the Music round / Picture round and cracker banners, the x2, the cracker tag), so those showed through backwards.
+   The face that's turned away is now hidden outright, switching as the card passes edge-on (about 0.11s into the 0.8s flip). */
+.card3d .face{transition:visibility 0s linear .11s}
+.card3d.flipped .back,.card3d:not(.flipped) .front{visibility:hidden}
 .back{position:relative;background-color:var(--c,#0c1b22);background-image:repeating-linear-gradient(135deg,#ffffff14 0 16px,transparent 16px 32px);display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:#fff;padding:22px 22px 72px;outline:2px dashed #ffffff66;outline-offset:-12px}
 .back .big{font:700 clamp(150px,44vw,250px)/.95 var(--disp);text-shadow:-6px 6px 0 #0000004d}
 .back .cap{font:600 18px var(--disp);text-transform:uppercase;letter-spacing:.05em;text-shadow:-1px 1px 0 #0000004d}
@@ -174,7 +179,7 @@ label input,label textarea{margin-top:4px;text-transform:none;letter-spacing:0}
 #win{position:fixed;inset:0;z-index:20;display:grid;place-items:center;align-content:center;gap:18px;text-align:center;padding:24px max(5vw,16px);background:rgba(242,242,240,.97)}
 #win h2{font-size:clamp(40px,11vw,72px)}
 #win .tiles{width:min(92vw,420px)}
-@media(prefers-reduced-motion:reduce){.card3d .inner,.btn,.buzz{transition:none}.news.fresh,.card3d.deal,.qs li.newq p,.qs li.newq .ans,.qs li.newq .n,.clue.newc,.tabs button.bump{animation:none}}
+@media(prefers-reduced-motion:reduce){.card3d .inner,.card3d .face,.btn,.buzz{transition:none}.news.fresh,.card3d.deal,.qs li.newq p,.qs li.newq .ans,.qs li.newq .n,.clue.newc,.tabs button.bump{animation:none}}
 .chip{min-height:42px;padding:6px 14px;border:1px solid #bfbfbf;background:#fff;color:var(--ink);font:600 16px var(--disp);text-transform:uppercase;cursor:pointer}
 .chip.on{background:var(--purple);border-color:var(--purple);color:#fff}
 .chip:disabled{opacity:.4;cursor:default}
@@ -647,7 +652,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261219-2";
+const BUILD="20261220-1";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -989,6 +994,7 @@ function start(){
   listen(db.collection("teams"),s=>{teams={};s.docs.forEach(d=>teams[d.id]=d.data());if(!s.metadata.fromCache)teamsReady=true;onData()});
   if(role==="host")hostSubs();
   setInterval(()=>checkLive(false),5000);
+  setInterval(checkBuzzes,4000);
   draw();
 }
 async function enterCode(raw){
@@ -1043,12 +1049,45 @@ async function checkLive(force){
     }
   }catch(e){}finally{checking=false}
 }
+/* build 20261220-1: a buzz has to reach the question master within seconds. The question master's own saves keep lastSnapAt
+   fresh, so a stalled buzz listener could go unnoticed until the next reveal (seen on a picture round, 20 Dec). So while a card
+   is live the question master also asks the database directly every 4 seconds for this card's buzzes (one query on `deal`,
+   about one read each time), and a team's buzz goes both through Firebase and as one plain web request (restSet). */
+const fsenc=v=>v==null?{nullValue:null}:typeof v==="boolean"?{booleanValue:v}:typeof v==="number"?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):{stringValue:String(v)};
+async function restSet(path,o){
+  const tok=await auth.currentUser.getIdToken(),ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000),fields={};
+  for(const k in o)fields[k]=fsenc(o[k]);
+  try{const r=await fetch(FSB+path,{method:"PATCH",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({fields}),cache:"no-store",signal:ctl.signal});
+    if(!r.ok)throw new Error("rest "+r.status);return true}
+  finally{clearTimeout(t)}}
+const anyOk=ps=>new Promise((res,rej)=>{let n=ps.length;ps.forEach(p=>Promise.resolve(p).then(res,()=>{if(--n===0)rej()}))});
+let bzChecking=false;
+async function checkBuzzes(){
+  if(bzChecking||role!=="host"||!started||!gReady||!live()||!G.deal||document.hidden||!auth?.currentUser)return;
+  bzChecking=true;const deal=G.deal;
+  try{
+    const tok=await auth.currentUser.getIdToken(),ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);let rows;
+    try{const r=await fetch(FSB.slice(0,-1)+":runQuery",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},cache:"no-store",signal:ctl.signal,
+        body:JSON.stringify({structuredQuery:{from:[{collectionId:"buzzes"}],where:{fieldFilter:{field:{fieldPath:"deal"},op:"EQUAL",value:{stringValue:deal}}}}})});
+      if(!r.ok)return;rows=await r.json()}
+    finally{clearTimeout(t)}
+    if(!Array.isArray(rows)||!live()||G.deal!==deal)return;
+    const nb={};rows.forEach(x=>{if(x&&x.document)nb[x.document.name.split("/").pop()]=fsm(x.document.fields)});
+    const missed=Object.entries(nb).filter(([id,b])=>b.round===G.round&&b.deal===deal&&!(buzzes[id]&&buzzes[id].deal===deal&&buzzes[id].at===b.at));
+    if(!missed.length)return;
+    buzzes={...buzzes,...nb};onData();
+    if(missed.some(([,b])=>Date.now()-(+b.at||0)>3000))reconnect();
+  }catch(e){}finally{bzChecking=false}
+}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>15000)reconnect();checkLive(true)});
 addEventListener("online",()=>{reconnect();checkLive(true)});
 addEventListener("pageshow",e=>{if(e.persisted){reconnect();checkLive(true)}});
 function hostSubs(){
   if(hostSubbed)return;hostSubbed=true;
-  listen(db.collection("buzzes"),s=>{buzzes={};s.docs.forEach(d=>buzzes[d.id]=d.data());onData()});
+  /* a copy from the local cache (e.g. just after a reconnect) mustn't drop this card's buzzes that checkBuzzes() found directly */
+  listen(db.collection("buzzes"),s=>{const nb={};s.docs.forEach(d=>nb[d.id]=d.data());
+    if(s.metadata.fromCache&&G?.deal)for(const[id,b]of Object.entries(buzzes))if(b&&b.deal===G.deal&&!(nb[id]&&nb[id].deal===G.deal))nb[id]=b;
+    buzzes=nb;onData()});
   listen(db.collection("requests"),s=>{reqs={};s.docs.forEach(d=>reqs[d.id]=d.data());onData()});
   db.doc("config/pics").get().then(s=>{PKH=s.exists?String(s.data()?.k||""):"";if(PKH&&G&&gReady&&G.pk!==PKH)save();fillPics()}).catch(()=>{});
   listen(db.collection("cards"),s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()},"cards");
@@ -1859,7 +1898,9 @@ document.addEventListener("click",async e=>{
       voice="own";LS.set("lk_voice",voice);shout("own");if(me&&built==="team"){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"}).catch(()=>{})}break}
     case"rival":pickRival=pickRival===v?null:v;ask=null;break;
     case"buzz":if(!G||!me)return;if(G.vtv===false)shout(voice);else fx("chime");myBuzz=dk();myBuzzAt=Date.now();setTimeout(draw,6500);draw();
-      try{await db.doc("buzzes/"+me.id).set({round:G.round,deal:G.deal||null,at:Date.now()})}catch(err){myBuzz=null;note("Your buzz didn't send. Try again.")}break;
+      {/* sent both ways at once (same data): through Firebase, and as one plain web request in case this phone's Firebase connection has stalled */
+        const bd={round:G.round,deal:G.deal||null,at:Date.now()},path="buzzes/"+me.id;
+        try{await anyOk([db.doc(path).set(bd),restSet(path,bd)])}catch(err){myBuzz=null;note("Your buzz didn't send. Try again.")}}break;
     case"leave":if(me)db.doc("teams/"+me.id).delete().catch(()=>{});me=null;LS.set("lk_team",null);break;
     case"rejoin":if(me){const now=Date.now();db.doc("teams/"+me.id).set({name:me.name,col:me.col|0,voice,vat:now,at:now}).catch(()=>note("Couldn't rejoin."))}break;
     case"ask":{const[type,letter,target]=v.split("|");ask={type,letter,target};askSel=null;break}
