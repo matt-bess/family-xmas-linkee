@@ -652,7 +652,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261220-1";
+const BUILD="20261220-2";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -993,6 +993,7 @@ function start(){
   },"game");
   listen(db.collection("teams"),s=>{teams={};s.docs.forEach(d=>teams[d.id]=d.data());if(!s.metadata.fromCache)teamsReady=true;onData()});
   if(role==="host")hostSubs();
+  if(role==="board")subBuzzes();
   setInterval(()=>checkLive(false),5000);
   setInterval(checkBuzzes,4000);
   draw();
@@ -1034,7 +1035,7 @@ async function rest(path){
 function reconnect(){if(!db||Date.now()-reconAt<10000)return;reconAt=Date.now();db.disableNetwork().catch(()=>{}).then(()=>db.enableNetwork()).catch(()=>{})}
 async function checkLive(force){
   if(checking||!started||!gRef||document.hidden||!auth?.currentUser)return;
-  const now=Date.now();if(!force&&(now-lastSnapAt<15000||now-lastCheckAt<15000))return;
+  const now=Date.now(),lim=role==="board"&&live()?6000:15000;if(!force&&(now-lastSnapAt<lim||now-lastCheckAt<lim))return;
   checking=true;lastCheckAt=now;
   try{
     if(role==="host"){
@@ -1061,9 +1062,9 @@ async function restSet(path,o){
     if(!r.ok)throw new Error("rest "+r.status);return true}
   finally{clearTimeout(t)}}
 const anyOk=ps=>new Promise((res,rej)=>{let n=ps.length;ps.forEach(p=>Promise.resolve(p).then(res,()=>{if(--n===0)rej()}))});
-let bzChecking=false;
+let bzChecking=false;const bzPolled={};
 async function checkBuzzes(){
-  if(bzChecking||role!=="host"||!started||!gReady||!live()||!G.deal||document.hidden||!auth?.currentUser)return;
+  if(bzChecking||(role!=="host"&&role!=="board")||!started||!gReady||!live()||!G.deal||document.hidden||!auth?.currentUser)return;
   bzChecking=true;const deal=G.deal;
   try{
     const tok=await auth.currentUser.getIdToken(),ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);let rows;
@@ -1076,18 +1077,25 @@ async function checkBuzzes(){
     const missed=Object.entries(nb).filter(([id,b])=>b.round===G.round&&b.deal===deal&&!(buzzes[id]&&buzzes[id].deal===deal&&buzzes[id].at===b.at));
     if(!missed.length)return;
     buzzes={...buzzes,...nb};onData();
-    if(missed.some(([,b])=>Date.now()-(+b.at||0)>3000))reconnect();
+    /* if the live connection still hasn't brought these buzzes 3 seconds later, it has stalled: restart it */
+    const now=Date.now();for(const[id,b]of missed)bzPolled[id+"|"+b.at]=now;
+    setTimeout(()=>{const n=Date.now();for(const k in bzPolled)if(n-bzPolled[k]>15000)delete bzPolled[k];if(Object.values(bzPolled).some(x=>n-x>=2900))reconnect()},3000);
   }catch(e){}finally{bzChecking=false}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>15000)reconnect();checkLive(true)});
 addEventListener("online",()=>{reconnect();checkLive(true)});
 addEventListener("pageshow",e=>{if(e.persisted){reconnect();checkLive(true)}});
+/* the question master and (from build 20261220-2) the TV both listen to the buzzes.
+   A copy from the local cache (e.g. just after a reconnect) mustn't drop this card's buzzes that checkBuzzes() found directly. */
+let bzSubbed=false;
+function subBuzzes(){if(bzSubbed||!db)return;bzSubbed=true;
+  listen(db.collection("buzzes"),s=>{const nb={};s.docs.forEach(d=>nb[d.id]=d.data());
+    if(!s.metadata.fromCache)for(const[id,b]of Object.entries(nb))delete bzPolled[id+"|"+(b&&b.at)];
+    if(s.metadata.fromCache&&G?.deal)for(const[id,b]of Object.entries(buzzes))if(b&&b.deal===G.deal&&!(nb[id]&&nb[id].deal===G.deal))nb[id]=b;
+    buzzes=nb;onData()})}
 function hostSubs(){
   if(hostSubbed)return;hostSubbed=true;
-  /* a copy from the local cache (e.g. just after a reconnect) mustn't drop this card's buzzes that checkBuzzes() found directly */
-  listen(db.collection("buzzes"),s=>{const nb={};s.docs.forEach(d=>nb[d.id]=d.data());
-    if(s.metadata.fromCache&&G?.deal)for(const[id,b]of Object.entries(buzzes))if(b&&b.deal===G.deal&&!(nb[id]&&nb[id].deal===G.deal))nb[id]=b;
-    buzzes=nb;onData()});
+  subBuzzes();
   listen(db.collection("requests"),s=>{reqs={};s.docs.forEach(d=>reqs[d.id]=d.data());onData()});
   db.doc("config/pics").get().then(s=>{PKH=s.exists?String(s.data()?.k||""):"";if(PKH&&G&&gReady&&G.pk!==PKH)save();fillPics()}).catch(()=>{});
   listen(db.collection("cards"),s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()},"cards");
@@ -1098,6 +1106,8 @@ function onData(){
   if(G?.buzzer&&G.buzzer!==lastBuzzer&&(!(role==="team"&&G.buzzer===me?.id)||lastBuzzer)&&!voiceHere()&&!(role==="team"&&me&&lastBuzzer===me.id))fx("chime");
   lastBuzzer=G?.buzzer||null;
   if(role==="host")hostTick();
+  if(role==="board")tvBuzzTick();
+  prepVoices();
   draw();
 }
 
@@ -1549,12 +1559,45 @@ function updPicBtns(){const id=me?.id||pendingId,h=id&&PICS[id]?`<img src="${PIC
 /* LINKEE voices on the scoreboard (or on the question master's screen with Sound here on) */
 const AUDT={};
 const voiceHere=()=>G?.vtv!==false&&((role==="board"&&musUnlocked)||(role==="host"&&hostPlay));
-function teamVoice(id){const v=teams[id]?.voice||"classic";
+function teamVoice(id){const v=teams[id]?.voice||"classic",vk=vkey(id);
+  if(vk&&VREADY[vk]&&ac&&ac.state==="running"){try{Object.values(AUD).forEach(x=>x.pause())}catch(e){}bufPlay(vk,()=>Promise.reject("gone")).catch(()=>{delete VREADY[vk];teamVoice(id)});return}
   if(v!=="own"){shout(v);return}
   const play=(a,w)=>{const alt=()=>bufPlay("o:"+id,wavBytes(w)).catch(()=>fx("chime"));
     try{Object.values(AUD).forEach(x=>x.pause());a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(alt)}catch(e){alt()}};
   if(AUDT[id]){play(AUDT[id],AUDT[id]._w);return}
   db.doc("voices/"+id).get().then(s=>{const w=s.exists?s.data()?.wav:null;if(typeof w==="string"&&w.length<360000&&/^[A-Za-z0-9+/=]+$/.test(w)){AUDT[id]=new Audio("data:audio/wav;base64,"+w);AUDT[id]._w=w;play(AUDT[id],w)}else fx("chime")}).catch(()=>fx("chime"))}
+/* build 20261220-2: the TV reacts to a buzz itself instead of waiting for the question master's screen to pass it on
+   (one trip through the database instead of two). While nobody is answering, the earliest buzz on this card from a team
+   in the game and not frozen out gets the takeover and its voice at once, the same check the question master's screen makes.
+   When that screen confirms the same team, the TV doesn't play it again; if it picks another team (a buzz that reached it
+   first), the TV shows that one as usual. One early takeover per answering turn (slot = how many teams are frozen out). */
+let earlyBz=null;
+function tvBuzzTick(){
+  if(role!=="board"||!G||!live()||!G.deal||G.buzzer)return;
+  const slot=(G.out||[]).length;if(earlyBz&&earlyBz.deal===G.deal&&earlyBz.slot===slot)return;
+  const now=Date.now(),first=Object.entries(buzzes).filter(([id,b])=>b&&b.deal===G.deal&&b.round===G.round&&G.teams?.[id]&&!(G.out||[]).includes(id)&&Math.abs(now-(+b.at||0))<60000)
+    .sort((a,b)=>a[1].at-b[1].at)[0];
+  if(!first)return;const id=first[0];earlyBz={deal:G.deal,id,slot};
+  const t=teamOf(id),nm=t?.name||"A team",deal=G.deal;
+  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;
+    overlay("tko",`${avatar(id,"tkav")}<div class="tkn">${esc(nm)}</div><div class="tkl">LINKEE!</div>${musUnlocked?"":`<div class="tkh">Tap the screen to hear the voices</div>`}`,2800).style.setProperty("--c",tcol(t));
+    if(voiceHere())teamVoice(id)};
+  /* straight after a wrong answer, let "Frozen!" play out first */
+  const w=frzUntil-Date.now();if(w>0)setTimeout(go,w);else go();
+}
+/* voices are fetched (and, once sound is on, decoded) ahead of the first buzz, so they start the moment it comes */
+const VREADY={},VWANT={};
+const vkey=id=>{const v=teams[id]?.voice||"classic";return v==="own"?(AUDT[id]?"o:"+id:null):"v:"+(VOICES.some(x=>x.id===v)?v:"classic")};
+function primeVoice(key,getBytes){if(VBUF[key]||!ac)return;
+  VBUF[key]=getBytes().then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej)));VBUF[key].then(()=>{VREADY[key]=true},()=>{delete VBUF[key]})}
+function prepVoices(){
+  if(G?.vtv===false||(role!=="board"&&!(role==="host"&&hostPlay))||!db)return;
+  for(const[id,t]of Object.entries(teams)){const v=t?.voice||"classic";
+    if(v==="own"){if(AUDT[id]){primeVoice("o:"+id,wavBytes(AUDT[id]._w));continue}
+      if(VWANT[id])continue;VWANT[id]=1;
+      db.doc("voices/"+id).get().then(s=>{const w=s.exists?s.data()?.wav:null;if(typeof w==="string"&&w.length<360000&&/^[A-Za-z0-9+/=]+$/.test(w)){AUDT[id]=new Audio("data:audio/wav;base64,"+w);AUDT[id].preload="auto";AUDT[id]._w=w;primeVoice("o:"+id,wavBytes(w))}}).catch(()=>{delete VWANT[id]})}
+    else{const vid=VOICES.some(x=>x.id===v)?v:"classic";aud(vid);primeVoice("v:"+vid,voiceBytes(vid))}}
+}
 /* each screen plays each new moment once */
 let evSeen=null,rxSeen=null,rxAt=0,smashAt=null,frzUntil=0;
 function fxTick(){
@@ -1567,7 +1610,8 @@ function fxTick(){
 }
 function runEv(e){if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.deal&&e.dk!==G.deal)return;const tv=role==="board",team=role==="team",mine=team&&me&&e.id===me.id,t=teamOf(e.id),nm=t?.name||"A team";
   switch(e.k){
-    case"buzz":{const go=()=>{
+    case"buzz":{if(tv&&earlyBz&&earlyBz.deal===(e.dk||G?.deal)&&earlyBz.id===e.id&&earlyBz.slot===(G?.out||[]).length)break;
+      const go=()=>{
         if(tv)overlay("tko",`${avatar(e.id,"tkav")}<div class="tkn">${esc(nm)}</div><div class="tkl">LINKEE!</div>${musUnlocked?"":`<div class="tkh">Tap the screen to hear the voices</div>`}`,2800).style.setProperty("--c",tcol(t));
         if(voiceHere())teamVoice(e.id)};
       /* straight after a wrong answer, let "Frozen!" play out first */
@@ -1886,7 +1930,7 @@ document.addEventListener("click",async e=>{
   if(b.dataset.arm){const k=b.dataset.act+"|"+(b.dataset.v||"");if(!(armK&&armK.k===k&&Date.now()<armK.until)){armK={k,until:Date.now()+3000};showArm();setTimeout(()=>{if(armK&&armK.k===k&&Date.now()>=armK.until)armK=null;showArm()},3050);return}armK=null;showArm()}
   const act=b.dataset.act,v=b.dataset.v;
   switch(act){
-    case"role":role=v;LS.set("lk_role",role);if(role==="host")hostSubs();break;
+    case"role":role=v;LS.set("lk_role",role);if(role==="host")hostSubs();if(role==="board"&&started)subBuzzes();break;
     case"change":role=null;LS.set("lk_role",null);break;
     case"tab":tab=v;LS.set("lk_tab",tab);break;
     case"voice":{const tk=takenBy(v);if(tk){vnote((VOICES.find(x=>x.id===v)?.name||"That voice")+" is taken by "+tk.name+". Pick another.");return}
