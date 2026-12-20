@@ -532,6 +532,95 @@ body{transition:background-color .4s}
 .swatches label.taken span{opacity:.3;cursor:not-allowed;background-image:linear-gradient(45deg,transparent 44%,#fff 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44% 56%,transparent 56%)!important}
 @media(prefers-reduced-motion:reduce){.trow.ans .tph img,.trow.ans .tph>span,.x2,.crtag,.tinp{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.tko::before,.tkl,.tkn,.tkav,#ansbar,.tag.need,.crk,.ndeck span,.dots i,.dance span,.tile.pop,.tile.smash,.trow.fnew,.bigw .bw,.frz b{animation:none!important}.award{opacity:1;animation:none}}
+/* ===== build 20261219-1 (Matt, on the real TV at 125% zoom: "questions and clue fall off the bottom"):
+   on the TV the card is exactly the height left on the screen (--cardh) and its writing shrinks to fit (--k), both set by fitTV(),
+   so the questions, answers, clue and link always stay on screen, at any TV size or zoom.
+   The sound pill and "Playing clip N" sit at the right-hand end of the news line, not over the card. ===== */
+@media(min-width:900px){
+  [data-role=board] .wrap{padding-bottom:0}
+  [data-role=board] .top{padding-top:12px}
+  .tv .card3d.fit .face{min-height:0;height:var(--cardh)}
+  .tv .card3d.fit.backonly .front{height:0}
+  .tv .front{--k:1;overflow:hidden;--pmh:calc(clamp(80px,calc((100vh - 490px) / 4),190px) * var(--k))}
+  .tv .front .fhead{font-size:calc(clamp(15px,2vh,22px) * var(--k));margin-bottom:calc(14px * var(--k))}
+  .tv .front .qs{gap:calc(12px * var(--k))}
+  .tv .front .qs li{grid-template-columns:calc(clamp(34px,4.6vh,54px) * var(--k)) minmax(0,1fr);column-gap:calc(clamp(12px,1.4vw,20px) * var(--k));row-gap:calc(6px * var(--k))}
+  .tv .front .qs li.pm{grid-template-columns:calc(clamp(34px,4.6vh,54px) * var(--k)) auto minmax(0,1fr);row-gap:0}
+  .tv .front .qs .n{width:calc(clamp(34px,4.6vh,54px) * var(--k));height:calc(clamp(34px,4.6vh,54px) * var(--k));font-size:calc(clamp(18px,2.6vh,30px) * var(--k));line-height:calc(clamp(34px,4.6vh,54px) * var(--k))}
+  .tv .front .qs p{font-size:calc(clamp(22px,3.4vh,42px) * var(--k))}
+  .tv .front .qs .ans{font-size:calc(clamp(19px,3vh,34px) * var(--k))}
+  .tv .front .blank{height:calc(clamp(12px,1.6vh,18px) * var(--k))}
+  .tv .front .clue{font-size:calc(clamp(18px,3vh,34px) * var(--k));margin-top:calc(16px * var(--k));padding-top:calc(12px * var(--k))}
+  .tv .front .clue b{font-size:calc(clamp(16px,2.4vh,28px) * var(--k))}
+  .tv .front .lk{font-size:calc(clamp(28px,4.4vh,54px) * var(--k));margin-top:calc(16px * var(--k));padding:calc(10px * var(--k)) 14px}
+  .tv .front .lk small{font-size:calc(clamp(13px,1.6vh,18px) * var(--k))}
+  .tv .front .qs li.pm .med .emo{font-size:calc(clamp(40px,6.5vh,72px) * var(--k))}
+  .tv .front .qs li.pm>.med>.emo{max-width:min(32vw,calc(var(--pmh) * 4))}
+  .tv .front .med .mus{font-size:calc(clamp(20px,3vh,34px) * var(--k))}
+  .tv .front .crtag{font-size:calc(clamp(14px,2vh,22px) * var(--k))}
+  .game.tv{position:relative}
+  .tv .status:empty{display:none}
+  @media(max-height:780px){.tv .tvgrid>section:not(.inplay) .joinqr svg{width:110px}}
+  .tv #sndbar{position:absolute;top:0;right:8px;height:44px;margin:0;display:flex;align-items:center;max-width:46%;z-index:3}
+  .tv #sndbar:empty{display:none}
+  .tv #sndbar .sndpill{position:static;padding:6px 16px;font-size:17px;box-shadow:none}
+  .tv #sndbar p{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+  .tv #sndbar p small{display:inline;color:#ffffffb3;margin-left:8px}
+}
+/* music and picture rounds: banner on the card's back, tag on its question side, coloured ring, announcement (build 20261219-1) */
+.rnd{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#fff;padding:4px 16px 4px 10px;border-radius:99px;font:600 17px var(--disp);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;z-index:2;box-shadow:-3px 3px 0 #0004,0 0 0 3px #fff;animation:wob 1.6s ease-in-out infinite}
+.rnd.rm,.rtag.rm{background:var(--purple)}.rnd.rp,.rtag.rp{background:var(--blue)}
+.tv .rnd{font-size:clamp(18px,2.8vh,32px);padding:6px 20px 6px 12px;bottom:18px}
+.rtag{display:inline-flex;align-items:center;gap:5px;margin-left:6px;color:#fff;border-radius:99px;padding:1px 10px 1px 7px;font:600 13px var(--disp);letter-spacing:.03em;white-space:nowrap;text-transform:uppercase}
+.tv .rtag{font-size:clamp(14px,2vh,22px)}
+@media(min-width:900px){.tv .front .rtag{font-size:calc(clamp(14px,2vh,22px) * var(--k))}}
+.card3d.kmus:not(.crkc):not(.need) .face{box-shadow:0 0 0 5px #fff,0 0 0 10px var(--purple),0 0 30px 8px #b3238e55}
+.card3d.kpic:not(.crkc):not(.need) .face{box-shadow:0 0 0 5px #fff,0 0 0 10px var(--blue),0 0 30px 8px #19b0e655}
+.bigw.rm .bw{color:#f7a8e8}.bigw.rp .bw{color:#7fd8f7}
+/* TV picture round: the newest picture fills the card and flips in, earlier ones in a strip underneath */
+.pbw{flex:1 1 0;min-height:0;overflow:hidden;display:flex;perspective:2400px;margin:0 -6px;padding:0 6px}
+.pbig{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;background:#ffffff0d;border-radius:12px;padding:10px 10px 8px}
+.pbig.flipin{animation:pflip .8s cubic-bezier(.3,1.25,.5,1) both}
+@keyframes pflip{0%{transform:rotateY(-92deg);opacity:.3}45%{opacity:1}100%{transform:none}}
+.pbig>.n{position:absolute;left:10px;top:10px;z-index:3;width:clamp(40px,6vh,64px);height:clamp(40px,6vh,64px);border-radius:50%;background:var(--q);color:#fff;font:600 clamp(22px,3.4vh,36px)/clamp(40px,6vh,64px) var(--disp);text-align:center;box-shadow:-3px 3px 0 #0005}
+.pbm{position:relative;flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pbm>img,.pbm .zbox img{display:block;max-width:100%;max-height:var(--pbh,40vh);min-width:0;min-height:0;width:auto;height:auto;border-radius:8px}
+.tv .pbm .zbox img{max-height:var(--pbh,40vh)}
+.pbm .zbox{max-width:100%}
+.pbm .cr{position:absolute;right:6px;bottom:4px;margin:0;background:#000a;color:#fffc;padding:1px 6px;border-radius:4px;font-size:clamp(11px,1.3vh,15px)}
+.pbm .emo{display:block;font-size:calc(var(--pbh,200px) * .55);line-height:1.15;white-space:nowrap;letter-spacing:.04em;text-align:center}
+.tv .pbm .zbadge{font-size:clamp(15px,2.2vh,24px);left:10px;top:auto;bottom:10px}
+.pq{margin:8px 0 0;text-align:center;font-weight:500;line-height:1.3;font-size:calc(clamp(22px,3.4vh,42px) * var(--k,1))}
+.pstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(10px * var(--k,1));height:calc(clamp(56px,10vh,110px) * var(--k,1));margin-top:calc(12px * var(--k,1))}
+.pth{position:relative;min-width:0;overflow:hidden;border-radius:8px;background:#ffffff14;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #ffffff30}
+.pth.on{box-shadow:0 0 0 4px var(--q)}
+.pth.hid{background:#ffffff08;box-shadow:none;outline:2px dashed #ffffff26;outline-offset:-2px}
+.pth img{width:100%;height:100%;object-fit:cover}
+.pth .emo{font-size:calc(clamp(56px,10vh,110px) * var(--k,1) * .42);white-space:nowrap;line-height:1}
+.pth>b{position:absolute;left:4px;top:4px;width:1.6em;height:1.6em;border-radius:50%;background:var(--q);color:#fff;font:600 clamp(12px,1.6vh,18px)/1.6em var(--disp);text-align:center;box-shadow:-1px 1px 0 #0006}
+.pth.hid>b{background:#ffffff26}
+/* TV picture answers: two by two, answer on the picture */
+.tv .front .qs.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-evenly;column-gap:calc(18px * var(--k,1));row-gap:calc(14px * var(--k,1))}
+.tv .front{--pmb2:var(--pmb,120px)}
+.tv .front .qs.pgrid li.pc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center}
+.pcb{position:relative;display:inline-block;max-width:100%;line-height:0}
+.pcb>.n{position:absolute;left:-8px;top:-8px;z-index:3;box-shadow:-2px 2px 0 #0005}
+.pcb>img,.pcb .zbox img{display:block;max-width:100%;max-height:calc(var(--pmb2) * var(--k,1));min-width:0;min-height:0;border-radius:8px}
+.tv .pcb .zbox img{max-height:calc(var(--pmb2) * var(--k,1))}
+.pcb .emo{display:block;font-size:calc(var(--pmb2) * var(--k,1) * .55);line-height:1.2;white-space:nowrap;padding:0 6px}
+.pcb>.ans{position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;max-width:110%;line-height:1.25;z-index:2;box-shadow:-2px 2px 0 #0005}
+.pcb.pe{line-height:normal}.pcb.pe>.ans{position:static;display:inline-block;transform:rotate(-2deg);margin-top:4px}
+.qs.pgrid li.pc>p{margin:6px 0 0;font-size:calc(clamp(18px,2.6vh,30px) * var(--k,1));line-height:1.25}
+.qs.pgrid li.pc>.cr{display:block;font-size:clamp(10px,1.2vh,13px);color:#ffffff80;margin-top:3px;line-height:1.2}
+@media(prefers-reduced-motion:reduce){.pbig.flipin,.rnd{animation:none}}
+/* a card with a photo finish turns over on the TV a few seconds after it's won or binned, and the photo fills the whole card */
+.back.pfin{display:block;padding:0;background:#0c1b22}
+.back.pfin .pfbg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}
+.back.pfin .pfimg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+.back.pfin .pfcap{position:absolute;left:18px;top:18px;z-index:2;display:flex;align-items:center;gap:10px;background:var(--card);color:#fff;font:600 clamp(16px,2.4vh,28px)/1.2 var(--disp);text-transform:uppercase;letter-spacing:.04em;padding:6px 14px 6px 8px;border-radius:8px;box-shadow:-3px 3px 0 #0006}
+.back.pfin .pfcap .mini{width:1.2em;height:1.4em;line-height:1.4em;font-size:1em}
+.back.pfin .ribbon{bottom:22px;font-size:clamp(26px,4.4vh,52px);line-height:1.05;padding:8px 22px 10px}
+.back.pfin .ribbon small{display:block;font:600 clamp(13px,1.7vh,20px)/1.3 var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
 </style>
 </head><body>
 <div id="intro" aria-hidden="true"><div class="snow"><b style="--x:45.2%;--s:4.2px;--o:0.86;--d:7.3s;--dl:-5.1s;--dx:7px"></b><b style="--x:19.0%;--s:5.2px;--o:0.64;--d:8.1s;--dl:-1.9s;--dx:-2px"></b><b style="--x:30.3%;--s:2.4px;--o:0.80;--d:8.5s;--dl:-0.4s;--dx:-5px"></b><b style="--x:96.5%;--s:4.6px;--o:0.71;--d:5.8s;--dl:-0.2s;--dx:3px"></b><b style="--x:6.3%;--s:2.1px;--o:0.84;--d:8.0s;--dl:-7.8s;--dx:-10px"></b><b style="--x:44.1%;--s:5.4px;--o:0.66;--d:8.2s;--dl:-5.0s;--dx:12px"></b><b style="--x:8.5%;--s:4.6px;--o:0.60;--d:7.8s;--dl:-9.3s;--dx:-25px"></b><b style="--x:70.8%;--s:3.3px;--o:0.51;--d:6.4s;--dl:-0.7s;--dx:19px"></b><b style="--x:10.8%;--s:2.4px;--o:0.55;--d:5.3s;--dl:-0.2s;--dx:13px"></b><b style="--x:0.1%;--s:2.8px;--o:0.86;--d:7.3s;--dl:-9.8s;--dx:-5px"></b><b style="--x:42.0%;--s:4.3px;--o:0.50;--d:8.4s;--dl:-3.4s;--dx:-11px"></b><b style="--x:33.3%;--s:5.9px;--o:0.78;--d:5.6s;--dl:-2.5s;--dx:-24px"></b><b style="--x:1.1%;--s:3.9px;--o:0.64;--d:8.4s;--dl:-1.9s;--dx:2px"></b><b style="--x:19.1%;--s:4.9px;--o:0.47;--d:8.2s;--dl:-1.2s;--dx:-4px"></b><b style="--x:99.0%;--s:2.0px;--o:0.83;--d:9.9s;--dl:-5.9s;--dx:26px"></b><b style="--x:2.0%;--s:2.7px;--o:0.90;--d:8.0s;--dl:-5.8s;--dx:-28px"></b></div><div class="ideck"><div class="icard" style="--i:0;--s:-1;--z:3;--c:#19b0e6"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">L</div></div></div><div class="icard" style="--i:1;--s:1;--z:6;--c:#b3238e"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">I</div></div></div><div class="icard" style="--i:2;--s:-1;--z:1;--c:#8dc740"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">N</div></div></div><div class="icard" style="--i:3;--s:1;--z:5;--c:#232323"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">K</div></div></div><div class="icard" style="--i:4;--s:-1;--z:2;--c:#f04323"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">E</div></div></div><div class="icard" style="--i:5;--s:1;--z:4;--c:#46ac4d"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">E</div></div></div></div>
@@ -558,7 +647,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261218-2";
+const BUILD="20261219-2";
 (async()=>{try{
   const t=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
   const m=t.match(/const BUILD="([^"]+)"/);
@@ -637,7 +726,7 @@ function showArm(){document.querySelectorAll("button[data-arm]").forEach(b=>{con
 let G=null,gReady=false,teams={},teamsReady=false,buzzes={},reqs={},cards={},cardsReady=false;
 let role=LS.get("lk_role",null),me=LS.get("lk_team",null),tab=LS.get("lk_tab","play"),voice=LS.get("lk_voice","classic");
 let myBuzzAt=0,curTint=null,askSel=null,openCards=new Set(),lastCl="",pickRival=null,built=null,padRound=null,myBuzz=null,ask=null,sentRid=null,adjust=false,lastNews=0,lastBuzzer=null,winSeen=null,hostSubbed=false;
-let cardRound=null,lastPhase=null,shownSeen=0,clueSeen=false,lastBackKey="",lastFrontKey="",wonFx={round:null,stage:0};
+let cardRound=null,lastPhase=null,shownSeen=0,clueSeen=false,lastBackKey="",lastFrontKey="",wonFx={round:null,stage:0},deadFx={round:null,stage:0};
 let mk=LS.get("lk_mk",{link:"",level:2,note:"",card:null}),mkBusy=false,nextUp=LS.get("lk_next",null);
 if(!mk||typeof mk!=="object")mk={link:"",level:2,note:"",card:null};
 const LV=["Easy","Bit harder","Intermediate","Hard"];
@@ -1035,9 +1124,9 @@ const H={
     if(!G.bag||!G.bag.length){const b=SLOTS.slice();for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}G.bag=b}
     /* about one card in six is a cracker card (never the first, never two in a row): the winner gets the letter twice */
     const cr=!G.cr&&(G.round|0)>=1&&Math.random()<.17;
-    Object.assign(G,{cardId:id,cr,deal:Date.now().toString(36)+Math.random().toString(36).slice(2,6),round:(G.round|0)+1,letter:G.bag.pop(),phase:"back",qs:[],media:[],kind:"",shown:0,clue:null,reveal:null,buzzer:null,queue:[],out:[],cardWinner:null});
+    Object.assign(G,{cardId:id,cr,deal:Date.now().toString(36)+Math.random().toString(36).slice(2,6),round:(G.round|0)+1,letter:G.bag.pop(),phase:"back",qs:[],media:[],kind:kindOf(cards[id]),shown:0,clue:null,reveal:null,buzzer:null,queue:[],out:[],cardWinner:null});
     G.used.push(id);G.deckUsed=G.deckUsed.filter(x=>x!==id);G.deckUsed.push(id);
-    pushEv("deal",{l:G.letter,cr:!!G.cr,need:Object.entries(G.teams).filter(([,t])=>filled(t.c)===5&&!(t.c[G.letter]>0)).map(([tid])=>tid)});
+    pushEv("deal",{l:G.letter,cr:!!G.cr,kd:G.kind||"",need:Object.entries(G.teams).filter(([,t])=>filled(t.c)===5&&!(t.c[G.letter]>0)).map(([tid])=>tid)});
     news((reshuffled?"Every card's been played, so the box is reshuffled. ":"")+"Card "+G.round+": playing for "+lname(G.letter)+"."+(G.cr?" It's a cracker card!":""));save()},
   flip(){G.flipAt=Date.now();G.phase="q";G.shown=0;G.qs=[];G.media=[];G.kind=kindOf(cards[G.cardId]);save()},
   next(){const c=cards[G.cardId];if(!c||G.shown>=4)return;const i=G.shown;G.qs.push(c.q?.[i]||"");G.media=(G.media||[]).slice(0,i);G.media.push(mediaOf(c,i));G.shown++;
@@ -1069,6 +1158,10 @@ const H={
 
 /* views */
 const B=(act,label,o={})=>`<button class="btn ${o.cls||""}" data-act="${act}" ${o.v!=null?`data-v="${esc(o.v)}"`:""} ${o.arm?`data-arm="${esc(o.arm)}"`:""} ${o.dis?"disabled":""}>${label}</button>`;
+/* music and picture rounds are announced like cracker cards: a banner on the card's back, a tag on its question side, a ring round the card (build 20261219-1) */
+const RND={music:{n:"Music round",c:"rm",i:"🎵",s:"Listen to the clips on the TV",fx:"chime"},picture:{n:"Picture round",c:"rp",i:"🖼️",s:"Eyes on the pictures",fx:"whoosh"}};
+const rndBan=k=>RND[k]?`<div class="rnd ${RND[k].c}"><span aria-hidden="true">${RND[k].i}</span>${RND[k].n}</div>`:"";
+const rndTag=k=>RND[k]?`<span class="rtag ${RND[k].c}"><span aria-hidden="true">${RND[k].i}</span>${RND[k].n}</span>`:"";
 const cardShell=()=>`<div class="stage"><div class="card3d" id="card"><div class="inner"><div class="face back" id="cback"></div><div class="face front" id="cfront"></div></div></div></div>`;
 const TABS=[["play","Play"],["cards","My cards"],["board","Leaderboard"]];
 const VIEWS={
@@ -1153,10 +1246,11 @@ function draw(){
   if(key==="join"){const jt=$("#jteams"),ns=Object.values(teams).map(t=>clip(t?.name)).filter(Boolean),h=ns.length?"Already playing: "+ns.join(", ")+". To play for one of them on this phone, type its name.":"";if(jt&&jt.textContent!==h){jt.textContent=h;jt.hidden=!h}}
   musTick();
   if(key==="board")updSnd();
-  const fb=$("#finbox");if(fb){const fid=(G?.phase==="won"||G?.phase==="dead")&&G.reveal?.fin;const fh=fid?`<div class="fin"><b>📸 Photo finish</b><img data-pic="${esc(fid)}" alt="Photo finish"></div>`:"";if(fb.dataset.h!==fh){fb.innerHTML=fh;fb.dataset.h=fh}
+  const fb=$("#finbox");if(fb){const fid=key!=="board"&&(G?.phase==="won"||G?.phase==="dead")&&G.reveal?.fin;const fh=fid?`<div class="fin"><b>📸 Photo finish</b><img data-pic="${esc(fid)}" alt="Photo finish"></div>`:"";if(fb.dataset.h!==fh){fb.innerHTML=fh;fb.dataset.h=fh}
     if(key==="board")document.querySelector(".tv .tvgrid>section")?.classList.toggle("hasfin",!!fid)}
   showArm();
   fillPics();
+  if(key==="board")fitTV();
   updWin();
   updPicBtns();
   fxTick();
@@ -1177,13 +1271,13 @@ const hit=(m,a)=>!!m&&cands(a).some(k=>m===k||m.includes(k)||(m.length>2&&k.incl
 function teamFront(front){
   const r=G.round|0,key=dk();
   if(tfRound!==key){tfRound=key;let st=LS.get("lk_pad",{});if(st.key!==key)st={key,v:["","","","",""]};LS.set("lk_pad",st);tfSt=st;
-    front.innerHTML=`<div class="fhead"><span class="mini" id="fmini"></span><span id="fcard"></span><span class="crtag" id="fcrk" hidden><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker · double!</span><span class="fnote">Answers stay on this phone</span></div><ol class="qs">${[0,1,2,3].map(i=>`<li id="fq${i}" class="hid"><span class="n">${i+1}</span><p class="qt" hidden></p><div class="med" hidden></div><span class="blank"></span><input class="pin" id="pa${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer ${i+1}" hidden><div class="cmp" hidden><span class="yours"></span><span class="ans"></span></div></li>`).join("")}</ol>
+    front.innerHTML=`<div class="fhead"><span class="mini" id="fmini"></span><span id="fcard"></span><span class="crtag" id="fcrk" hidden><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker · double!</span><span id="frnd"></span><span class="fnote">Answers stay on this phone</span></div><ol class="qs">${[0,1,2,3].map(i=>`<li id="fq${i}" class="hid"><span class="n">${i+1}</span><p class="qt" hidden></p><div class="med" hidden></div><span class="blank"></span><input class="pin" id="pa${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer ${i+1}" hidden><div class="cmp" hidden><span class="yours"></span><span class="ans"></span></div></li>`).join("")}</ol>
       <div class="clue" id="fclue" hidden></div>
       <div class="plink" id="fplink"><label for="pa5">The link?</label><input class="pin" id="pa5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="What links them?"></div>
       <div class="lk" id="flk" hidden></div>`;
     [1,2,3,4,5].forEach(i=>{const el=$("#pa"+i);el.value=st.v[i-1]||"";el.oninput=()=>{tfSt.v[i-1]=el.value;LS.set("lk_pad",tfSt)}});
     lastFrontKey="team"}
-  const fm=$("#fmini");fm.style.setProperty("--c",COL[G.letter]);fm.textContent=G.letter[0];$("#fcard").textContent="Card "+r;$("#fcrk").hidden=!G.cr;
+  const fm=$("#fmini");fm.style.setProperty("--c",COL[G.letter]);fm.textContent=G.letter[0];$("#fcard").textContent="Card "+r;$("#fcrk").hidden=!G.cr;{const fr=$("#frnd"),th=rndTag(G.kind);if(fr.dataset.h!==th){fr.innerHTML=th;fr.dataset.h=th}}
   const rv=G.reveal,sh=G.shown|0;
   for(let i=0;i<4;i++){const li=$("#fq"+i),on=i<sh,p=li.querySelector(".qt"),a=li.querySelector(".ans");
     if(on&&li.classList.contains("hid")){li.classList.remove("hid");if(i>=shownSeen)li.classList.add("newq")}
@@ -1198,14 +1292,35 @@ function teamFront(front){
   const lk=$("#flk"),myLink=(tfSt?.v?.[4]||"").trim();$("#fplink").hidden=!!rv;
   if(rv){lk.hidden=false;lk.innerHTML=`<small>${G.cardWinner&&G.teams[G.cardWinner]?esc(G.teams[G.cardWinner].name)+" found the link":"The link was"}</small>${esc(rv.link)}${myLink?`<span class="yl">You said: ${esc(myLink)}</span>`:""}`}else lk.hidden=true;
 }
+const QCOL=["var(--blue)","var(--purple)","var(--orange)","var(--green)"];
+/* a small copy of a picture for the TV's strip (a zoomed family photo stays zoomed) */
+function thumbHTML(md){if(!md)return"";
+  if(md.pic){const zz=zoomArr(md.z);return`<img data-pic="${esc(md.pic)}" alt=""${zz?` style="transform-origin:${zz[1]}% ${zz[2]}%;transform:scale(${zz[0]})"`:""}>`}
+  if(md.img)return`<img src="${esc(md.img)}" alt="" referrerpolicy="no-referrer">`;
+  return md.e?`<span class="emo">${esc(md.e)}</span>`:""}
+/* a picture in the TV's two-by-two answers (a zoomed family photo zooms out) */
+function pcMedia(md,i){if(!md)return"";
+  if(md.pic)return picHTML(md.pic,md.z,{out:true});
+  if(md.img)return`<img src="${esc(md.img)}" alt="Picture ${i+1}" referrerpolicy="no-referrer">`;
+  return md.e?`<span class="emo">${esc(md.e)}</span>`:""}
 function frontHTML(anim){
   const hc=role==="host"&&cards[G.cardId];
   if(hc){const sh=G.shown|0;
     const hk=kindOf(hc),hq=i=>hk==="music"?clipLabel(hc.m?.[i]):(hc.q?.[i]||"");
-    return`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round} · answers only on your screen${G.cr?`<span class="crtag"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · double!</span>`:""}</div><ol class="qs">${[0,1,2,3].map(i=>`<li class="${i<sh?"":"dim"} ${i===sh&&G.phase==="q"?"cur":""}"><span class="n">${i+1}</span>${hq(i)?`<p>${esc(hq(i))}</p>`:""}${hk==="picture"?medHTML(mediaOf(hc,i),i,"host"):""}<span class="ans">${esc(hc.a?.[i])}</span></li>`).join("")}</ol>
+    return`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round} · answers only on your screen${G.cr?`<span class="crtag"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · double!</span>`:""}${rndTag(hk)}</div><ol class="qs">${[0,1,2,3].map(i=>`<li class="${i<sh?"":"dim"} ${i===sh&&G.phase==="q"?"cur":""}"><span class="n">${i+1}</span>${hq(i)?`<p>${esc(hq(i))}</p>`:""}${hk==="picture"?medHTML(mediaOf(hc,i),i,"host"):""}<span class="ans">${esc(hc.a?.[i])}</span></li>`).join("")}</ol>
       <div class="clue ${G.clue?"":"dim"}"><b>Clue:</b> ${esc(hc.clue||"none on this card")}</div><div class="lk"><small>The link</small>${esc(hc.link)}</div>`}
-  const rv=G.reveal;
-  return`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round}${G.cr?`<span class="crtag"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · double!</span>`:""}</div><ol class="qs">${[0,1,2,3].map(i=>i<(G.shown|0)
+  const rv=G.reveal,sh=G.shown|0,head=`<div class="fhead"><span class="mini" style="--c:${COL[G.letter]}">${G.letter[0]}</span>Card ${G.round}${G.cr?`<span class="crtag"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · double!</span>`:""}${rndTag(G.kind)}</div>`;
+  const clueH=G.clue?`<div class="clue ${anim&&!clueSeen?"newc":""}"><b>Clue:</b> ${esc(G.clue)}</div>`:"";
+  /* TV, picture round (build 20261219-1): while the questions are up, the newest picture fills the card and flips in as each one is revealed,
+     with the earlier ones in a strip underneath; when the answers come, all four show two by two with their answers on them */
+  if(role==="board"&&G.kind==="picture"){
+    if(!rv&&sh>0){const i=sh-1,md=G.media?.[i];
+      return`${head}<div class="pbw"><div class="pbig${anim&&i>=shownSeen?" flipin":""}" style="--q:${QCOL[i]}"><span class="n">${i+1}</span><div class="pbm">${md?medInner(md,i,"board"):""}</div>${G.qs[i]?`<p class="pq">${esc(G.qs[i])}</p>`:""}</div></div>
+        <div class="pstrip">${[0,1,2,3].map(j=>`<span class="pth${j===i?" on":""}${j<sh?"":" hid"}" style="--q:${QCOL[j]}">${j<sh?thumbHTML(G.media?.[j]):""}<b>${j+1}</b></span>`).join("")}</div>${clueH}`}
+    if(rv)return`${head}<ol class="qs pgrid">${[0,1,2,3].map(i=>{const md=G.media?.[i];
+        return`<li class="pc${anim&&i>=shownSeen?" newq":""}"><div class="pcb${md&&!md.pic&&!md.img?" pe":""}"><span class="n">${i+1}</span>${pcMedia(md,i)}<span class="ans">${esc(rv.answers[i])}</span></div>${G.qs[i]?`<p>${esc(G.qs[i])}</p>`:""}${md?.img&&md.cr?`<small class="cr">${esc(md.cr)}</small>`:""}</li>`}).join("")}</ol>
+      ${clueH}<div class="lk"><small>${G.cardWinner&&G.teams[G.cardWinner]?esc(G.teams[G.cardWinner].name)+" found the link":"The link was"}</small>${esc(rv.link)}</div>`}
+  return`${head}<ol class="qs">${[0,1,2,3].map(i=>i<(G.shown|0)
     ?`<li class="${anim&&i>=shownSeen?"newq":""}${G.media?.[i]?.k==="p"?" pm"+(G.qs[i]?"":" np"):""}"><span class="n">${i+1}</span>${G.qs[i]?`<p>${esc(G.qs[i])}</p>`:""}${medHTML(G.media?.[i],i,"board")}${rv?`<span class="ans">${esc(rv.answers[i])}</span>`:""}</li>`
     :`<li class="hid"><span class="n">${i+1}</span><span class="blank"></span></li>`).join("")}</ol>
     ${G.clue?`<div class="clue ${anim&&!clueSeen?"newc":""}"><b>Clue:</b> ${esc(G.clue)}</div>`:""}
@@ -1239,26 +1354,61 @@ function updCard(){
       if(mine)setTimeout(()=>{if(wonFx.round===key&&dk()===key&&G.phase==="won"){wonFx.stage=2;fly()}},5800)}
   }
   const backTurn=live&&G.phase==="won"&&wonFx.round===key&&wonFx.stage>=1;
+  /* TV (build 20261219-1): a card with a photo finish turns over 4.2s after it's won or binned, and the photo fills the card */
+  const fid=role==="board"&&live&&(G.phase==="won"||G.phase==="dead")&&/^[a-z0-9]{4,16}$/.test(String(G.reveal?.fin||""))?G.reveal.fin:"";
+  if(fid){getPic(fid);
+    if(G.phase==="dead"&&deadFx.round!==key){const saw=!newRound&&lastPhase!=="dead";deadFx={round:key,stage:saw?0:1};
+      if(saw)setTimeout(()=>{if(deadFx.round===key){deadFx.stage=1;draw()}},4200)}}
+  const finTurn=!!fid&&(G.phase==="won"?backTurn:deadFx.round===key&&deadFx.stage>=1),turned=backTurn||finTurn;
   const hold=live&&role!=="host"&&G.phase==="q"&&!!backSince&&Date.now()-backSince<BACK_MIN;
   if(hold&&!backT)backT=setTimeout(()=>{backT=null;draw()},BACK_MIN-(Date.now()-backSince)+40);
   let bk,bh,col="#0c1b22";
   if(!live){bh=waitBack();bk=bh}
+  else if(finTurn){col=COL[G.letter];const w=G.phase==="won"&&G.teams[G.cardWinner];
+    bh=`<img class="pfbg" data-pic="${esc(fid)}" alt=""><img class="pfimg" data-pic="${esc(fid)}" alt="Photo finish"><div class="pfcap"><span class="mini" style="--c:${col}">${G.letter[0]}</span>📸 Photo finish</div><div class="ribbon"><small>${w?esc(w.name)+" found the link":"The link was"}</small>${esc(String(G.reveal.link||"").replace(/\s*\((accept|not)\b[^)]*\)/gi,""))}</div>`;bk=bh}
   else{col=COL[G.letter];const w=G.teams[G.cardWinner],mine=role==="team"&&G.cardWinner===me?.id;
-    bh=`${patSVG(G.letter)}${stickers(G.letter)}<div class="cap">Card ${G.round} · playing for</div><div class="big">${G.letter[0]}${G.cr&&!backTurn?`<span class="x2">×2</span>`:""}</div>${itemSVG(G.letter,"item")}${G.cr&&!backTurn?`<div class="crk"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · worth double!</div>`:""}${backTurn&&w?`<div class="ribbon">${mine?"You won it!":esc(w.name)+" won it"}</div>`:""}`;bk=bh}
-  back.style.setProperty("--c",col);
+    bh=`${patSVG(G.letter)}${stickers(G.letter)}<div class="cap">Card ${G.round} · playing for</div><div class="big">${G.letter[0]}${G.cr&&!backTurn?`<span class="x2">×2</span>`:""}</div>${itemSVG(G.letter,"item")}${G.cr&&!backTurn?`<div class="crk"><svg viewBox="0 0 128 48" aria-hidden="true">${CRK}</svg>Cracker card · worth double!</div>`:""}${!backTurn?rndBan(G.kind):""}${backTurn&&w?`<div class="ribbon">${mine?"You won it!":esc(w.name)+" won it"}</div>`:""}`;bk=bh}
+  back.style.setProperty("--c",col);back.classList.toggle("pfin",!!finTurn);
   if(bk!==lastBackKey){back.innerHTML=bh;lastBackKey=bk}
   if(live){if(role==="team")teamFront(front);else{const fk=frontHTML(false);if(fk!==lastFrontKey){front.innerHTML=frontHTML(true);lastFrontKey=fk}}shownSeen=G.shown|0;clueSeen=!!G.clue}
   else if(lastFrontKey){front.innerHTML="";lastFrontKey="";tfRound=null}
   el.classList.toggle("crkc",live&&!!G.cr&&(G.phase==="back"||G.phase==="q"));
+  el.classList.toggle("kmus",live&&G.kind==="music"&&(G.phase==="back"||G.phase==="q"));el.classList.toggle("kpic",live&&G.kind==="picture"&&(G.phase==="back"||G.phase==="q"));
   el.classList.toggle("need",live&&(G.phase==="back"||G.phase==="q")&&teamIds().some(id=>{const c=teamOf(id).c;return filled(c)===5&&!(c[G.letter]>0)}));
   const nu=$("#nextup");if(nu){const show=role==="team"&&live&&G.phase==="won"&&wonFx.round===key&&wonFx.stage>=2;if(nu.hidden===show){nu.hidden=!show;el.parentElement.hidden=show}}
   if(newRound&&(G.phase==="back"||G.phase==="q")){inner.style.transition="none";el.classList.remove("flipped");void el.offsetWidth;inner.style.transition="";
     if(!calm()){el.classList.remove("deal");void el.offsetWidth;el.classList.add("deal")}}
-  el.classList.toggle("flipped",live&&G.phase!=="back"&&!backTurn&&!hold);
-  if(backTurn){if(!el.classList.contains("backonly")&&!el._bo)el._bo=setTimeout(()=>{el._bo=null;if(G?.phase==="won"&&wonFx.round===dk()&&wonFx.stage>=1)el.classList.add("backonly")},850)}
+  el.classList.toggle("flipped",live&&G.phase!=="back"&&!turned&&!hold);
+  el._turned=turned;
+  if(turned){if(!el.classList.contains("backonly")&&!el._bo)el._bo=setTimeout(()=>{el._bo=null;if(el._turned)el.classList.add("backonly")},850)}
   else{clearTimeout(el._bo);el._bo=null;el.classList.remove("backonly")}
   cardRound=live?key:null;lastPhase=G?.phase||null;
 }
+/* TV (build 20261219-1): the card takes exactly the height left on the screen, and its writing shrinks (--k) until the questions,
+   answers, clue and link all fit. Runs after each draw (only does work when the card's content or the screen changed) and when a picture loads. */
+let fitKey="";
+function fitTV(force){
+  const el=$("#card"),front=$("#cfront");if(role!=="board"||!el||!front)return;
+  if(innerWidth<900){if(fitKey){fitKey="";el.classList.remove("fit");el.style.removeProperty("--cardh");front.style.removeProperty("--k")}return}
+  const top=el.parentElement.getBoundingClientRect().top+scrollY,h=Math.max(260,Math.floor(innerHeight-top-14));
+  const fk=h+"|"+innerWidth+"|"+lastFrontKey+"|"+front.querySelectorAll("img").length;
+  if(!force&&fk===fitKey)return;fitKey=fk;
+  el.classList.add("fit");el.style.setProperty("--cardh",h+"px");
+  const over=()=>front.scrollHeight>h+1;
+  let k=1;front.style.setProperty("--k","1");
+  /* picture answers two by two: the biggest pictures that still leave the writing full size */
+  if(front.querySelector(".qs.pgrid")){let lo=50,hi=Math.max(60,Math.floor(h/2));front.style.setProperty("--pmb",lo+"px");
+    if(!over()){while(hi-lo>4){const m=(lo+hi)>>1;front.style.setProperty("--pmb",m+"px");if(over())hi=m;else lo=m}front.style.setProperty("--pmb",lo+"px")}}
+  else front.style.removeProperty("--pmb");
+  for(let i=0;i<10&&over()&&k>.45;i++){k=Math.max(.45,k*Math.min(.97,Math.sqrt(h/front.scrollHeight)));front.style.setProperty("--k",k.toFixed(3))}
+  /* the big picture takes whatever height is left; emoji shrink until they fit across */
+  const pbm=front.querySelector(".pbm");if(pbm)front.style.setProperty("--pbh",Math.max(60,pbm.clientHeight-8)+"px");
+  front.querySelectorAll(".emo").forEach(e=>{e.style.fontSize="";const box=e.closest(".pbm,.pc,.pth");if(!box)return;const w=box.clientWidth-10;let fs=parseFloat(getComputedStyle(e).fontSize)||40;
+    for(let i=0;i<24&&e.scrollWidth>w&&fs>12;i++){fs*=.9;e.style.fontSize=fs.toFixed(1)+"px"}});
+}
+document.addEventListener("load",e=>{if(role==="board"&&e.target?.tagName==="IMG"&&e.target.closest?.("#cfront"))fitTV(true)},true);
+addEventListener("resize",()=>{if(role==="board")fitTV(true)});
+try{document.fonts?.addEventListener?.("loadingdone",()=>{if(role==="board")fitTV(true)})}catch(e){}
 function fly(){
   const el=$("#card"),tb=document.querySelector('[data-tab="cards"]');
   if(el&&tb&&tab==="play"&&!calm()){
@@ -1395,7 +1545,9 @@ function runEv(e){if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.dea
     case"dead":if(e.cr&&(tv||team)){const k=dk(),go=()=>{if(dk()===k){overlay("bigw",`<div class="bw">Fizzle…</div><div class="bs">Nobody pulled the cracker</div>`,2600);fx("fizzle")}},w=frzUntil-Date.now();if(w>0)setTimeout(go,w);else go()}break;
     case"deal":{document.querySelectorAll(".fxo.crx").forEach(o=>o._close?.());const need=(Array.isArray(e.need)?e.need:[]).filter(id=>teamOf(id)),meNeed=team&&me&&need.includes(me.id);
       if(need.length&&(tv||meNeed))setTimeout(()=>{overlay("bigw gold",`<div class="bw">Could this be it?</div><div class="bs">${esc(meNeed?"Win this card and you win the game!":need.map(id=>teamOf(id)?.name).join(" and ")+" need "+lname(e.l)+"!")}</div>`,3200);fx("roll")},800);
-      if(e.cr&&(tv||team))setTimeout(()=>{overlay("bigw",`<div class="bw">Cracker card!</div><div class="bs">Win it and get the letter twice</div>`,2600);fx("pop")},need.length&&(tv||meNeed)?4300:800);break}
+      const rk=RND[e.kd],dkk=dk();
+      if(e.cr&&(tv||team))setTimeout(()=>{overlay("bigw",`<div class="bw">Cracker card!</div><div class="bs">${rk?rk.n+" · win it for the letter twice":"Win it and get the letter twice"}</div>`,2600);fx("pop")},need.length&&(tv||meNeed)?4300:800);
+      else if(rk&&(tv||team))setTimeout(()=>{if(dk()!==dkk)return;overlay("bigw "+rk.c,`<div class="bw">${rk.n}!</div><div class="bs">${rk.s}</div>`,2600);fx(rk.fx)},need.length&&(tv||meNeed)?4300:800);break}
     case"bin":{const vic=teamOf(e.to),vmine=team&&me&&e.to===me.id,l=lname(e.l).replace("the ","");smashAt={id:e.to,l:e.l,until:Date.now()+1600};setTimeout(draw,30);
       if(tv)overlay("bigw red",`<div class="bw">Binned!</div><div class="bs">${esc(nm)} binned ${esc(vic?poss(vic.name):"their")} ${esc(l)}</div>`,2800);
       if(vmine)overlay("bigw red",`<div class="bw">Binned!</div><div class="bs">${esc(nm)} binned your ${esc(l)}</div>`,3000);
