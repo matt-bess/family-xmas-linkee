@@ -40,7 +40,7 @@ r('  if($("#card"))updCard();','  if($("#card"))updCard();if(vk==="join"||vk==="
 r('if(key==="board"){const ab=$("#ansbar")','if(vk==="board"){const ab=$("#ansbar")')
 r('  if(key==="board")fitTV();','  if(vk==="board")fitTV();if(vk==="board3"){fit3();syncShow()}keepAwake();')
 r('const fid=key!=="board"&&(G?.phase','const fid=vk!=="board"&&vk!=="board3"&&(G?.phase')
-r('if(key==="team")updTeam();','if(key==="team")updTeam();else{const y=$("#you");y&&y.remove();wasMine=false}')
+r('if(key==="team")updTeam();','if(key==="team")updTeam();else{const y=$("#you");y&&y.remove();wasMine=false;if(hhk){hhStop();hhk="";$("#hh")?.remove()}}')
 r('document.addEventListener("load",e=>{if(role==="board"&&e.target?.tagName==="IMG"&&e.target.closest?.("#cfront"))fitTV(true)},true);','document.addEventListener("load",e=>{if(role==="board"&&e.target?.tagName==="IMG"&&e.target.closest?.("#cfront")){if(built==="board3"){fitKey="";fit3()}else fitTV(true)}},true);')
 r('addEventListener("resize",()=>{if(role==="board")fitTV(true)});','addEventListener("resize",()=>{if(built==="board")fitTV(true);else if(built==="board3")setTimeout(()=>{fitKey="";draw()},60)});')
 r('()=>{if(role==="board")fitTV(true)})}catch(e){}','()=>{if(built==="board")fitTV(true);else if(built==="board3"){fitKey="";fit3()}})}catch(e){}')
@@ -52,7 +52,7 @@ r('setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},4200);','setTime
 r('''  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}" data-id="${esc(id)}">${opt.bare?"":`<div class="tn" style="--c:${tcol(t)}"><i style="background:${tcol(t)}"></i>${t.hat?HATC:""}${avatar(id)}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${tiles}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;''',
 '''  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}${!opt.bare&&G&&id===G.buzzer&&live()?" ans":""}" data-id="${esc(id)}" style="--rcr:${rcr(t)}">${opt.bare?"":`<div class="tn">${faces(id)}${t.hat?HATC:""}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${opt.adjust?tiles:`<div style="flex:1 1 220px;max-width:${opt.bare?"none":"330px"}">${signHTML(c,{pop,need:miss&&live()&&G.letter===miss?miss:null})}<div class="shelf"></div></div>`}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;''')
 # ---- the old team and question master updaters are replaced
-cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n')
+cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n'+rd('duel.js')+'\n')
 cut('/* host */\nfunction updHost(){','function listQ(k,i){','')
 # ---- moments: the 3D TV plays its own
 r('  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    overlay("tko"','  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    if(built==="board3"){SHOW?.fire("buzz",{id});marley("wake");tension(true);if(voiceHere())teamVoice(id);else fx("chime");return}\n    overlay("tko"')
@@ -78,7 +78,16 @@ r('    case"buzz":if(!G||!me)return;','''    case"ppl":pickPerson(v);return;
 r('  if(e.target.classList?.contains("picfile")){','  if(e.target.classList?.contains("pplfile")){const f=e.target.files?.[0];e.target.value="";addPerson(f,true);return}\n  if(e.target.id==="facep1"){const f=e.target.files?.[0];e.target.value="";addPerson(f,false);return}\n  if(e.target.id==="facef"){const f=e.target.files?.[0];e.target.value="";(async()=>{const m=$("#facem");try{const j=JSON.parse(await f.text()),l=Object.entries(j).map(([id,p])=>({id,...p}));m.textContent="Adding…";const k=await savePeople(l);m.textContent=k?"Added "+k+(k===1?" person.":" people."):"There were no faces in that file."}catch(e){m.textContent="Couldn\'t read that file."}})();return}\n  if(e.target.classList?.contains("picfile")){')
 r('app.addEventListener("input",e=>{','app.addEventListener("input",e=>{if(e.target.id==="tname"){e.target.dataset.typed=e.target.value?"1":"";if(!e.target.value)delete e.target.dataset.typed;updJoin()}')
 r('  if(role==="board")subBuzzes();\n','  if(role==="board")subBuzzes();\n  if(window.DEMO)window.__game={get G(){return G},act:(k,v)=>H[k]&&H[k](v),draw,get SHOW(){return SHOW},x:c=>eval(c)};\n')
+# head to head: it can take the place of a deal, no trading during one, and it earns an award
+r('  deal(pick){const ids=Object.keys(cards);','  deal(pick){if(G?.duel){hhGive();G.duel=null}else if(!pick&&hhDue()){hhBegin();return}const ids=Object.keys(cards);')
+r('vtv:G?.vtv,phase:"lobby"','vtv:G?.vtv,...(G?.hh===false?{hh:false}:{}),...(G?.hhn?{hhn:G.hhn}:{}),phase:"lobby"')
+r('if(G.buzzer||G.phase==="over"){news(t.name+": no trading while someone\'s answering.");return}','if(G.buzzer||G.phase==="over"||hhD()&&!G.duel.given){news(t.name+": no trading while someone\'s "+(G.buzzer?"answering":"competing")+".");return}')
+r('${busy?" No trading while someone\'s answering.":""}','${busy?" No trading while someone\'s "+(hhD()&&!G.duel.given?"competing":"answering")+".":""}')
+r('busy=!!G.buzzer||G.phase==="over",','busy=!!G.buzzer||G.phase==="over"||!!hhD()&&!G.duel.given,')
+r('b=best(s=>s.r||null,(a,c)=>a>c);if(b)A.push(["Card Shark"','b=best(s=>s.hh||null,(a,c)=>a>c);if(b)A.push(["Nerves of Steel",nm(b.ids),"Won "+b.v+" head to head"+(b.v===1?"":"s")]);\n  b=best(s=>s.r||null,(a,c)=>a>c);if(b)A.push(["Card Shark"')
 # in the demo there is no web database to ask
+# during a head to head a phone or TV that's gone quiet catches up sooner
+r('lim=role==="board"&&live()?6000:15000;','lim=role!=="host"&&hhD()&&!G.duel.given?3500:role==="board"&&live()?6000:15000;')
 r('async function rest(path){','async function rest(path){if(window.DEMO)return null;'); r('async function restSet(path,o){','async function restSet(path,o){if(window.DEMO)throw 0;'); r('async function checkBuzzes(){','async function checkBuzzes(){if(window.DEMO)return;')
 # ---- join preview and TV moments
 r('/* events */\n',r'''function updJoin(){const p=$("#jprev");if(!p)return;const c=TEAMCOL[+(document.querySelector("#joinf input[name=tc]:checked")?.value||0)],sel=[...jsel].filter(i=>PPL[i]),mine=pendingId,h=sel.length?`<span class="fcs">${sel.map(i=>faceOf(PPL[i],c)).join("")}</span>`:`<span class="fcs"><span class="fc sq" style="--c:${c}">${mine&&PICS[mine]?`<img src="${PICS[mine]}" alt="">`:`<b>${esc((($("#tname").value||"?").trim()[0]||"?").toUpperCase())}</b>`}</span></span>`,f=$("#jfaces");if(f.dataset.h!==h){f.innerHTML=h;f.dataset.h=h}const nm=$("#tname").value.trim()||"Your team name";if($("#jname").textContent!==nm)$("#jname").textContent=nm}

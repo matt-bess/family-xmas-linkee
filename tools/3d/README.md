@@ -17,15 +17,28 @@ stops and says which one.
 
 | File in `tools/3d/src` | What it holds |
 |---|---|
-| `a-core.js`, `b-stage.js`, `c-play.js`, `d-show.js` | the TV scene, joined into `3d/show.js` |
+| `a-core.js`, `b-stage.js`, `c-play.js`, `c2-duel.js` (head to head), `d-show.js` | the TV scene, joined into `3d/show.js` |
 | `theme.css`, `theme2.css` | styles for phones, then the question master and the TV's overlays |
 | `views.js` | page layouts and the players' faces |
 | `logic.js` | phone buzzer, throwing, ice, autocue, keys, and the link between the game and the TV scene |
+| `duel.js` | head to head: rules, question master controls and phone screens |
 | `sound.js` | plays `3d/sfx/*.mp3` (made by `art/sfx.py`) |
 | `qr.json` | the QR code for the `/3d/` address |
 
 Saves write `G.build` as the live page's build number (`ENGINE`) and `G.b3` as this edition's. Screens on the old link follow
 `G.build`; screens here follow `G.b3`. If the live page gets a new build number, change `ENGINE` in `build_page.py` to match.
+
+## Head to head
+
+Between cards, one player picked at random from each team competes in Stop the clock, Follow the lights or Quick draw. The winner
+gets a random letter for their team, but never the one that would finish LINKEE.
+
+- `duel.js` runs the round on the question master's page, in `G.duel`. `G.phase` stays `won` or `dead` the whole time, so screens on
+  the old link simply carry on. Each phone times its own player and reports in `teams/<id>.du`, once through Firebase and once as a
+  plain web request, in case one of them has stalled.
+- `c2-duel.js` is what the TV shows. The page hands it `hhView()` whenever anything changes.
+- `G.hh === false` turns the random ones off, `G.hhn` counts how many goes each person has had, and `G.duel.by` is the question
+  master screen in charge. If that screen goes quiet, another one takes over.
 
 ## Faces
 
@@ -44,3 +57,5 @@ the TV mixes live.
 `rig-wall.html` has to sit beside `index.html` while testing. Don't publish it.
 `w20.mjs` also needs `old-test.html` there: the live page's `index.html` with its three Firebase script tags swapped for `demo-db.js`.
 It checks that old and new screens can share one game.
+Head to head: `w23` plays all three games on three phones, `w28` and `w29` try the awkward cases, reloads and stalled connections,
+`w26` steps the TV scene by hand, `w31` checks small and sideways phones, `w32` lets the demo play itself and `w33` watches memory.
