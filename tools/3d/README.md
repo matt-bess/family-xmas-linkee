@@ -59,3 +59,4 @@ the TV mixes live.
 It checks that old and new screens can share one game.
 Head to head: `w23` plays all three games on three phones, `w28` and `w29` try the awkward cases, reloads and stalled connections,
 `w26` steps the TV scene by hand, `w31` checks small and sideways phones, `w32` lets the demo play itself and `w33` watches memory.
+`w35` tries the automatic picture quality on made-up machines, including a laptop that is saving its battery.
