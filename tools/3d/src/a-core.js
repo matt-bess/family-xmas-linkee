@@ -51,6 +51,14 @@ export async function createShow(o) {
   const QUAL = [{ mp: 2.3, ms: 4, sh: 1 }, { mp: 1.6, ms: 4, sh: 1 }, { mp: 1.1, ms: 4, sh: 1 }, { mp: 1.1, ms: 2, sh: 0 }, { mp: .7, ms: 2, sh: 0 }, { mp: .45, ms: 0, sh: 0 }, { mp: .28, ms: 0, sh: 0 }];   // mp: million pixels drawn (2.1 is full 1080p; a 4K TV is still drawn at about that)
   const prOf = i => Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(QUAL[i].mp * 1e6 / (W * H)));
   const q = { i: 0, auto: true, ...(o.quality || {}) };
+  /* Which quality step to be on, from the frame rate and how long a whole frame really takes to draw. The two aren't the same thing:
+     a laptop saving its battery holds the browser at 30 a second however little there is to draw, and a rougher picture wouldn't
+     help. So the picture only gets rougher when drawing is what's slow, and it comes back after a slow patch.
+     m: what we know so far. Returns the step to use. */
+  const qWeight = i => QUAL[i].mp * (1 + QUAL[i].ms * .12) + .15;
+  function qJudge(m, i, fps, cost, now, same) { const last = QUAL.length - 1; if (fps < 46 && cost < 14) m.cap = 1000 / fps; else if (fps > 50) m.cap = 0; const room = m.cap ? m.cap * .72 : 14.5;
+    if (fps < 46 && cost > room) { m.good = 0; if (++m.bad < 2 || i >= last) return i; m.bad = 0; if (m.up && now - m.up < 25) m.top = i + 1; let j = i; do j++; while (j < last && same(i, j)); return cost > room * 2.5 && j < last ? j + 1 : j }
+    m.bad = 0; let j = i; do j--; while (j > m.top && same(i, j)); if (j < m.top || same(i, j) || cost * qWeight(j) / qWeight(i) > room * .85) { m.good = 0; return i } if (++m.good < 3) return i; m.good = 0; m.up = now; return j }
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 16 / 9, .1, 60);
   cam.position.copy(CAM); cam.lookAt(TGT); cam.updateMatrixWorld();
   const restQ = cam.quaternion.clone(), FWD = TGT.clone().sub(CAM).normalize(), RIGHT = new T.Vector3(1, 0, 0).applyQuaternion(restQ), UP = new T.Vector3(0, 1, 0).applyQuaternion(restQ);
