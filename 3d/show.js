@@ -51,13 +51,19 @@ export async function createShow(o) {
   const QUAL = [{ mp: 2.3, ms: 4, sh: 1 }, { mp: 1.6, ms: 4, sh: 1 }, { mp: 1.1, ms: 4, sh: 1 }, { mp: 1.1, ms: 2, sh: 0 }, { mp: .7, ms: 2, sh: 0 }, { mp: .45, ms: 0, sh: 0 }, { mp: .28, ms: 0, sh: 0 }];   // mp: million pixels drawn (2.1 is full 1080p; a 4K TV is still drawn at about that)
   const prOf = i => Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(QUAL[i].mp * 1e6 / (W * H)));
   const q = { i: 0, auto: true, ...(o.quality || {}) };
-  /* Which quality step to be on, from the frame rate and how long a whole frame really takes to draw. The two aren't the same thing:
-     a laptop saving its battery holds the browser at 30 a second however little there is to draw, and a rougher picture wouldn't
-     help. So the picture only gets rougher when drawing is what's slow, and it comes back after a slow patch.
+  /* Which quality step to be on, from the frame rate and how long a whole frame takes to draw. The two aren't the same thing: a
+     laptop saving its battery holds the browser at 30 a second however little there is to draw, and a rougher picture wouldn't help.
+     Its graphics chip slows down to suit, too, so a frame can seem to take longer than it needs. So: if a frame is quick to draw, or
+     halving the picture makes no difference to the rate, we're being held. Go back to the best picture and stay there. Otherwise
+     step down until it's smooth, and back up again if it was only a slow patch.
      m: what we know so far. Returns the step to use. */
   const qWeight = i => QUAL[i].mp * (1 + QUAL[i].ms * .12) + .15;
-  function qJudge(m, i, fps, cost, now, same) { const last = QUAL.length - 1; if (fps < 46 && cost < 14) m.cap = 1000 / fps; else if (fps > 50) m.cap = 0; const room = m.cap ? m.cap * .72 : 14.5;
-    if (fps < 46 && cost > room) { m.good = 0; if (++m.bad < 2 || i >= last) return i; m.bad = 0; if (m.up && now - m.up < 25) m.top = i + 1; let j = i; do j++; while (j < last && same(i, j)); return cost > room * 2.5 && j < last ? j + 1 : j }
+  function qJudge(m, i, fps, cost, now, same) { const last = QUAL.length - 1, slow = fps < 46, iv = 1000 / fps, down = () => { let j = i; do j++; while (j < last && same(i, j)); return cost > room * 2.5 && j < last ? j + 1 : j };
+    if (fps > 50) m.cap = m.from = 0; else if (slow && cost < 14) m.cap = iv; const room = m.cap ? m.cap * .8 : 14.5;
+    if (slow && cost > room) { m.good = 0;
+      if (m.from && fps > m.from.fps * 1.12) m.from = 0;
+      if (m.from && cost < iv * .8 && qWeight(i) <= qWeight(m.from.i) * .56) { const b = m.from.i; m.cap = iv; m.from = m.bad = 0; return b }
+      if (++m.bad < 2 || i >= last) return i; m.bad = 0; if (m.up && now - m.up < 25) m.top = i + 1; if (!m.from && cost < iv * .8) m.from = { i, fps }; return down() }
     m.bad = 0; let j = i; do j--; while (j > m.top && same(i, j)); if (j < m.top || same(i, j) || cost * qWeight(j) / qWeight(i) > room * .85) { m.good = 0; return i } if (++m.good < 3) return i; m.good = 0; m.up = now; return j }
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 16 / 9, .1, 60);
   cam.position.copy(CAM); cam.lookAt(TGT); cam.updateMatrixWorld();
@@ -607,7 +613,7 @@ export async function createShow(o) {
     for (const r of rows.values()) r.globes.forEach((g, i) => { const h = g.home, e = g.h; v1.set(h[0], h[1], h[2]).applyEuler(r.g.rotation).multiplyScalar(r.s).add(r.g.position); let R = h[3] * r.s; g.g.rotation.set(r.g.rotation.x * (1 - e), 0, r.g.rotation.z * (1 - e)); if (e > .0001 && g.hero) { v1.x = lerp(v1.x, g.hero[0], e); v1.y = lerp(v1.y, g.hero[1], e) + Math.sin(clamp(e) * PI) * 60; v1.z = lerp(v1.z, g.hero[2], e); R = lerp(R, g.hero[3], e); g.g.rotation.y = Math.sin(clock.t * 1.1 + i) * .22 * e; g.g.rotation.z = Math.sin(clock.t * 1.7 + i) * .03 * e } else g.g.rotation.y = Math.sin(clock.t * .5 + i * 1.3 + r.ph) * .10; if (g.crownDance > clock.t) { const b = clock.t * 9 + i * 1.2; v1.y += Math.abs(Math.sin(b)) * R * .22; g.g.rotation.z += Math.sin(b) * .10 } g.g.position.copy(v1); g.g.scale.setScalar(R); g.step(dt, R) });
     cards.forEach(c => c.step(dt)); lobbyStep(dt); if (fin.sign) fin.sign.step(dt, 1); words.forEach(x => x.step()); rayU.k.value += (rayTo - rayU.k.value) * Math.min(1, dt * 7); rays.visible = rayU.k.value > .01; rays.material.depthWrite = rayU.k.value > .45; rayU.uG.value += (rayGl - rayU.uG.value) * Math.min(1, dt * 6); if (hh.sign) hh.sign.step(dt, 1); camStep(dt); lightStep(dt); stepMarley(dt) }
   /* watch the frame rate for a couple of seconds at a time; if it's low, or the picture could be better, time a few whole frames */
-  const perf = { n: 0, t: 0, fps: 0, cost: 0, skip: 1500, probe: 0, p: [], m: { bad: 0, good: 0, cap: 0, top: 0, up: 0 } }, px1 = new Uint8Array(4), gl2 = renderer.getContext();
+  const perf = { n: 0, t: 0, fps: 0, cost: 0, skip: 1500, probe: 0, p: [], m: { bad: 0, good: 0, cap: 0, top: 0, up: 0, from: 0 } }, px1 = new Uint8Array(4), gl2 = renderer.getContext();
   const sameQ = (a, b) => Math.abs(prOf(a) / prOf(b) - 1) < .07 && QUAL[a].ms === QUAL[b].ms;
   function watch(ms) { if (perf.skip > 0) { perf.skip -= ms; return } if (perf.probe) return; perf.n++; perf.t += ms; if (perf.t < 2000) return; perf.fps = perf.n * 1000 / perf.t; perf.n = perf.t = 0; if (q.auto && (perf.fps < 46 || q.i > perf.m.top)) perf.probe = 5 }
   function probed(ms) { perf.p.push(ms); if (--perf.probe) return; perf.cost = perf.p.sort((a, b) => a - b)[perf.p.length >> 1]; perf.p = []; const i = qJudge(perf.m, q.i, perf.fps, perf.cost, clock.t, sameQ); if (perf.fps < 13 && perf.cost > 45 && q.i === QUAL.length - 1 && o.onSlow) o.onSlow(perf.fps); if (i === q.i) return; q.i = i; perf.skip = 700; sizeRT(); twk.uPx.value = RTs.h / (2 * Math.tan(FOV * PI / 360)) }
