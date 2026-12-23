@@ -91,11 +91,10 @@ export async function createShow(o) {
   function sizeRT() {
     const Q = QUAL[q.i], cap = Math.min(1, Math.sqrt(3.7e6 / (W * H * Q.pr * Q.pr))), pr = Q.pr * cap, w = Math.round(W * pr), h = Math.round(H * pr), ms = o.noMSAA ? 0 : Q.ms;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); canvas.style.width = "100%"; canvas.style.height = "100%";
-    RTs.main && RTs.main.dispose(); RTs.b.forEach(r => r.dispose()); RTs.main = mkRT(w, h, ms, true); RTs.b = []; let bw = w, bh = h;
+    RTs.main && RTs.main.dispose(); RTs.b.forEach(p => p.forEach(r => r.dispose())); RTs.main = mkRT(w, h, ms, true); RTs.b = []; let bw = w, bh = h;
     for (let i = 0; i < 5; i++) { bw = bw / 2; bh = bh / 2; RTs.b.push([mkRT(bw, bh, 0, false), mkRT(bw, bh, 0, false)]) } RTs.w = w; RTs.h = h; RTs.pr = pr;
     renderer.shadowMap.enabled = !!Q.sh; scene.traverse(m => { if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x.needsUpdate = true }) });
   }
-  RTs.b.flat = undefined;
   const blit = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(qScene, quadCam) };
   function render() {
     renderer.setRenderTarget(RTs.main); renderer.render(scene, cam);
