@@ -2,4 +2,4 @@
 <button id="auto" style="display:none"></button><button id="full" style="display:none"></button><script>
 var q=new URLSearchParams(location.search),tv=(q.get("tv")||"1280x720").split("x"),L=(q.get("s")||"p1:390x844,qm:390x844").split(","),x=0,y=0,F=[["tv","tv"]];
 function box(id,a,b,w,h){var d=document.createElement("div");d.id=id;d.style.cssText="left:"+a+"px;top:"+b+"px;width:"+w+"px;height:"+h+"px";document.body.appendChild(d)}
-box("tv",0,0,tv[0],tv[1]);y=+tv[1]+10;L.forEach(function(s){var m=s.split(":"),w=m[1].split("x");box(m[0],x,y,w[0],w[1]);x+=+w[0]+10;F.push([m[0],m[0]])});window.DEMO_FRAMES=F</script><script src="demo.js"></script>
+box("tv",0,0,tv[0],tv[1]);y=+tv[1]+10;L.forEach(function(s){var m=s.split(":"),w=m[1].split("x");box(m[0],x,y,w[0],w[1]);x+=+w[0]+10;F.push([m[0],m[0],m[2]])});window.DEMO_FRAMES=F</script><script src="demo.js"></script>

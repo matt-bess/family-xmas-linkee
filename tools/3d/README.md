@@ -42,3 +42,5 @@ the TV mixes live.
 
 `tests/wall.mjs` opens the TV, phones and question master together against the demo's stand-in database and drives them.
 `rig-wall.html` has to sit beside `index.html` while testing. Don't publish it.
+`w20.mjs` also needs `old-test.html` there: the live page's `index.html` with its three Firebase script tags swapped for `demo-db.js`.
+It checks that old and new screens can share one game.
