@@ -48,9 +48,9 @@ export async function createShow(o) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   /* quality steps, best first; the page starts on the best and steps down only if the screen can't keep up */
-  const QUAL = [{ pr: 1.5, ms: 4, sh: 1 }, { pr: 1.25, ms: 4, sh: 1 }, { pr: 1, ms: 4, sh: 1 }, { pr: 1, ms: 2, sh: 0 }, { pr: .8, ms: 2, sh: 0 }, { pr: .66, ms: 0, sh: 0 }, { pr: .5, ms: 0, sh: 0 }];
+  const QUAL = [{ mp: 2.3, ms: 4, sh: 1 }, { mp: 1.6, ms: 4, sh: 1 }, { mp: 1.1, ms: 4, sh: 1 }, { mp: 1.1, ms: 2, sh: 0 }, { mp: .7, ms: 2, sh: 0 }, { mp: .45, ms: 0, sh: 0 }, { mp: .28, ms: 0, sh: 0 }];   // mp: million pixels drawn (2.1 is full 1080p; a 4K TV is still drawn at about that)
+  const prOf = i => Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(QUAL[i].mp * 1e6 / (W * H)));
   const q = { i: 0, auto: true, ...(o.quality || {}) };
-  while (q.i < 2 && QUAL[q.i].pr > (window.devicePixelRatio || 1) + .01) q.i++;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 16 / 9, .1, 60);
   cam.position.copy(CAM); cam.lookAt(TGT); cam.updateMatrixWorld();
   const restQ = cam.quaternion.clone(), FWD = TGT.clone().sub(CAM).normalize(), RIGHT = new T.Vector3(1, 0, 0).applyQuaternion(restQ), UP = new T.Vector3(0, 1, 0).applyQuaternion(restQ);
@@ -89,7 +89,7 @@ export async function createShow(o) {
   const RTs = { main: null, b: [] };
   const mkRT = (w, h, ms, d) => new T.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: T.HalfFloatType, samples: ms, depthBuffer: d, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false });
   function sizeRT() {
-    const Q = QUAL[q.i], cap = Math.min(1, Math.sqrt(3.7e6 / (W * H * Q.pr * Q.pr))), pr = Q.pr * cap, w = Math.round(W * pr), h = Math.round(H * pr), ms = o.noMSAA ? 0 : Q.ms;
+    const Q = QUAL[q.i], pr = prOf(q.i), w = Math.round(W * pr), h = Math.round(H * pr), ms = o.noMSAA ? 0 : Q.ms;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); canvas.style.width = "100%"; canvas.style.height = "100%";
     RTs.main && RTs.main.dispose(); RTs.b.forEach(p => p.forEach(r => r.dispose())); RTs.main = mkRT(w, h, ms, true); RTs.b = []; let bw = w, bh = h;
     for (let i = 0; i < 5; i++) { bw = bw / 2; bh = bh / 2; RTs.b.push([mkRT(bw, bh, 0, false), mkRT(bw, bh, 0, false)]) } RTs.w = w; RTs.h = h; RTs.pr = pr;
@@ -517,7 +517,7 @@ export async function createShow(o) {
     cards.forEach(c => c.step(dt)); lobbyStep(dt); if (fin.sign) fin.sign.step(dt, 1); words.forEach(x => x.step()); rayU.k.value += (rayTo - rayU.k.value) * Math.min(1, dt * 7); rays.visible = rayU.k.value > .01; camStep(dt); lightStep(dt); stepMarley(dt) }
   /* watch the frame rate for a couple of seconds at a time and step the quality down if the screen can't keep up */
   const perf = { n: 0, t: 0, bad: 0, fps: 0, skip: 90 };
-  function watch(ms) { if (perf.skip > 0) { perf.skip--; return } perf.n++; perf.t += ms; if (perf.t < 2000) return; perf.fps = perf.n * 1000 / perf.t; perf.n = perf.t = 0; if (q.auto && perf.fps < 46 && q.i < QUAL.length - 1) { if (++perf.bad >= 2) { perf.bad = 0; q.i++; perf.skip = 40; sizeRT(); twk.uPx.value = RTs.h / (2 * Math.tan(FOV * PI / 360)) } } else perf.bad = 0; if (perf.fps < 13 && q.i === QUAL.length - 1 && q.auto && o.onSlow) o.onSlow(perf.fps) }
+  function watch(ms) { if (perf.skip > 0) { perf.skip--; return } perf.n++; perf.t += ms; if (perf.t < 2000) return; perf.fps = perf.n * 1000 / perf.t; perf.n = perf.t = 0; if (q.auto && perf.fps < 46 && q.i < QUAL.length - 1) { if (++perf.bad >= 2) { perf.bad = 0; const was = prOf(q.i), ms0 = QUAL[q.i].ms; do q.i++; while (q.i < QUAL.length - 1 && prOf(q.i) > was * .93 && QUAL[q.i].ms === ms0); perf.skip = 40; sizeRT(); twk.uPx.value = RTs.h / (2 * Math.tan(FOV * PI / 360)) } } else perf.bad = 0; if (perf.fps < 13 && q.i === QUAL.length - 1 && q.auto && o.onSlow) o.onSlow(perf.fps) }
   let raf = 0, lastT = 0, manual = false;
   function frame(ts) { if (disposed) return; raf = requestAnimationFrame(frame); const ms = lastT ? ts - lastT : 16; lastT = ts; if (document.hidden || manual) return; if (ms < 400) watch(ms); update(Math.min(.05, ms / 1000)); render(); track() }
   /* photos for the wall */

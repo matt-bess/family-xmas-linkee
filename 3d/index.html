@@ -930,10 +930,10 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 #tv3[data-mo=buzz] .tick,#tv3[data-mo=finale] .tick{transform:translateY(160%)}
 .tick{transition:transform .5s cubic-bezier(.4,0,.2,1)}
 /* the dog, along the top of the ticker */
-#mar{position:absolute;right:14.6vw;bottom:8.6vh;width:15.6vw;aspect-ratio:505/258;background:url(ui/dog.webp) 0 0/400% 300% no-repeat;z-index:4;filter:drop-shadow(0 .7vh .5vh #000a);transition:transform .55s cubic-bezier(.4,0,.2,1),filter .6s,opacity .4s;transform-origin:60% 100%;pointer-events:none}
-#tv3[data-mo=buzz] #mar{transform:translateY(8.4vh) scale(1.12)}#tv3[data-mo=wrong] #mar{filter:drop-shadow(0 .7vh .5vh #000a) saturate(.35) brightness(1.15) hue-rotate(-12deg)}
+#mar{position:absolute;right:14.6vw;bottom:8.6vh;width:15.6vw;aspect-ratio:505/261;background:url(ui/dog.webp) 0 0/400% 300% no-repeat;z-index:4;filter:brightness(1.32) saturate(1.08) drop-shadow(0 .7vh .5vh #000a);transition:transform .55s cubic-bezier(.4,0,.2,1),filter .6s,opacity .4s;transform-origin:60% 100%;pointer-events:none}
+#tv3[data-mo=buzz] #mar{transform:translate(8.5vw,8.4vh) scale(1.14)}#tv3[data-mo=wrong] #mar{filter:drop-shadow(0 .7vh .5vh #000a) saturate(.35) brightness(1.15) hue-rotate(-12deg)}
 #tv3[data-mo=finale] #mar{transform:translate(13vw,8.4vh) scale(1.05)}#tv3[data-mo=need] #mar,#tv3[data-mo=say] #mar,#tv3[data-mo=cracker] #mar{filter:drop-shadow(0 .7vh .5vh #000a) brightness(.62)}
-#mar i{position:absolute;left:19%;top:22%;font:3.2vh var(--hand);color:#ffeec8;opacity:0;text-shadow:0 .2vh .6vh #000}#mar.zz i{animation:zz 4.8s linear infinite}#mar.zz i:nth-child(2){animation-delay:1.5s;font-size:2.6vh}#mar.zz i:nth-child(3){animation-delay:3s;font-size:3.8vh}
+#mar i{position:absolute;left:19%;top:22%;font:italic 600 2.5vh var(--disp);color:#ffeec8;opacity:0;text-shadow:0 .2vh .6vh #000}#mar.zz i{animation:zz 4.8s linear infinite}#mar.zz i:nth-child(2){animation-delay:1.5s;font-size:2vh}#mar.zz i:nth-child(3){animation-delay:3s;font-size:3vh}
 @keyframes zz{0%{opacity:0;transform:none}15%{opacity:.95}80%{opacity:.5}100%{opacity:0;transform:translate(-1.6vw,-8vh) rotate(-14deg)}}
 .tvm{position:absolute;right:2vw;top:2vh;z-index:9;display:flex;gap:8px;opacity:0;transition:opacity .3s}#tv3.mouse .tvm{opacity:1}
 .tvm button{font:600 15px var(--disp);text-transform:uppercase;color:#fff;background:#07151cd9;border:1px solid #ffffff40;border-radius:99px;padding:8px 14px;cursor:pointer}
@@ -984,7 +984,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261223-2";
+const BUILD="20261223-3";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"../voices/";
