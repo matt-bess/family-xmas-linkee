@@ -1,0 +1,106 @@
+"""Make the 3D edition's index.html from the live game's own page. Every change is an exact, checked replacement."""
+import re,json,sys
+import os
+H=os.path.dirname(os.path.abspath(__file__)); D=H+'/'; REPO=os.path.abspath(H+'/../../..')
+if os.path.exists(REPO+'/3d'): SRC,OUT=REPO+'/index.html',REPO+'/3d/index.html'                 # in the repo: tools/3d/src
+else: SRC,OUT='/home/claude/family-xmas-linkee/index.html','/home/claude/v3/index.html'      # in the workshop
+BUILD=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] else '20261223-1'
+s=open(SRC,encoding='utf-8').read(); rd=lambda f:open(D+f,encoding='utf-8').read(); n=0
+def r(a,b,cnt=1):
+    global s,n
+    c=s.count(a); assert c==cnt,(c,a[:140]); s=s.replace(a,b); n+=1
+def cut(a,b,new,keep_b=True):
+    global s,n
+    i=s.index(a); assert s.count(a)==1,('dup',a[:80]); j=s.index(b,i); s=s[:i]+new+s[j if keep_b else j+len(b):]; n+=1
+# ---- head
+r('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">\n','')
+r('<meta name="theme-color" content="#0c1b22">','<meta name="theme-color" content="#07151c">\n<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
+r('</style>\n</head><body>','</style>\n<style>\n'+rd('theme.css').replace("body:not([data-role=flat])","body").replace('body[data-role=board]{overflow:hidden;background:#000}','body.tv3d{overflow:hidden;background:#000}')+rd('theme2.css')+'</style>\n</head><body>')
+snow=re.search(r'<div class="snow">(.*?)</div>',s).group(0)
+r('<div id="intro" aria-hidden="true">','<div id="sky" aria-hidden="true">'+snow+'</div>\n<div id="intro" aria-hidden="true">')
+r('try{skip=sessionStorage.getItem("lk_intro")==="1"||matchMedia','try{skip=/[?&]demo/.test(location.search)||/^demo/.test(window.name)||/"board"/.test(localStorage.getItem("lk_role")||"")||sessionStorage.getItem("lk_intro")==="1"||matchMedia')
+# ---- demo: a stand-in database when the page is opened inside demo.html
+r('<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>\n<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>\n<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>',
+  '<script>window.DEMO=/^demo:/.test(window.name)&&parent!==window</script>\n'+"".join('<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-%s-compat.js"></script>\n'%m for m in ("app","auth","firestore"))+'<script>if(DEMO)document.write(\'<script src="demo-db.js"><\\/script>\')</script>')
+r('const BUILD="20261220-2";','const BUILD="'+BUILD+'";\n/* ENGINE is the live game\'s build this was made from. Saves keep that number, so screens on the original link are left alone\n   and either version can run the same game. NS keeps the demo\'s screens apart in one browser. */\nconst ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"../voices/";')
+r('(async()=>{try{\n  const t=await fetch(location.pathname+"?check="','(async()=>{if(window.DEMO)return;try{\n  const t=await fetch(location.pathname+"?check="')
+r('sessionStorage.getItem("lk_upd")','sessionStorage.getItem("lk_upd3")',2); r('sessionStorage.setItem("lk_upd",','sessionStorage.setItem("lk_upd3",',2)
+r('if(G?.build)followBuild(G.build);','if(G?.b3)followBuild(G.b3);'); r('G.v=(G.v|0)+1;G.build=BUILD;','G.v=(G.v|0)+1;G.build=ENGINE;G.b3=BUILD;')
+r('const LS={get(k,d){try{const v=localStorage.getItem(k);','const LS={get(k,d){try{const v=localStorage.getItem(NS+k);'); r('set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}','set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}')
+r('new Audio("voices/"+id+','new Audio((window.DEMO?VBASE:BASE+"voices/")+id+'); r('fetch("voices/"+id+','fetch((window.DEMO?VBASE:BASE+"voices/")+id+'); r('fetch("pics/"+id+".bin")','fetch(BASE+"pics/"+id+".bin")')
+# ---- colours: the accent light follows the team
+r('function setTint(hex){try{const r=document.documentElement.style;if(hex)r.setProperty("--bg",tint(hex));else r.removeProperty("--bg")}catch(e){}}','function setTint(hex){setAccent(hex)}')
+# ---- views
+cut('const VIEWS={','function draw(){','const VIEWS={\n  board:'+re.search(r'\n  board:(\(\)=>`<div class="game tv">.*?`),\n  host:',s,re.S).group(1)+'\n};\n'+rd('views.js').replace('/*QR*/[]',json.dumps(json.load(open(D+'qr.json')),separators=(',',':')))+'\n')
+# the flat scoreboard keeps its own QR, but it should open this version
+r('if(built!==key){built=key;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;app.innerHTML=VIEWS[key]()}',
+  'if(key==="board"&&!FLAT&&!okShape())FLAT=true;const vk=key==="board"&&!FLAT?"board3":key;\n  if(built!==vk){if(SHOW&&vk!=="board3"){try{SHOW.dispose()}catch(e){}SHOW=null;showSt=""}built=vk;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;fitKey="";document.body.classList.toggle("tv3d",vk==="board3");document.body.classList.toggle("flatb",vk==="board");document.body.classList.remove("typing","judging");$("#you")?.remove();app.innerHTML=VIEWS[vk]();window.scrollTo(0,0);if(vk==="board3")startShow()}')
+r('$("#who").innerHTML=role&&key!=="gate"?','$("#who").innerHTML=role&&key!=="gate"&&vk!=="board3"?')
+r('  if($("#card"))updCard();','  if($("#card"))updCard();if(vk==="join"||vk==="team")updPeople();if(vk==="join")updJoin();')
+r('if(key==="board"){const ab=$("#ansbar")','if(vk==="board"){const ab=$("#ansbar")')
+r('  if(key==="board")fitTV();','  if(vk==="board")fitTV();if(vk==="board3"){fit3();syncShow()}keepAwake();')
+r('const fid=key!=="board"&&(G?.phase','const fid=vk!=="board"&&vk!=="board3"&&(G?.phase')
+r('if(key==="team")updTeam();','if(key==="team")updTeam();else{const y=$("#you");y&&y.remove();wasMine=false}')
+r('document.addEventListener("load",e=>{if(role==="board"&&e.target?.tagName==="IMG"&&e.target.closest?.("#cfront"))fitTV(true)},true);','document.addEventListener("load",e=>{if(role==="board"&&e.target?.tagName==="IMG"&&e.target.closest?.("#cfront")){if(built==="board3"){fitKey="";fit3()}else fitTV(true)}},true);')
+r('addEventListener("resize",()=>{if(role==="board")fitTV(true)});','addEventListener("resize",()=>{if(built==="board")fitTV(true);else if(built==="board3")setTimeout(()=>{fitKey="";draw()},60)});')
+r('()=>{if(role==="board")fitTV(true)})}catch(e){}','()=>{if(built==="board")fitTV(true);else if(built==="board3"){fitKey="";fit3()}})}catch(e){}')
+r('  const el=$("#card"),front=$("#cfront");if(role!=="board"||!el||!front)return;','  const el=$("#card"),front=$("#cfront");if(built!=="board"||!el||!front)return;')
+# the 3D card does its own dealing and turning, so skip the flat animation there; phones keep the answers up a bit longer
+r('if(!calm()){el.classList.remove("deal")','if(!calm()&&built!=="board3"){el.classList.remove("deal")')
+r('setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},4200);','setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},role==="team"?6600:4200);'); r('wonFx.stage=2;fly()}},5800)}','wonFx.stage=2;fly()}},8300)}')
+# ---- rows on phones and the question master's screen use the light-up letters
+r('''  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}" data-id="${esc(id)}">${opt.bare?"":`<div class="tn" style="--c:${tcol(t)}"><i style="background:${tcol(t)}"></i>${t.hat?HATC:""}${avatar(id)}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${tiles}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;''',
+'''  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}${!opt.bare&&G&&id===G.buzzer&&live()?" ans":""}" data-id="${esc(id)}" style="--rcr:${rcr(t)}">${opt.bare?"":`<div class="tn">${faces(id)}${t.hat?HATC:""}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${opt.adjust?tiles:`<div style="flex:1 1 220px;max-width:${opt.bare?"none":"330px"}">${signHTML(c,{pop,need:miss&&live()&&G.letter===miss?miss:null})}<div class="shelf"></div></div>`}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;''')
+# ---- the old team and question master updaters are replaced
+cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n')
+cut('/* host */\nfunction updHost(){','function listQ(k,i){','')
+# ---- moments: the 3D TV plays its own
+r('  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    overlay("tko"','  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    if(built==="board3"){SHOW?.fire("buzz",{id});marley("wake");tension(true);if(voiceHere())teamVoice(id);else fx("chime");return}\n    overlay("tko"')
+r('function runEv(e){','function runEv(e){if(built==="board3"&&tvEv(e))return;')
+r('function runRx(id,r){','function runRx(id,r){if(built==="board3"){tvRx(id,r);return}')
+r('if(mine)confetti(120,.5,.42,[tcol(t),...LCOL]);','if(mine){confetti(150,.5,.42,[tcol(t),...LCOL]);wonShow(e)}')
+r('case"wrong":\n','case"wrong":if(mine)buzzHap([200,60,300]);\n')
+r('const w=$("#win"),t=G?.phase==="over"&&G.teams[G.winner],k=t?G.winner+":"+G.round:"";','const w=$("#win"),t=G?.phase==="over"&&G.teams[G.winner],k=t?G.winner+":"+G.round:"";if(built==="board3"){if(G&&G.phase!=="over")sawLive=true;tvWin(t,k);w.hidden=true;return}')
+# ---- team photos big enough for a snow globe
+r('c=document.createElement("canvas");c.width=c.height=220;\n    c.getContext("2d").drawImage(bm,(bm.width-s)/2,(bm.height-s)/2,s,s,0,0,220,220);const url=c.toDataURL("image/jpeg",.72),id=getTid(),at=Date.now();','url=await squarePic(f,560,140000),id=getTid(),at=Date.now();')
+r('try{const bm=await createImageBitmap(f),s=Math.min(bm.width,bm.height),url=','try{const url=')
+# ---- joining with faces
+r('picAt:pendingPicAt}:{})})}','picAt:pendingPicAt}:{}),...(jsel.size?{pl:[...jsel]}:{})})}'); r('me={id,name,col,voice};LS.set("lk_team",me);ownTried=false;','me={id,name,col,voice,...(jsel.size?{pl:[...jsel]}:{})};teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,...(jsel.size?{pl:[...jsel]}:{})};LS.set("lk_team",me);ownTried=false;')
+r('.set({name:me.name,col:me.col|0,voice,vat:now,at:now})','.set({name:me.name,col:me.col|0,voice,vat:now,cat:now,at:now,...(Array.isArray(me.pl)?{pl:me.pl}:{})})')
+r('gRef=db.doc("game/state");loadOwn();','gRef=db.doc("game/state");loadOwn();loadPeople();')
+r('    case"buzz":if(!G||!me)return;','''    case"ppl":pickPerson(v);return;
+    case"ppladd":{const f=b.closest(".jstep,section")?.querySelector(".pplfile");f&&f.click();return}
+    case"pprm":pplIds=pplIds.filter(x=>x!==v);db.doc("voices/a_index").set({ids:pplIds,at:Date.now()}).catch(()=>{});db.doc("voices/a_"+v).delete().catch(()=>{});break;
+    case"tvfull":try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}return;
+    case"tvq":{const i=(Q3.indexOf(LS.get("lk_qs","auto"))+1)%Q3.length,x=Q3[i];LS.set("lk_qs",x);LS.set("lk_q",x==="auto"?null:{i:x,auto:false});SHOW?.quality(x);b.textContent="Picture: "+Q3N[i];return}
+    case"tvflat":goFlat(false);LS.set("lk_flat",true);return;
+    case"buzz":if(!G||!me)return;''')
+r('  if(e.target.classList?.contains("picfile")){','  if(e.target.classList?.contains("pplfile")){const f=e.target.files?.[0];e.target.value="";addPerson(f,true);return}\n  if(e.target.id==="facep1"){const f=e.target.files?.[0];e.target.value="";addPerson(f,false);return}\n  if(e.target.id==="facef"){const f=e.target.files?.[0];e.target.value="";(async()=>{const m=$("#facem");try{const j=JSON.parse(await f.text()),l=Object.entries(j).map(([id,p])=>({id,...p}));m.textContent="Adding…";const k=await savePeople(l);m.textContent=k?"Added "+k+(k===1?" person.":" people."):"There were no faces in that file."}catch(e){m.textContent="Couldn\'t read that file."}})();return}\n  if(e.target.classList?.contains("picfile")){')
+r('app.addEventListener("input",e=>{','app.addEventListener("input",e=>{if(e.target.id==="tname"){e.target.dataset.typed=e.target.value?"1":"";if(!e.target.value)delete e.target.dataset.typed;updJoin()}')
+r('  if(role==="board")subBuzzes();\n','  if(role==="board")subBuzzes();\n  if(window.DEMO)window.__game={get G(){return G},act:(k,v)=>H[k]&&H[k](v),draw,get SHOW(){return SHOW},x:c=>eval(c)};\n')
+# in the demo there is no web database to ask
+r('async function rest(path){','async function rest(path){if(window.DEMO)return null;'); r('async function restSet(path,o){','async function restSet(path,o){if(window.DEMO)throw 0;'); r('async function checkBuzzes(){','async function checkBuzzes(){if(window.DEMO)return;')
+# ---- join preview and TV moments
+r('/* events */\n',r'''function updJoin(){const p=$("#jprev");if(!p)return;const c=TEAMCOL[+(document.querySelector("#joinf input[name=tc]:checked")?.value||0)],sel=[...jsel].filter(i=>PPL[i]),mine=pendingId,h=sel.length?`<span class="fcs">${sel.map(i=>faceOf(PPL[i],c)).join("")}</span>`:`<span class="fcs"><span class="fc sq" style="--c:${c}">${mine&&PICS[mine]?`<img src="${PICS[mine]}" alt="">`:`<b>${esc((($("#tname").value||"?").trim()[0]||"?").toUpperCase())}</b>`}</span></span>`,f=$("#jfaces");if(f.dataset.h!==h){f.innerHTML=h;f.dataset.h=h}const nm=$("#tname").value.trim()||"Your team name";if($("#jname").textContent!==nm)$("#jname").textContent=nm}
+/* what each game event looks like in the 3D room. Returns true when it's been dealt with. */
+function tvEv(e){if(!SHOW)return true;if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.deal&&e.dk!==G.deal)return true;const t=teamOf(e.id),nm=t?.name||"A team";
+  switch(e.k){
+    case"buzz":{if(earlyBz&&earlyBz.deal===(e.dk||G?.deal)&&earlyBz.id===e.id&&earlyBz.slot===(G?.out||[]).length)break;const go=()=>{SHOW?.fire("buzz",{id:e.id});marley("wake");tension(true);if(voiceHere())teamVoice(e.id);else fx("chime")},w=frzUntil-Date.now();if(w>0)setTimeout(()=>{if(G&&G.buzzer===e.id&&live())go()},w);else go();break}
+    case"right":tension(false);SHOW.fire("right",{id:e.id,cr:e.cr});marley("wag");tvSfx("fanfare");if(e.cr){const k=dk(),j=JOKES[(e.j|0)%JOKES.length];syncShow.jk=k;syncShow.jt=Date.now()+11000;setTimeout(()=>{if(dk()===k)SHOW?.fire("cracker",{id:e.id,name:nm,q:j[0],a:j[1]})},1700)}break;
+    case"wrong":tension(false);SHOW.fire("wrong",{id:e.id});frzUntil=Date.now()+2250;setTimeout(()=>fx("wah"),350);break;
+    case"dead":{tension(false);const k=dk(),go=()=>{if(dk()===k)SHOW?.fire("dead",{cr:e.cr})},w=frzUntil-Date.now();if(w>0)setTimeout(go,w);else go();break}
+    case"deal":{const need=(Array.isArray(e.need)?e.need:[]).filter(id=>teamOf(id)),k=dk(),rk=RND[e.kd];let d=1150;if(need.length){setTimeout(()=>{if(dk()===k)SHOW?.fire("need",{ids:need,l:e.l,names:need.map(id=>teamOf(id)?.name).join(" and "),lname:lname(e.l)})},d);d+=3400}
+      if(e.cr)setTimeout(()=>{if(dk()===k)SHOW?.fire("say",{t:"Cracker card!",sub:rk?rk.n+" · win it for the letter twice":"Win it and get the letter twice",c:"red",sfx:"pop"})},d);else if(rk)setTimeout(()=>{if(dk()===k)SHOW?.fire("say",{t:rk.n+"!",sub:rk.s,c:e.kd==="music"?"purple":"blue",sfx:rk.fx})},d);break}
+    case"bin":{const vic=teamOf(e.to),l=lname(e.l).replace("the ","");SHOW.fire("bin",{id:e.id,to:e.to,l:e.l,txt:nm+" binned "+(vic?poss(vic.name):"their")+" "+l});break}
+    case"swap":SHOW.fire("swap",{id:e.id});break}return true}
+function tvRx(id,r){if(!SHOW)return;const k=RX[r.k]?r.k:"cheer",from=teamOf(id),to=teamOf(r.to),fn=from?.name||"A team";if(k==="cheer"){SHOW.fire("cheer",{id});marley("wag");toast(fn+" are cheering!",1);return}if(!to)return;SHOW.fire("throw",{k,to:r.to,from:id});if(mar.c==="sleep")setTimeout(()=>marley("wake"),700);toast(`${fn} threw a ${RX[k].n} at ${to.name}!`,1)}
+function tvWin(t,k){if(!SHOW||!t||syncShow.fin===k)return;if(!(sawLive||Date.now()-(+G?.news?.at||0)<20*60000))return;syncShow.fin=k;const wait=G.cardWinner===G.winner&&sawLive?(G.cr?15200:6900):300;setTimeout(()=>{if(G?.phase!=="over"||syncShow.fin!==k||!SHOW)return;SHOW.fire("finale",{id:G.winner,name:t.name,awards:awards()});marley("wag");clearInterval(tvWin.t);tvWin.t=setInterval(()=>{if(G?.phase!=="over")clearInterval(tvWin.t);else if(mar.c==="sleep")marley("wag")},7000);if(voiceHere())setTimeout(()=>teamVoice(G.winner),2600)},wait)}
+/* events */
+''')
+r('fx(v==="cheer"?"pop":"whoosh");toast(v==="cheer"?"Cheer sent to the TV!":"Thrown at "+(teamOf(to)?.name||"them")+"!");return}\n','fx(v==="cheer"?"pop":"whoosh");return}\n')
+# sounds come from sound.js text
+r('/* confetti and fireworks on one canvas over the page */',rd('sound.js')+'\n/* confetti and fireworks on one canvas over the page */')
+r('{curTint=TEAMCOL[+e.target.value]||null;setTint(curTint)}});','{curTint=TEAMCOL[+e.target.value]||null;setTint(curTint);updJoin()}});')
+r('try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();\n    if(ac.state','try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(built==="board3")loadSfx();\n    if(ac.state')
+m=re.search(r'<div class="joinqr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37".*?</svg>',s,re.S); assert m; s=s.replace(m.group(0),'<div class="joinqr">${qrSVG()}'); n+=1
+open(OUT,'w',encoding='utf-8').write(s); print('ok',n,'changes',len(s)//1024,'KB')

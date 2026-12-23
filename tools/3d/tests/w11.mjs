@@ -1,0 +1,6 @@
+import{open}from'./wall.mjs';const[tvs,n]=[process.argv[2]||'1536x720',+(process.argv[3]||4)];
+const g=await open({tvs,screens:'qm:390x844',w:2000,h:2000});const w=ms=>g.pg.waitForTimeout(ms);const tag=tvs+'-'+n;
+await g.pg.evaluate(async n=>{const T=[['ta','The Gravy Boats',0,['elf','snow']],['tb','Mince Spies',2,['ging','robin']],['tc','Sleigh Queens',1,['deer','elf']],['td','Christmas Crackers and Friends',3,['snow','deer','ging']],['te','Bah Humbugs',4,[]]].slice(0,n);for(const[i,nm,c,p]of T)await __hub.write('teams/'+i,{name:nm,col:c,voice:'elf',pl:p,at:Date.now(),vat:1,cat:1},false,i)},n);
+await w(700);await g.act('start');await w(900);await g.adv(7000);await g.shot('tv','k-'+tag+'-lobby');console.log(await g.tv.evaluate(()=>JSON.stringify(SHOW.quality())));
+await g.act('deal','d3');await w(300);await g.adv(2600);await g.act('flip');for(let i=0;i<4;i++)await g.act('next');await g.act('clue');await w(300);await g.adv(1500);await g.shot('tv','k-'+tag+'-q');await g.buzz('td');await w(500);await g.adv(1300);await w(500);await g.shot('tv','k-'+tag+'-bz');await g.adv(3500);await w(300);await g.shot('tv','k-'+tag+'-ans');
+console.log(g.errs.filter(e=>!/voices\/|allowfull/.test(e)).join('\n')||'no errors');await g.close();

@@ -1,0 +1,8 @@
+import{open}from'./wall.mjs';const g=await open({screens:'p1:390x844,p2:390x844,qm:390x844,qm2:1536x1400',w:2760,h:2200});const w=ms=>g.pg.waitForTimeout(ms);const S=async(n,l)=>{for(const x of l)await g.shot(x,'q-'+n+'-'+x)};
+await w(700);await g.act('start');await w(900);
+await g.qm.evaluate(()=>{const G=__game.G;G.round=4;G.teams.tb.c={L:1,I:1,N:3,K:1,E1:2,E2:0};G.teams.tb.won=[{r:1,l:'L',k:'Bells'},{r:2,l:'N',k:'Things you find in a really quite long link'},{r:3,l:'E1',k:'Star'},{r:4,l:'I',k:'Hats'}];G.teams.tb.hat=true;G.teams.ta.c={L:1,I:0,N:1,K:0,E1:0,E2:1};__game.act('vtv','1')});await w(500);
+await g.p2.locator('[data-tab=cards]').click();await w(300);await S('cards',['p2']);await g.p2.evaluate(()=>window.scrollTo(0,99999));await g.p2.locator('[data-act=rival][data-v=ta]').click();await w(150);await g.p2.locator('[data-v="steal|L|ta"]').click();await w(250);await g.p2.evaluate(()=>document.querySelector('.ask').scrollIntoView({block:'center'}));await w(200);await S('ask',['p2']);
+await g.p1.locator('[data-tab=board]').click();await w(400);await S('board',['p1']);
+const q=await g.fr('qm2');for(const t of[/make a card/i,/^cards/i,/faces/i,/remove/i])await q.locator('summary',{hasText:t}).first().click().catch(()=>{});await w(500);await q.evaluate(()=>window.scrollTo(0,520));await w(300);await S('panels',['qm2']);
+await q.locator('[data-act=fix],[data-act=adj],#adjb').first().click().catch(()=>{});await q.evaluate(()=>window.scrollTo(0,0));await w(300);await S('fix',['qm2']);
+console.log(g.errs.filter(e=>!/voices\/|allowfull|marley/.test(e)).join('\n')||'no errors');await g.close();
