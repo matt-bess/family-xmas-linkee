@@ -865,6 +865,7 @@ body.tv3d{background:#000}
 #hh.h-good{background:radial-gradient(120% 70% at 50% 20%,#2f9a3a,#07251a 75%)}#hh.h-won{background:radial-gradient(circle at 50% 38%,#e8a52a,#5a2d06 78%)}
 .hhlet{height:min(38vh,320px);width:auto;filter:drop-shadow(0 0 30px #ffb450d9) drop-shadow(0 16px 18px #000a);animation:wdrop 1s cubic-bezier(.25,1.5,.45,1) both}
 @media (max-height:440px) and (orientation:landscape){#hh{padding:8px 24px}#hh h2{font-size:32px;line-height:1.02}#hh h2 br{display:none}#hh .hht{font-size:13px}#hh .hhg{font-size:19px}#hh .hhn{font-size:14px;line-height:1.3;max-width:600px}#hh .hhf{--f:22vh}#hh .hhf .fcs{--f:22vh}#hh .hhf.h-sm{--f:14vh}#hh .btn{min-height:0;padding:9px 26px;font-size:19px}}
+.b3d{position:fixed;right:18px;bottom:16px;z-index:30}.b3d .btn{min-height:44px;padding:8px 20px;font-size:17px;box-shadow:0 8px 20px #000a}
 /* ---------- the question master: an autocue and one big button ---------- */
 [data-role=host] .top,[data-role=host] .wrap{max-width:1280px;padding-left:16px;padding-right:16px}
 [data-role=host] .wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
@@ -1029,7 +1030,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261223-9";
+const BUILD="20261223-10";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"../voices/";
@@ -1595,7 +1596,7 @@ const rndTag=k=>RND[k]?`<span class="rtag ${RND[k].c}"><span aria-hidden="true">
 const cardShell=()=>`<div class="stage"><div class="card3d" id="card"><div class="inner"><div class="face back" id="cback"></div><div class="face front" id="cfront"></div></div></div></div>`;
 const TABS=[["play","Play"],["cards","My cards"],["board","Leaderboard"]];
 const VIEWS={
-  board:()=>`<div class="game tv"><div class="news" id="news"></div><div id="ansbar" hidden></div><div class="tvgrid"><div>${cardShell()}<div class="status" id="status"></div><div class="sndbar" id="sndbar"></div></div>
+  board:()=>`<div class="game tv">${okShape()&&!showWhy?`<div class="b3d"><button class="btn small" data-act="tv3d">Back to the 3D room</button></div>`:""}<div class="news" id="news"></div><div id="ansbar" hidden></div><div class="tvgrid"><div>${cardShell()}<div class="status" id="status"></div><div class="sndbar" id="sndbar"></div></div>
     <section class="panel"><div id="finbox" class="tvfin"></div><h3>Leaderboard</h3><div id="board"></div><div class="joinqr">${qrSVG()}<div><b>Scan to join</b><span>Point your phone camera here to open the game</span></div></div></section></div></div>`
 };
 /* ---------- views for the 3D edition ---------- */
@@ -2639,7 +2640,7 @@ document.addEventListener("click",async e=>{
   if(b.dataset.arm){const k=b.dataset.act+"|"+(b.dataset.v||"");if(!(armK&&armK.k===k&&Date.now()<armK.until)){armK={k,until:Date.now()+3000};showArm();setTimeout(()=>{if(armK&&armK.k===k&&Date.now()>=armK.until)armK=null;showArm()},3050);return}armK=null;showArm()}
   const act=b.dataset.act,v=b.dataset.v;
   switch(act){
-    case"role":role=v;LS.set("lk_role",role);if(role==="host")hostSubs();if(role==="board"&&started)subBuzzes();break;
+    case"role":role=v;LS.set("lk_role",role);if(v==="board"&&LS.get("lk_flat",false)){LS.set("lk_flat",false);location.reload();return}if(role==="host")hostSubs();if(role==="board"&&started)subBuzzes();break;
     case"change":role=null;LS.set("lk_role",null);break;
     case"tab":tab=v;LS.set("lk_tab",tab);break;
     case"voice":{const tk=takenBy(v);if(tk){vnote((VOICES.find(x=>x.id===v)?.name||"That voice")+" is taken by "+tk.name+". Pick another.");return}
@@ -2656,6 +2657,7 @@ document.addEventListener("click",async e=>{
     case"tvfull":try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}return;
     case"tvq":{const i=(Q3.indexOf(LS.get("lk_qs","auto"))+1)%Q3.length,x=Q3[i];LS.set("lk_qs",x);LS.set("lk_q",x==="auto"?null:{i:x,auto:false});SHOW?.quality(x);b.textContent="Picture: "+Q3N[i];return}
     case"tvflat":goFlat(false);LS.set("lk_flat",true);return;
+    case"tv3d":LS.set("lk_flat",false);location.reload();return;
     case"buzz":if(!G||!me)return;if(G.vtv===false)shout(voice);else fx("chime");myBuzz=dk();myBuzzAt=Date.now();setTimeout(draw,6500);draw();
       {/* sent both ways at once (same data): through Firebase, and as one plain web request in case this phone's Firebase connection has stalled */
         const bd={round:G.round,deal:G.deal||null,at:Date.now()},path="buzzes/"+me.id;

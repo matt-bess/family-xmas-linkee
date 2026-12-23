@@ -74,9 +74,12 @@ r('    case"buzz":if(!G||!me)return;','''    case"ppl":pickPerson(v);return;
     case"tvfull":try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}return;
     case"tvq":{const i=(Q3.indexOf(LS.get("lk_qs","auto"))+1)%Q3.length,x=Q3[i];LS.set("lk_qs",x);LS.set("lk_q",x==="auto"?null:{i:x,auto:false});SHOW?.quality(x);b.textContent="Picture: "+Q3N[i];return}
     case"tvflat":goFlat(false);LS.set("lk_flat",true);return;
+    case"tv3d":LS.set("lk_flat",false);location.reload();return;
     case"buzz":if(!G||!me)return;''')
 r('  if(e.target.classList?.contains("picfile")){','  if(e.target.classList?.contains("pplfile")){const f=e.target.files?.[0];e.target.value="";addPerson(f,true);return}\n  if(e.target.id==="facep1"){const f=e.target.files?.[0];e.target.value="";addPerson(f,false);return}\n  if(e.target.id==="facef"){const f=e.target.files?.[0];e.target.value="";(async()=>{const m=$("#facem");try{const j=JSON.parse(await f.text()),l=Object.entries(j).map(([id,p])=>({id,...p}));m.textContent="Adding…";const k=await savePeople(l);m.textContent=k?"Added "+k+(k===1?" person.":" people."):"There were no faces in that file."}catch(e){m.textContent="Couldn\'t read that file."}})();return}\n  if(e.target.classList?.contains("picfile")){')
 r('app.addEventListener("input",e=>{','app.addEventListener("input",e=>{if(e.target.id==="tname"){e.target.dataset.typed=e.target.value?"1":"";if(!e.target.value)delete e.target.dataset.typed;updJoin()}')
+r('case"role":role=v;LS.set("lk_role",role);','case"role":role=v;LS.set("lk_role",role);if(v==="board"&&LS.get("lk_flat",false)){LS.set("lk_flat",false);location.reload();return}')
+r('board:()=>`<div class="game tv"><div class="news" id="news"></div>','board:()=>`<div class="game tv">${okShape()&&!showWhy?`<div class="b3d"><button class="btn small" data-act="tv3d">Back to the 3D room</button></div>`:""}<div class="news" id="news"></div>')
 r('  if(role==="board")subBuzzes();\n','  if(role==="board")subBuzzes();\n  if(window.DEMO)window.__game={get G(){return G},act:(k,v)=>H[k]&&H[k](v),draw,get SHOW(){return SHOW},x:c=>eval(c)};\n')
 # head to head: it can take the place of a deal, no trading during one, and it earns an award
 r('  deal(pick){const ids=Object.keys(cards);','  deal(pick){if(G?.duel){hhGive();G.duel=null}else if(!pick&&hhDue()){hhBegin();return}const ids=Object.keys(cards);')
