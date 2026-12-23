@@ -54,6 +54,8 @@ document.addEventListener("keydown",e=>{const b=e.target.closest?.(".side button
 /* while typing an answer the dock shrinks; the buzzer still works */
 document.addEventListener("focusin",e=>{if(built==="team"&&e.target.classList?.contains("pin"))document.body.classList.add("typing")});
 document.addEventListener("focusout",e=>{if(e.target.classList?.contains("pin"))setTimeout(()=>{if(!document.activeElement?.classList?.contains("pin"))document.body.classList.remove("typing")},120)});
+/* phone keyboards cover the bottom of the page, so lift the slim LINKEE bar to sit on top of the keyboard */
+if(window.visualViewport){const lift=()=>{const v=visualViewport,k=document.body.classList.contains("typing")?Math.max(0,Math.round(innerHeight-v.height-v.offsetTop)):0,d=$("#dock");if(d)d.style.transform=k>60?`translateY(${-k}px)`:""};visualViewport.addEventListener("resize",lift);visualViewport.addEventListener("scroll",lift);document.addEventListener("focusin",()=>setTimeout(lift,350));document.addEventListener("focusout",()=>setTimeout(lift,200))}
 /* the press itself: the buzzer goes down and a ring of light goes out */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest?.("#buzz");if(!b||b.disabled)return;const w=$("#bzw");w.classList.add("press");buzzHap(45);const r=document.createElement("div");r.className="wave";document.body.appendChild(r);setTimeout(()=>r.remove(),720);setTimeout(()=>w.classList.remove("press"),260)});
 /* the card leans a little as an Android phone tilts (iPhones would need to ask first, so it stays still there) */

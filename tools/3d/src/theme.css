@@ -213,3 +213,4 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;bord
 .ribbon,.back.pfin .ribbon{color:#1c1c1c}.back.pfin .ribbon small{color:#7a6b52}
 html{background:#07151c}body,body[data-role]{background:transparent}
 body.tv3d{background:#000}
+.dock,.dock *,.side button{-webkit-touch-callout:none}.dock{will-change:transform}

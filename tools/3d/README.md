@@ -1,0 +1,44 @@
+# Family Xmas Linkee: the 3D edition
+
+`3d/` is a copy of the game with a 3D Christmas Eve room on the TV, new phone and question master screens, and a self-playing demo.
+It uses the same Firebase project, family code, cards and game document as the page at the root, which is not changed.
+Any screen can move between the two links in the middle of a game.
+
+- Game: https://matt-bess.github.io/family-xmas-linkee/3d/
+- Demo (made-up teams and cards, never touches the real game): https://matt-bess.github.io/family-xmas-linkee/3d/demo.html
+
+## How the page is made
+
+`3d/index.html` is generated. `tools/3d/src/build_page.py` takes the live game's `index.html` and applies about 60 exact, checked
+replacements, so the engine stays the live game's own code. If the live page changes and a replacement no longer matches, the build
+stops and says which one.
+
+    tools/3d/build.sh 20261224-1      # a new build number each time, so open screens refresh themselves
+
+| File in `tools/3d/src` | What it holds |
+|---|---|
+| `a-core.js`, `b-stage.js`, `c-play.js`, `d-show.js` | the TV scene, joined into `3d/show.js` |
+| `theme.css`, `theme2.css` | styles for phones, then the question master and the TV's overlays |
+| `views.js` | page layouts and the players' faces |
+| `logic.js` | phone buzzer, throwing, ice, autocue, keys, and the link between the game and the TV scene |
+| `sound.js` | plays `3d/sfx/*.mp3` (made by `art/sfx.py`) |
+| `qr.json` | the QR code for the `/3d/` address |
+
+Saves write `G.build` as the live page's build number (`ENGINE`) and `G.b3` as this edition's. Screens on the old link follow
+`G.build`; screens here follow `G.b3`. If the live page gets a new build number, change `ENGINE` in `build_page.py` to match.
+
+## Faces
+
+Players' cut-out photos are never in this repo. They live in Firestore as `voices/a_<id>` with a list in `voices/a_index`, readable
+only by signed-in members, and are added on the question master's screen under Faces. A team's `pl` field lists who is on it.
+
+## Pictures
+
+`art/` holds the Blender (bpy) scripts for the room, the phone artwork and the dog. They were run in a workshop folder and have its
+paths written in, so expect to edit those first. The room is rendered once in four light layers (fire, tree, moonlight, lamps) that
+the TV mixes live.
+
+## Tests
+
+`tests/wall.mjs` opens the TV, phones and question master together against the demo's stand-in database and drives them.
+`rig-wall.html` has to sit beside `index.html` while testing. Don't publish it.
