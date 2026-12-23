@@ -3,7 +3,7 @@
    so the page can flicker, dim or freeze the light live. Everything that moves (cards, shelves, letters, snow globes, things
    thrown) is real 3D in front of it. The page (index.html) runs the game and calls sync() on every change and fire() for each moment.
    All foreground sizes are in screen pixels: one stage unit is one CSS pixel when the camera is at rest. */
-import * as T from "./lib/three.js";
+import * as T from "./lib/three-b.js";
 
 const SLOTS = ["L", "I", "N", "K", "E1", "E2"];
 const COL = { L: "#19b0e6", I: "#b3238e", N: "#8dc740", K: "#2b2b30", E1: "#f04323", E2: "#46ac4d" };

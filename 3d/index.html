@@ -1001,6 +1001,55 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 .hhr{margin:10px 2px;color:#cfe0e8;font-size:17px;line-height:1.4}.hhl{display:grid;gap:8px;--f:48px}
 .hhl>div{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:#ffffff0f}.hhl>div.h-win{background:#ffcb6233;box-shadow:inset 0 0 0 2px var(--gold)}.hhl>div>span:nth-child(2){flex:1 1 auto;min-width:0}.hhl b{display:block;font:600 21px/1.15 var(--disp);text-transform:uppercase}.hhl .fc b{display:grid}.hhl small{color:#a9bdc6}.hhl em{font:600 17px var(--disp);font-style:normal;text-transform:uppercase;color:#cfe0e8;white-space:nowrap}.hhl em.h-ok{color:#8fe07a}.hhl em.h-no{color:#a8e4ff}
 @media(max-width:520px){.qgo .btn.second{min-width:104px;font-size:16px;line-height:1.15;padding:6px 10px}}
+/* the waiting room: each team's name floats over them */
+.lbt{position:absolute;left:0;top:0;z-index:4;pointer-events:none;will-change:transform}.lbt b{display:block;font:700 clamp(20px,3.5vh,44px)/1.1 var(--disp);text-transform:uppercase;color:#fff;background:var(--c);padding:.18em .6em .24em;border-radius:.42em;white-space:nowrap;text-shadow:0 .08em 0 #0005;box-shadow:0 .5vh 1.6vh #0009,inset 0 .1em 0 #ffffff55;transform:translateY(-.3em) rotate(-1.5deg) scale(0);transition:transform .45s cubic-bezier(.3,1.7,.5,1)}.lbt.on b{transform:translateY(-.3em) rotate(-1.5deg) scale(1)}.lbt.bye{opacity:0;transition:opacity .3s}
+#tv3.lob .tick{background:none;box-shadow:none;border-color:transparent}#tv3.lob .tick .logo,#tv3.lob .tick .news{opacity:0}
+.dzz{position:absolute;left:0;top:0;z-index:4;pointer-events:none}.dzz i{position:absolute;left:0;bottom:0;font:italic 600 2.5vh var(--disp);color:#ffeec8;opacity:0;text-shadow:0 .2vh .6vh #000}.dzz.on i{animation:zz 4.8s linear infinite}.dzz.on i:nth-child(2){animation-delay:1.5s;font-size:2vh}.dzz.on i:nth-child(3){animation-delay:3s;font-size:3vh}
+/* ---------- the cast: line-up, joining, and changing your look ---------- */
+.castc{position:absolute;left:0;top:0;z-index:0;pointer-events:none}
+.wiz{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.wtop{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;margin:2px 0 8px}
+.wback{width:44px;height:44px;border:0;border-radius:14px;background:#ffffff1a;color:#fff;font:700 34px/38px var(--disp);padding:0 4px 5px 0}
+.wtop h2{margin:0;font-size:clamp(24px,7vw,34px);line-height:1.05}.wtop p{margin:3px 0 0;font-size:15px;line-height:1.3;color:#d6e2e8;text-shadow:0 1px 5px #000a}
+.wdots{display:flex;gap:7px}.wdots i{width:11px;height:11px;border-radius:50%;background:#ffffff30;transition:all .3s}.wdots .on{background:#ffcb62;box-shadow:0 0 10px #ffcb62;transform:scale(1.25)}.wdots .done{background:#8fe07a}
+.wp{display:none}.wiz[data-step="0"] .wp[data-p="0"],.wiz[data-step="1"] .wp[data-p="1"],.wiz[data-step="2"] .wp[data-p="2"]{display:block;animation:wpin .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes wpin{from{opacity:0;transform:translateX(34px)}}
+.cast{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));margin:0 -8px;padding:30px 0 10px}
+.pc{position:relative;height:clamp(172px,25vh,226px);z-index:1}
+.pc>button:first-child{position:absolute;left:0;top:0;right:0;bottom:0;width:100%;border:0;border-radius:22px;background:none;color:#fff;padding:0 2px 9px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pc b{font:600 17px/1.1 var(--disp);text-transform:uppercase;text-shadow:0 2px 6px #000,0 0 3px #000;position:relative;z-index:2;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pc small{font:12px/1.1 var(--text);color:#c8d6dd;text-shadow:0 1px 4px #000;position:relative;z-index:2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc.on::before{content:"";position:absolute;left:-4px;right:-4px;bottom:0;top:4px;border-radius:26px;background:radial-gradient(58% 42% at 50% 80%,rgba(var(--tcr),.95),rgba(var(--tcr),.35) 55%,rgba(var(--tcr),0) 78%);z-index:-1;animation:pcon .4s}
+@keyframes pcon{from{opacity:0;transform:scale(.7)}}
+.pc.on b{color:#ffcb62;font-size:19px}.pc.on>button:first-child{padding-bottom:26px}.pc.busy b{opacity:.6}
+.ped{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:3;border:0;background:none;color:#ffe9bd;font:13px/1.2 var(--text);text-decoration:underline;padding:4px 8px;white-space:nowrap;text-shadow:0 1px 4px #000}
+.pc.new .plus{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:700 40px/1 var(--disp);color:#ffcb62;background:#ffffff14;box-shadow:inset 0 0 0 2px #ffcb6299;margin-bottom:34px}
+.no3d .p3:not(.plus)::before{content:attr(data-i);display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#2a5a70;font:700 44px/1 var(--disp);margin-bottom:16px}
+.pc .fc{--f:84px;margin-bottom:16px}
+.wstage{display:none;position:relative;height:clamp(196px,31vh,290px);margin:0 -16px;border-radius:0;overflow:hidden;background:radial-gradient(70% 60% at 50% 88%,rgba(var(--tcr),.75),rgba(var(--tcr),0) 75%)}
+.wstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:radial-gradient(60% 100% at 50% 100%,#ffffffd0,#ffffff00 75%);z-index:0}
+.wiz[data-step="1"] .wstage,.wiz[data-step="2"] .wstage{display:block}
+.jban{position:absolute!important;top:0!important;left:16px;right:16px;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;text-align:center;z-index:2}
+.jban .nm{display:inline-block;font:700 calc(clamp(24px,7.4vw,36px)*var(--n,1))/1.1 var(--disp);text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #0006,0 6px 18px #000b;padding:5px 16px 6px;border-radius:14px;background:rgba(var(--tcr),.9);box-shadow:0 8px 20px -6px #000c,inset 0 1px 0 #ffffff66;transform:rotate(-1.2deg)}
+.jnm{display:grid;grid-template-columns:1fr 58px;gap:10px}.dice{border:0;border-radius:16px;background:linear-gradient(#ffd77d,#f2a928);font-size:30px;box-shadow:0 5px 0 #a8650e,0 12px 20px -6px #000a;min-height:54px}.dice:active{transform:translateY(4px);box-shadow:0 1px 0 #a8650e}
+.jgo #jskip{display:block;margin:10px auto 0;font-size:15px}.jgo #jskip[hidden]{display:none}.jgo .btn.off{--b:#56646c;opacity:.85}.jgo .btn.go{--b:#2f9a3a;animation:bgo 1.4s ease-in-out infinite}@keyframes bgo{50%{transform:scale(1.025)}}
+#bye{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(90% 60% at 50% 60%,rgb(var(--tcr)),#07151c 85%);animation:tkin .25s;transition:opacity .4s;overflow:hidden}#bye.out{opacity:0}
+.byes{position:relative;width:100%;height:min(46vh,420px)}#bye h2{font-size:clamp(34px,10vw,60px);margin:14px 16px 0;text-shadow:0 4px 0 #0004,0 10px 24px #0008}#bye p{font:26px/1.2 var(--hand);color:#ffe9b8;margin:10px 16px 0}
+body.editing{overflow:hidden}
+#ed{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;display:grid;grid-template-rows:minmax(180px,42%) minmax(0,1fr);background:radial-gradient(90% 46% at 50% 26%,#2b6a83,#0a1d27 80%);animation:tkin .2s}
+.edst{position:relative;touch-action:none;cursor:grab;overflow:hidden}
+.edp{display:flex;flex-direction:column;min-height:0;background:#0b1d27f2;border-radius:24px 24px 0 0;box-shadow:0 -14px 40px #000a;padding:14px 14px calc(12px + env(safe-area-inset-bottom,0px));max-width:640px;width:100%;margin:0 auto}
+.edh{display:grid;grid-template-columns:1fr 58px;gap:10px}.edh input{font-size:20px}.edh input.ask{animation:edask .5s}@keyframes edask{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.edt{display:flex;gap:6px;overflow-x:auto;margin:12px -14px 0;padding:0 14px 8px;scrollbar-width:none;flex:none}.edt::-webkit-scrollbar{display:none}
+.edt button{flex:none;border:0;border-radius:12px;background:#ffffff14;color:#dce8ee;font:600 16px var(--disp);text-transform:uppercase;padding:9px 14px;min-height:42px}.edt .on{background:#ffcb62;color:#241500}
+.edo{flex:1;overflow-y:auto;padding:2px 0 10px;min-height:0}.edo h4{font:600 14px var(--disp);text-transform:uppercase;letter-spacing:.05em;color:#9fb6c1;margin:10px 0 7px}
+.chs{display:flex;flex-wrap:wrap;gap:8px}.chs button{border:0;border-radius:12px;background:#ffffff14;color:#fff;font:600 16px var(--text);padding:10px 14px;min-height:44px}.chs .on{background:#fff;color:#0c1b22}
+.sws{display:flex;flex-wrap:wrap;gap:11px}.sws button{width:46px;height:46px;border-radius:50%;border:0;background:radial-gradient(circle at 34% 28%,#ffffff70,#fff0 42%),var(--c);box-shadow:0 3px 8px #000a,inset 0 -5px 9px #0004}.sws .on{box-shadow:0 0 0 3px #0b1d27,0 0 0 6px #ffcb62}
+.edb{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;padding-top:10px;flex:none}.edb .btn{min-height:56px;--b:#2f9a3a}.edb .ghost{--b:#33454f}
+@media (min-width:760px){#ed{grid-template-rows:none;grid-template-columns:1fr minmax(380px,46%)}.edp{border-radius:24px 0 0 24px;margin:0;max-width:none}.cast{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.lks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+body[data-v=join] header.top{display:none}body[data-v=join] #app{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.wiz .baubs{grid-template-columns:repeat(4,1fr)}.wiz .baubs img{height:auto!important;width:100%;max-width:92px;aspect-ratio:200/230;object-fit:contain}
 </style>
 </head><body>
 <div id="sky" aria-hidden="true"><div class="snow"><b style="--x:45.2%;--s:4.2px;--o:0.86;--d:7.3s;--dl:-5.1s;--dx:7px"></b><b style="--x:19.0%;--s:5.2px;--o:0.64;--d:8.1s;--dl:-1.9s;--dx:-2px"></b><b style="--x:30.3%;--s:2.4px;--o:0.80;--d:8.5s;--dl:-0.4s;--dx:-5px"></b><b style="--x:96.5%;--s:4.6px;--o:0.71;--d:5.8s;--dl:-0.2s;--dx:3px"></b><b style="--x:6.3%;--s:2.1px;--o:0.84;--d:8.0s;--dl:-7.8s;--dx:-10px"></b><b style="--x:44.1%;--s:5.4px;--o:0.66;--d:8.2s;--dl:-5.0s;--dx:12px"></b><b style="--x:8.5%;--s:4.6px;--o:0.60;--d:7.8s;--dl:-9.3s;--dx:-25px"></b><b style="--x:70.8%;--s:3.3px;--o:0.51;--d:6.4s;--dl:-0.7s;--dx:19px"></b><b style="--x:10.8%;--s:2.4px;--o:0.55;--d:5.3s;--dl:-0.2s;--dx:13px"></b><b style="--x:0.1%;--s:2.8px;--o:0.86;--d:7.3s;--dl:-9.8s;--dx:-5px"></b><b style="--x:42.0%;--s:4.3px;--o:0.50;--d:8.4s;--dl:-3.4s;--dx:-11px"></b><b style="--x:33.3%;--s:5.9px;--o:0.78;--d:5.6s;--dl:-2.5s;--dx:-24px"></b><b style="--x:1.1%;--s:3.9px;--o:0.64;--d:8.4s;--dl:-1.9s;--dx:2px"></b><b style="--x:19.1%;--s:4.9px;--o:0.47;--d:8.2s;--dl:-1.2s;--dx:-4px"></b><b style="--x:99.0%;--s:2.0px;--o:0.83;--d:9.9s;--dl:-5.9s;--dx:26px"></b><b style="--x:2.0%;--s:2.7px;--o:0.90;--d:8.0s;--dl:-5.8s;--dx:-28px"></b></div></div>
@@ -1030,7 +1079,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261223-10";
+const BUILD="20261223-11";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"../voices/";
@@ -1617,14 +1666,7 @@ Object.assign(VIEWS,{
     <input id="gcode" maxlength="24" placeholder="Family code" required autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.1em">
     <button class="btn red" style="width:100%;margin-top:16px;min-height:60px;font-size:25px">Let me in</button></form>
     <p class="mute" style="margin:18px 0 0;text-align:center">Running the game? <button class="linkb" data-act="qmsign">Question master sign-in</button></p></div></section>`,
-  join:()=>`<form id="joinf" class="join" autocomplete="off"><h2>Your team</h2>
-    <div class="jprev" id="jprev"><div class="row"><span id="jfaces"></span><div><div class="nm" id="jname">Your team name</div><small id="jsub">This is how you'll look on the TV</small></div></div></div>
-    <div class="jstep" id="jpplw" hidden><h3>Who's playing? <small>tap everyone on your team</small></h3>${pplGrid("jppl")}</div>
-    <div class="jstep"><label for="tname">Team name</label><input id="tname" maxlength="24" placeholder="The Sprockers" required autocomplete="off"><p class="mute" id="jteams" style="margin:8px 0 0" hidden></p></div>
-    <div class="jstep"><h3>Colour</h3><div class="baubs" role="radiogroup" aria-label="Team colour">${TEAMCOL.map((c,i)=>`<label><input type="radio" name="tc" value="${i}" ${i?"":"checked"}><img src="ui/bauble-${i}.webp" alt="" width="200" height="230"><span>${COLN[i]}</span></label>`).join("")}</div><p class="mute" id="jcols" style="margin:8px 0 0" hidden></p></div>
-    <div class="jstep"><h3>Your LINKEE voice <small>tap one to hear it</small></h3>${voiceGrid("join")}</div>
-    <div class="jstep"><h3>Team photo <small>optional, for anyone who isn't above</small></h3>${picBtn("join")}</div>
-    <div class="jgo"><button class="btn">Join the game</button></div></form>`,
+  join:()=>joinView(),
   team:()=>`<div class="tm"><div class="thead"><span id="tfaces"></span><div class="nm">${esc(me?.name)}</div><button class="linkb" data-act="change">Change</button></div>
     <nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
@@ -1652,8 +1694,8 @@ Object.assign(VIEWS,{
         <div class="btns"><button class="btn" id="mkgo">Write the card</button></div>
       </form><p class="mute" id="mkmsg" aria-live="polite" style="margin:10px 0 0"></p><div id="mkout" class="mkout"></div></details>
     <details class="panel"><summary>Cards <small id="ccount"></small></summary><div id="cdeck"></div><div id="clist"></div></details>
-    <details class="panel" id="facep"><summary>Faces <small id="facec"></small></summary><p class="mute" style="margin:0 0 12px">These are the people teams can pick from. Each one gets a snow globe on the TV. Only phones with the family code can see them.</p><div class="facel" id="facel"></div>
-      <div class="btns"><label class="btn small" for="facef" style="display:grid;place-items:center">Add the faces file</label><label class="btn small ghost" for="facep1" style="display:grid;place-items:center">Add someone from a photo</label></div><input type="file" id="facef" class="vh" accept=".json,application/json" tabindex="-1"><input type="file" id="facep1" class="vh" accept="image/*" tabindex="-1"><p class="mute" id="facem" aria-live="polite" style="margin:10px 0 0"></p></details>
+    <details class="panel" id="facep"><summary>People <small id="facec"></small></summary><p class="mute" style="margin:0 0 12px">These are the characters teams can pick from. Anyone can add one, or change how theirs looks, on their own phone. Only phones with the family code can see them.</p><div class="facel" id="facel"></div>
+      <div class="btns"><label class="btn small" for="facef" style="display:grid;place-items:center">Add the people file</label><label class="btn small ghost" for="facep1" style="display:grid;place-items:center">Add someone from a photo</label></div><input type="file" id="facef" class="vh" accept=".json,application/json" tabindex="-1"><input type="file" id="facep1" class="vh" accept="image/*" tabindex="-1"><p class="mute" id="facem" aria-live="polite" style="margin:10px 0 0"></p></details>
     <details class="panel"><summary>Remove a team <small id="tcount"></small></summary><div id="hteams"></div></details>
     <details class="panel" id="codep"><summary>Family code <small id="codecur"></small></summary>
       <p class="mute" style="margin:0 0 10px">Send the family this page's link and the code. Each phone types the code once.</p>
@@ -1673,24 +1715,28 @@ function qrSVG(){let d="";QRM.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==="1")d
 
 /* ---------- people: the family's faces, kept in the game's private database (voices/a_<id>, listed in voices/a_index) ---------- */
 const PPL={},PPLQ={};let pplIds=[],jsel=new Set();
-const okPic=p=>typeof p==="string"&&p.length<420000&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(p),okId=i=>/^[a-z0-9_-]{1,24}$/.test(String(i));
-function loadPeople(){if(!db)return;listen(db.doc("voices/a_index"),s=>{const ids=(s.exists&&Array.isArray(s.data()?.ids)?s.data().ids:[]).map(String).filter(okId).slice(0,40);pplIds=ids;ids.forEach(getPerson);draw()})}
-function getPerson(id,again){if(PPLQ[id]&&!again)return;PPLQ[id]=1;db.doc("voices/a_"+id).get().then(s=>{const d=s.exists?s.data():null;if(d&&okPic(d.pic)){PPL[id]={name:clip(d.name),pic:d.pic,dep:typeof d.dep==="string"&&/^[A-Za-z0-9+/=]+$/.test(d.dep)?d.dep:"",g:(d.g|0)||48};draw()}}).catch(()=>{delete PPLQ[id]})}
+const okPic=p=>typeof p==="string"&&p.length<420000&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(p),okId=i=>/^[a-z0-9_-]{1,24}$/.test(String(i)),okAv=a=>!!a&&typeof a==="object"&&!Array.isArray(a)&&Object.keys(a).length<30&&Object.values(a).every(v=>Number.isInteger(v)&&v>=0&&v<60);
+let pplVer={};
+function loadPeople(){if(!db)return;listen(db.doc("voices/a_index"),s=>{const ids=(s.exists&&Array.isArray(s.data()?.ids)?s.data().ids:[]).map(String).filter(okId).slice(0,40);pplIds=ids;const ver=s.exists&&s.data()?.ver||{};ids.forEach(i=>getPerson(i,PPLQ[i]&&(+ver[i]||0)>(+pplVer[i]||0)));pplVer=ver;draw()})}
+function getPerson(id,again){if(PPLQ[id]&&!again)return;PPLQ[id]=1;db.doc("voices/a_"+id).get().then(s=>{const d=s.exists?s.data():null;if(d&&okAv(d.av)){PPL[id]={name:clip(d.name),av:d.av,pic:"",dep:"",g:0};portrait(id);draw()}else if(d&&okPic(d.pic)){PPL[id]={name:clip(d.name),pic:d.pic,dep:typeof d.dep==="string"&&/^[A-Za-z0-9+/=]+$/.test(d.dep)?d.dep:"",g:(d.g|0)||48};draw()}}).catch(()=>{delete PPLQ[id]})}
 const plOf=id=>{const a=teams[id]?.pl;return Array.isArray(a)?a.map(String).filter(x=>PPL[x]).slice(0,4):[]};
-const faceOf=(p,c)=>`<span class="fc${p.dep?"":" sq"}" style="--c:${c}"><img src="${p.pic}" alt=""></span>`;
+const faceOf=(p,c)=>p.av&&!p.pic?`<span class="fc sq" style="--c:${c}"><b>${esc((p.name[0]||"?").toUpperCase())}</b></span>`:`<span class="fc${p.dep?"":" sq"}" style="--c:${c}"><img src="${p.pic}" alt=""></span>`;
 function faces(id,col){const t=teamOf(id),c=col||tcol(t),p=plOf(id);if(p.length)return`<span class="fcs">${p.map(x=>faceOf(PPL[x],c)).join("")}</span>`;
   return`<span class="fcs"><span class="fc sq" style="--c:${c}">${PICS[id]?`<img src="${PICS[id]}" alt="">`:`<b>${esc((String(t?.name||me?.name||"?").trim()[0]||"?").toUpperCase())}</b>`}</span></span>`}
 function pplHTML(sel){const mine=me?.id||pendingId,busy={};for(const[id,t]of Object.entries(teams))if(id!==mine&&Array.isArray(t?.pl))t.pl.forEach(p=>{busy[p]=clip(t.name)});
   return pplIds.filter(i=>PPL[i]).map(i=>`<button type="button" class="${sel.has(i)?"on":""}${busy[i]&&!sel.has(i)?" busy":""}" data-act="ppl" data-v="${esc(i)}" aria-pressed="${sel.has(i)}" ${busy[i]?`title="Playing for ${esc(busy[i])}"`:""}>${faceOf(PPL[i],"#2a5a70")}<span>${esc(PPL[i].name)}</span></button>`).join("")+`<button type="button" class="add" data-act="ppladd"><span class="fc"><b>+</b></span><span>Someone else</span></button>`}
-function updPeople(){for(const[g,w]of[["#jppl","#jpplw"],["#tppl","#tpplw"]]){const el=$(g);if(!el)continue;const sel=g==="#jppl"?jsel:new Set(plOf(me?.id)),h=pplHTML(sel);$(w).hidden=false;if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}}
-async function savePeople(list){let n=0;for(const p of list){if(!okId(p.id)||!okPic(p.pic))continue;await db.doc("voices/a_"+p.id).set({name:clip(p.name),pic:p.pic,dep:p.dep||"",g:p.g|0,at:Date.now()});PPL[p.id]={name:clip(p.name),pic:p.pic,dep:p.dep||"",g:p.g|0||48};PPLQ[p.id]=1;if(!pplIds.includes(p.id))pplIds.push(p.id);n++}
-  if(n)await db.doc("voices/a_index").set({ids:pplIds,at:Date.now()});draw();return n}
+function updPeople(){for(const[g,w]of[["#tppl","#tpplw"]]){const el=$(g);if(!el)continue;const sel=new Set(plOf(me?.id)),h=pplHTML(sel)+[...sel].filter(i=>PPL[i].av).map(i=>`<button type="button" class="lkb" data-act="pplook" data-v="${esc(i)}">Change ${esc(poss(PPL[i].name))} look</button>`).join("");$(w).hidden=false;if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}}
+async function savePeople(list){const ok=[],now=Date.now(),puts=[];for(const p of list){if(!okId(p.id))continue;const av=okAv(p.av)?p.av:null;if(!av&&!okPic(p.pic))continue;const name=clip(String(p.name||"?")).slice(0,24);
+    puts.push(db.doc("voices/a_"+p.id).set(av?{name,av,at:now}:{name,pic:p.pic,dep:p.dep||"",g:p.g|0,at:now}));PPL[p.id]=av?{name,av,pic:"",dep:"",g:0}:{name,pic:p.pic,dep:p.dep||"",g:p.g|0||48};PPLQ[p.id]=1;pplVer[p.id]=now;if(av)portrait(p.id);if(!pplIds.includes(p.id))pplIds.push(p.id);ok.push(p.id)}
+  if(!ok.length)return 0;draw();await Promise.all(puts);const FV=window.firebase?.firestore?.FieldValue,ver=Object.fromEntries(ok.map(i=>[i,now]));
+  /* two phones can add people at the same moment, so the list is added to, never overwritten */
+  if(FV?.arrayUnion)await db.doc("voices/a_index").set({ids:FV.arrayUnion(...ok),ver,at:now},{merge:true});else await db.doc("voices/a_index").set({ids:pplIds,ver:pplVer,at:now});return ok.length}
 /* a square photo of one person, shrunk on this phone before it's sent */
 async function squarePic(f,size,max){const bm=await createImageBitmap(f),s=Math.min(bm.width,bm.height),c=document.createElement("canvas");let z=size,q=.8,u="";do{c.width=c.height=z;c.getContext("2d").drawImage(bm,(bm.width-s)/2,(bm.height-s)*.35,s,s,0,0,z,z);u=c.toDataURL("image/jpeg",q);if(q>.55)q-=.1;else z=Math.round(z*.85)}while(u.length>max&&z>120);return u}
 async function addPerson(f,forTeam){if(!f)return;const say=t=>{const m=$("#facem");if(m)m.textContent=t;else vnote(t)};try{const name=(await askText("Who's this?","Their name"))||"";if(!name.trim())return;say("Getting the photo ready…");const id="x"+Date.now().toString(36);await savePeople([{id,name:name.trim(),pic:await squarePic(f,420,130000),dep:"",g:0}]);if(forTeam)pickPerson(id);say(name.trim()+" is in.")}catch(e){say("Couldn't use that photo. Try another one.")}}
 /* a small question box, since pages can't always use the browser's own */
 function askText(title,ph){return new Promise(res=>{const d=document.createElement("div");d.className="fxo crx tap";d.style.zIndex=70;d.innerHTML=`<form class="panel" style="width:min(92vw,420px);text-align:left"><h2>${esc(title)}</h2><input maxlength="24" placeholder="${esc(ph)}" style="margin:14px 0"><div class="btns"><button class="btn">Add</button><button type="button" class="btn ghost">Cancel</button></div></form>`;document.body.appendChild(d);const i=d.querySelector("input"),end=v=>{d.remove();res(v)};d.querySelector("form").onsubmit=e=>{e.preventDefault();e.stopPropagation();end(i.value)};d.querySelector(".ghost").onclick=()=>end("");setTimeout(()=>i.focus(),60)})}
-function pickPerson(v){if(built==="join"){jsel.has(v)?jsel.delete(v):jsel.size<4&&jsel.add(v);const n=$("#tname");if(n&&!n.dataset.typed){const a=[...jsel].map(i=>PPL[i]?.name).filter(Boolean);n.value=a.length?(a.length>1?a.slice(0,-1).join(", ")+" & "+a.slice(-1):a[0]).slice(0,24):""}draw();return}
+function pickPerson(v){if(built==="join"){if(jsel.has(v))jsel.delete(v);else if(jsel.size<4){jsel.add(v);const e=document.querySelector(`.pc[data-k="${v}"]`);if(e)e.dataset.at=Date.now();fx("pop")}else{fx("wah");return}if($("#tname")&&!$("#tname").dataset.typed)autoName();draw();return}
   if(!me)return;const s=new Set(plOf(me.id));s.has(v)?s.delete(v):s.size<4&&s.add(v);const pl=[...s];me.pl=pl;LS.set("lk_team",me);if(teams[me.id])teams[me.id].pl=pl;db.doc("teams/"+me.id).update({pl}).catch(()=>{});draw()}
 
 function draw(){
@@ -1708,7 +1754,7 @@ function draw(){
   if(tc!==curTint){curTint=tc;setTint(tc)}
   document.querySelectorAll(".vc.own.pick").forEach(x=>{x.hidden=!!AUD.own});document.querySelectorAll(".vc.own.play").forEach(x=>{x.hidden=!AUD.own});
   if($("#news"))updNews();
-  if($("#card"))updCard();if(vk==="join"||vk==="team")updPeople();if(vk==="join")updJoin();
+  if($("#card"))updCard();document.body.dataset.v=vk;if(vk==="join"||vk==="team")updPeople();if(vk==="join")updJoin();
   if($("#board")){const bd=$("#board"),bh=boardHTML();if(bd.dataset.h!==bh){bd.innerHTML=bh;bd.dataset.h=bh}}
   if(vk==="board"){const ab=$("#ansbar"),bz=G?.buzzer&&live()&&teamOf(G.buzzer);if(ab){ab.hidden=!bz;if(bz){const ah=(PICS[G.buzzer]?`<img class="abav" src="${PICS[G.buzzer]}" alt="">`:"")+`<span>Over to ${esc(bz.name)}…</span>`;if(ab.dataset.h!==ah){ab.innerHTML=ah;ab.dataset.h=ah}ab.style.setProperty("--c",tcol(bz))}}
     $("#board")?.style.setProperty("--n",Math.max(3,teamIds().length));document.querySelector(".tv .tvgrid>section")?.style.setProperty("--n",Math.max(3,teamIds().length));
@@ -1947,16 +1993,26 @@ Object.assign(FX,{
   pop(t){tone(880,t,.08,"sine",.25);tone(1320,t+.05,.12,"sine",.2)}
 });
 /* the TV's sounds: small recordings made for this edition (sfx/*.mp3), decoded once sound is on */
-const SFXN=["whoosh","splat","thunk","bulb","dock","peel","deal","slap","flip","freeze","ice","join","sparkle","crash","bang","burn","firework","fanfare","finale","roll","cheer","tick","pop","chime"],SFXB={};let sfxAsked=false,tenseSrc=null,tenseT=0;
+const SFXN=["whoosh","splat","thunk","bulb","dock","peel","deal","slap","flip","freeze","ice","join","sparkle","crash","bang","burn","firework","fanfare","finale","roll","cheer","tick","pop","chime","bark","bark2","woof","whine","pant","sniff","shake","paw","paw2","snore","leap","land","chomp","bounce","doorbell","step","step2","boo","aww","ooh","sleigh","camera","sneak","fire","party"],SFXB={};let sfxAsked=false,tenseSrc=null,tenseT=0;
 function loadSfx(){if(sfxAsked||!ac)return;sfxAsked=true;SFXN.concat(["tense"]).forEach(n=>{fetch("sfx/"+n+".mp3?v="+BUILD).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,x)=>ac.decodeAudioData(b,y,x))).then(b=>{SFXB[n]=b}).catch(()=>{})})}
-const SFXV={thunk:.5,bulb:.5,slap:.7,whoosh:.55,splat:.8,flip:.5,deal:.55,firework:.55,ice:.5,tick:.4,join:.7,dock:.8,sparkle:.6};
+const SFXV={thunk:.5,bulb:.5,slap:.7,whoosh:.55,splat:.8,flip:.5,deal:.55,firework:.55,ice:.5,tick:.4,join:.7,dock:.8,sparkle:.6,bark:.5,bark2:.45,woof:.55,whine:.35,pant:.25,sniff:.3,shake:.45,paw:.16,paw2:.16,snore:.14,leap:.35,land:.45,chomp:.5,bounce:.5,doorbell:.6,step:.14,step2:.14,boo:.45,aww:.45,ooh:.4,sleigh:.75,camera:.7,sneak:.6,party:.7,fire:.2};
+const SFXR={bark:["bark","bark","bark2","woof"],step:["step","step2"],paw:["paw","paw2"]};
 function playSfx(n,o={}){loadSfx();const b=SFXB[n];if(!ac||ac.state!=="running"||!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=o.r||1;g.gain.value=(o.v??SFXV[n]??.8);s.connect(g).connect(ac.destination);if(o.loop)s.loop=true;s.start();return{s,g}}
 const PENTA=[1,1.122,1.26,1.498,1.682,2];
-function tvSfx(n,o={}){if(n==="beat"){beat(!!o.on);return}try{const m={bulbs:"bulb"}[n]||n,r=m==="bulb"?PENTA[(o.i|0)%6]:m==="thunk"||m==="ice"?1+(Math.random()-.5)*.16:m==="splat"||m==="whoosh"||m==="firework"?1+(Math.random()-.5)*.3:1;if(playSfx(m,{r}))return;const f={whoosh:"whoosh",splat:"splat",bang:"bang",crash:"crash",fanfare:"fanfare",roll:"roll",cheer:"cheer",pop:"pop",chime:"chime",dock:"chime",join:"bells",freeze:"fizzle",finale:"fanfare",fizzle:"fizzle",sparkle:"pop"}[m];if(f)fx(f)}catch(e){}}
+function tvSfx(n,o={}){if(n==="beat"){beat(!!o.on);return}try{const alt=SFXR[n],m=alt?alt[Math.random()*alt.length|0]:{bulbs:"bulb"}[n]||n,r=m==="bulb"?PENTA[(o.i|0)%6]:m==="thunk"||m==="ice"?1+(Math.random()-.5)*.16:m==="splat"||m==="whoosh"||m==="firework"||m==="bounce"?1+(Math.random()-.5)*.3:alt?.94+Math.random()*.12:1;if(playSfx(m,{r,v:o.v===undefined?undefined:(SFXV[m]??.8)*o.v}))return;const f={whoosh:"whoosh",splat:"splat",bang:"bang",crash:"crash",fanfare:"fanfare",roll:"roll",cheer:"cheer",pop:"pop",chime:"chime",dock:"chime",join:"bells",freeze:"fizzle",finale:"fanfare",fizzle:"fizzle",sparkle:"pop"}[m];if(f)fx(f)}catch(e){}}
 /* a quiet ticking heartbeat while somebody's answering */
 function tension(on){clearTimeout(tenseT);if(tenseSrc){try{const x=tenseSrc,t=ac.currentTime;x.g.gain.setTargetAtTime(0,t,.12);setTimeout(()=>{try{x.s.stop()}catch(e){}},600)}catch(e){}tenseSrc=null}if(on)tenseT=setTimeout(()=>{if(G?.buzzer&&live()&&musOn<0)tenseSrc=playSfx("tense",{loop:true,v:.34})||null},2300)}
 /* a heartbeat under "Wait for it…" in quick draw */
 let beatSrc=null;function beat(on){if(beatSrc){try{const x=beatSrc;x.g.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{try{x.s.stop()}catch(e){}},300)}catch(e){}beatSrc=null}if(on)beatSrc=playSfx("tense",{loop:true,v:.5})||null}
+/* the fire, crackling away quietly all the time: one long recording, each go fading into the next so there's never a gap. Quieter
+   during a question, and silent while a music clip or a voice is playing */
+const amb={cur:null,vol:0,t:0};
+function ambientStep(){const b=SFXB.fire,on=built==="board3"&&window.SHOW&&ac&&ac.state==="running"&&!document.hidden&&!calmSnd();loadSfx();
+  const want=!on||!b?0:musOn>=0?0:G&&live()?G.buzzer?.03:.08:!G||G.phase==="lobby"||G.phase==="over"?.24:.13;
+  if(want>0&&b&&(!amb.cur||ac.currentTime>amb.cur.end-1.6)){const s=ac.createBufferSource(),f=ac.createGain();s.buffer=b;if(!amb.g){amb.g=ac.createGain();amb.g.gain.value=0;amb.g.connect(ac.destination)}s.connect(f).connect(amb.g);const t=ac.currentTime,d=b.duration;f.gain.setValueAtTime(0,t);f.gain.linearRampToValueAtTime(1,t+1.4);f.gain.setValueAtTime(1,t+d-1.5);f.gain.linearRampToValueAtTime(0,t+d-.05);s.start();amb.cur={s,end:t+d}}
+  if(amb.g&&amb.vol!==want){amb.vol=want;amb.g.gain.setTargetAtTime(want,ac.currentTime,.5)}}
+setInterval(()=>{try{ambientStep()}catch(e){}},500);
+function calmSnd(){try{return localStorage.getItem("lk_nofire")==="1"}catch(e){return false}}
 
 /* confetti and fireworks on one canvas over the page */
 const PT={c:null,x:null,p:[],raf:0,fw:0};
@@ -2294,13 +2350,13 @@ async function startShow(){if(showSt==="loading"||SHOW)return;showSt="loading";
   try{const m=await import("./show.js?v="+BUILD);if(built!=="board3"){showSt="";return}
     const seenIntro=(()=>{try{return sessionStorage.getItem(NS+"lk_intro3")==="1"}catch(e){return false}})();
     $("#gl").addEventListener("webglcontextlost",e=>{e.preventDefault();showWhy="";if(++glLost>3){showWhy="The 3D picture kept dropping out, so here's the simple scoreboard.";goFlat(false);return}setTimeout(()=>{try{SHOW?.dispose()}catch(e){}SHOW=null;showSt="";built=null;draw()},900)});
-    SHOW=await m.createShow({canvas:$("#gl"),root:$("#tv3"),cardEl:$("#cfront"),art:{icons:ICONS,others},qr:QRM,esc,v:BUILD,calm:calm(),sfx:tvSfx,wag:()=>marley("wag"),intro:!seenIntro,introRows:true,splat:Object.fromEntries(Object.entries(RX).filter(([,v])=>v.sp).map(([k,v])=>[k,v.sp.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')])),onSlow:f=>{showWhy="This screen only managed "+Math.round(f)+" pictures a second, so here's the simple scoreboard.";goFlat(true)},quality:LS.get("lk_q",null)||undefined});
+    const[pm,dm]=await Promise.all(["people","dog"].map(n=>import("./"+n+".js?v="+BUILD).catch(()=>null)));SHOW=await m.createShow({people:pm&&pm.default,dog:dm&&dm.default,canvas:$("#gl"),root:$("#tv3"),cardEl:$("#cfront"),art:{icons:ICONS,others},qr:QRM,esc,v:BUILD,calm:calm(),sfx:tvSfx,wag:()=>marley("wag"),intro:!seenIntro,introRows:true,splat:Object.fromEntries(Object.entries(RX).filter(([,v])=>v.sp).map(([k,v])=>[k,v.sp.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')])),onSlow:f=>{showWhy="This screen only managed "+Math.round(f)+" pictures a second, so here's the simple scoreboard.";goFlat(true)},quality:LS.get("lk_q",null)||undefined});
     try{sessionStorage.setItem(NS+"lk_intro3","1")}catch(e){}showSt="on";window.SHOW=SHOW;$("#tv3l")?.remove();fitKey="";marley("sleep");hung().forEach((id,i)=>{getPic(id)});draw()}
   catch(e){showSt="failed";showWhy="This screen can't show the 3D room, so here's the simple scoreboard.";console.error(e);goFlat(false)}}
 function goFlat(auto){try{SHOW?.dispose()}catch(e){}SHOW=null;showSt="";FLAT=true;if(!auto)LS.set("lk_flat",false);built=null;draw();if(showWhy)note(showWhy)}
 /* pictures the 3D scene needs, decoded once */
 function imgFor(k,src){const e=IMG[k];if(e&&e.src===src)return e.ok?e.img:null;const n=IMG[k]={src,ok:false,img:new Image()};n.img.onload=()=>{n.ok=true;draw()};n.img.src=src;return null}
-function picsOf(id){const p=plOf(id);if(p.length){const l=p.map(x=>{const q=PPL[x],im=imgFor("p:"+x,q.pic);if(!im)return null;if(!q.dep)return{name:q.name,img:im};if(!FIGS[x]||FIGS[x].src!==q.dep){try{const z=Float32Array.from(atob(q.dep),c=>c.charCodeAt(0)/255*.7);FIGS[x]={src:q.dep,geo:z.length>=q.g*q.g?SHOW.figure(z,q.g,q.g):null}}catch(e){FIGS[x]={src:q.dep,geo:null}}}return FIGS[x].geo?{name:q.name,img:im,fig:FIGS[x].geo}:{name:q.name,img:im}});return l.every(Boolean)?l:null}
+function picsOf(id){const p=plOf(id);if(p.length){const l=p.map(x=>{const q=PPL[x];if(q.av)return{name:q.name,av:q.av,k:x+lookKey(q.av)};const im=imgFor("p:"+x,q.pic);if(!im)return null;if(!q.dep)return{name:q.name,img:im};if(!FIGS[x]||FIGS[x].src!==q.dep){try{const z=Float32Array.from(atob(q.dep),c=>c.charCodeAt(0)/255*.7);FIGS[x]={src:q.dep,geo:z.length>=q.g*q.g?SHOW.figure(z,q.g,q.g):null}}catch(e){FIGS[x]={src:q.dep,geo:null}}}return FIGS[x].geo?{name:q.name,img:im,fig:FIGS[x].geo}:{name:q.name,img:im}});return l.every(Boolean)?l:null}
   if(PICS[id]){const im=imgFor("t:"+id,PICS[id]);return im?[{img:im}]:null}return[]}
 const picWas={};
 function tvTags(id){const t=teamOf(id),c=t.c,miss=G?.phase!=="over"&&filled(c)===5?SLOTS.find(s=>!(c[s]>0)):null,a=[];if(miss)a.push({t:"needs "+lname(miss),k:"need"});if(t.pending)a.push({t:"just joined",k:"new"});if(live()&&G.buzzer===id)a.push({t:"LINKEE!",k:"bz"});const qi=(G?.queue||[]).indexOf(id);if(live()&&qi>=0)a.push({t:ord(qi+2)+" in line",k:"q"});if(live()&&(G.out||[]).includes(id))a.push({t:"frozen out",k:"out"});return a.slice(-2)}
@@ -2328,7 +2384,7 @@ function fit3(){const front=$("#cfront");if(!front||!SHOW)return;const h=parseFl
   front.querySelectorAll(".emo").forEach(e=>{e.style.fontSize="";const box=e.closest(".pbm,.pc,.pth");if(!box)return;const w=box.clientWidth-10;let fs=parseFloat(getComputedStyle(e).fontSize)||40;for(let i=0;i<24&&e.scrollWidth>w&&fs>12;i++){fs*=.9;e.style.fontSize=fs.toFixed(1)+"px"}})}
 /* the dog sleeps along the ticker, looks up when someone buzzes and wags when someone wins */
 const MCL={sleep:{f:[0,1,2,1],fps:1.1,loop:1},wake:{f:[0,3,4,5,6,6,6,6,7,7,6,6,8,8,6,5,4,3,0],fps:5,then:"sleep"},wag:{f:[3,4,5,6,9,10,9,10,9,10,9,10,9,10,9,10,9,10,6,5,4,3,0],fps:8,then:"sleep"}};let mar={c:"sleep",i:0,t:0};
-function marley(k){clearTimeout(mar.t);if(calm())k="sleep";mar={c:k,i:0,t:0};$("#mar")?.classList.toggle("zz",k==="sleep");marTick()}
+function marley(k,id){if(SHOW?.dog){SHOW.marley.play(k,id);return}clearTimeout(mar.t);if(calm())k="sleep";mar={c:k,i:0,t:0};$("#mar")?.classList.toggle("zz",k==="sleep");marTick()}
 function marTick(){const el=$("#mar");if(!el)return;const c=MCL[mar.c];if(mar.i>=c.f.length){if(c.loop)mar.i=0;else{marley("sleep");return}}const f=c.f[mar.i++];el.style.backgroundPosition=(f%4)/3*100+"% "+(f/4|0)/2*100+"%";mar.t=setTimeout(marTick,1000/c.fps)}
 let mouseT=0;addEventListener("mousemove",()=>{const t=$("#tv3");if(!t)return;t.classList.add("mouse");clearTimeout(mouseT);mouseT=setTimeout(()=>t.classList.remove("mouse"),2600)});
 const Q3=["auto",0,2,4,6],Q3N=["auto","best","good","light","lightest"];
@@ -2469,6 +2525,86 @@ function hhView(){const D=hhD();if(!D)return null;const g=HHG[D.g],ids=Object.ke
   return{id:D.id,g:D.g,ph:D.ph,r:D.r|0,age:0,n:g.n,s:g.s,seq:D.seq||[],dl:D.dl||[],len:hhLen(D.r|0),step:hhStepMs(D.r|0),showMs:hhShowMs(D.r|0),out:D.out||[],res:D.res||{},rw:D.rw||null,win:D.win||null,l:D.l||null,lname:D.l?lname(D.l):"",winMs:hhWinMs(D),letterMs:hhLetterMs(D),nofaces:ids.filter(id=>!PPL[D.who[id]]),
     ps:ids.map(id=>{const x=hhDu(id,D),t=teamOf(id);return{id,gi:Math.max(0,plOf(id).indexOf(D.who[id])),name:hhName(id,D),team:t.name,col:tcol(t)==="#232323"?"#59656f":tcol(t),rdy:hhRdy(id,D),in:D.ph==="go"&&x&&x.r===D.r&&"v" in x?(x.v===null?-1:x.v):D.in?.[id]&&D.ph==="go"?D.in[id].v:undefined}})}}
 
+/* ---------- the cast: everyone's character, live in 3D on phones ----------
+   people.js builds them. Here: loading it when it's needed, one shared see-through canvas that moves to wherever characters are
+   showing, little portraits for lists, the three steps of joining, and the "change your look" screen. */
+const KIT={p:null,bad:false};
+function kit(){return KIT.p||(KIT.p=(async()=>{const[T,m]=await Promise.all([import("./lib/three-b.js"),import("./people.js?v="+BUILD)]);KIT.T=T;KIT.P=m.default(T);KIT.booth=m.booth;return KIT})().catch(e=>{console.error(e);KIT.bad=true;document.body.classList.add("no3d");throw e}))}
+
+/* one canvas, one graphics context, however many places use it */
+const CAST={B:null,c:null,host:null,ps:new Map(),raf:0,last:0,after:null};
+function castStop(){cancelAnimationFrame(CAST.raf);CAST.raf=0;CAST.host=null;CAST.want=null;CAST.after=null;if(CAST.B){CAST.ps.forEach(p=>CAST.B.remove(p));CAST.ps.clear()}CAST.c?.remove()}
+async function castMount(host,list,after){CAST.want=host;let K;try{K=await kit()}catch(e){return}if(CAST.want!==host||!host.isConnected)return;
+  if(!CAST.B){try{const c=document.createElement("canvas");c.className="castc";c.setAttribute("aria-hidden","true");CAST.B=K.booth(K.T,c);CAST.c=c;c.addEventListener("webglcontextlost",e=>{e.preventDefault();CAST.ps.clear();CAST.B=null;c.remove();setTimeout(draw,400)})}catch(e){KIT.bad=true;document.body.classList.add("no3d");return}}
+  const moved=CAST.host!==host;if(CAST.c.parentNode!==host)host.prepend(CAST.c);CAST.host=host;CAST.after=after||null;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;CAST.B.size(w,h);
+  const seen=new Set();list.forEach((l,i)=>{seen.add(l.k);let p=CAST.ps.get(l.k);if(!p){p=new K.P.Person(l.look,l.col);CAST.B.add(p,l.x,l.y,l.s);p.at={x:l.x,y:l.y,s:l.s};p.pop=moved?-.04*i:0;CAST.ps.set(l.k,p)}p.set(l.look,l.col);p.to={x:l.x,y:l.y,s:l.s};if(moved)p.at={...p.to};p.quiet=!!l.quiet;p.dim=l.dim||1;p.yaw=l.yaw||0;if(l.mode)p.be(l.mode);if(l.act&&p.lastAct!==l.act){p.lastAct=l.act;p.do(l.act.split(":")[0])}});
+  CAST.ps.forEach((p,k)=>{if(!seen.has(k)){CAST.B.remove(p);CAST.ps.delete(k)}});if(!CAST.raf){CAST.last=0;CAST.raf=requestAnimationFrame(castFrame)}}
+function castFrame(t){CAST.raf=0;const B=CAST.B;if(!B||!CAST.host||!CAST.host.isConnected){if(CAST.host)castStop();return}CAST.raf=requestAnimationFrame(castFrame);if(document.hidden)return;const dt=CAST.last?Math.min(.05,(t-CAST.last)/1000):1/60;CAST.last=t;
+  CAST.ps.forEach(p=>{const a=p.at,b=p.to,q=1-Math.exp(-dt*11);a.x+=(b.x-a.x)*q;a.y+=(b.y-a.y)*q;a.s+=(b.s-a.s)*q;p.pop=Math.min(1,(p.pop||0)+dt*2.6);const e=p.pop<=0?0:p.pop>=1?1:1+2.70158*Math.pow(p.pop-1,3)+1.70158*Math.pow(p.pop-1,2);B.put(p,a.x,a.y,Math.max(.001,a.s*(calm()?1:e)));p.g.rotation.y+=(p.yaw-p.g.rotation.y)*q;const u=p.U.uB;u.value+=(p.dim-u.value)*q});
+  CAST.after&&CAST.after(dt);B.step(dt);B.draw()}
+const castDo=(n,only)=>CAST.ps.forEach((p,k)=>{if(!only||only.has(k))p.do(n)});
+addEventListener("resize",()=>{if(CAST.host)setTimeout(()=>{if(built==="join")castJoin();else if($("#ed"))edStage()},80)});
+
+/* portraits: head and shoulders for lists, badges and buzzes, drawn once per look and remembered on this device */
+const lookKey=a=>JSON.stringify(a),POR=LS.get("lk_por2",{});let porQ=new Set(),porT=0;
+function portrait(id){const p=PPL[id];if(!p||!p.av)return;const k=lookKey(p.av);if(POR[k]){p.pic=POR[k];return}porQ.add(id);clearTimeout(porT);porT=setTimeout(porRun,60)}
+async function porRun(){let K;try{K=await kit()}catch(e){return}const ids=[...porQ];porQ=new Set();if(!ids.length)return;let b=null;try{const c=document.createElement("canvas");b=K.booth(K.T,c,{still:true,dpr:1});b.size(232,232);
+    for(const id of ids){const p=PPL[id];if(!p||!p.av)continue;const k=lookKey(p.av);if(!POR[k]){const q=new K.P.Person(p.av,"#e9dfc9");q.blink=1e9;q.gaze.next=1e9;q.fid=1e9;b.add(q,116,452,480);q.shadow.visible=false;for(let i=0;i<20;i++)b.step(1/60);b.draw();POR[k]=c.toDataURL("image/webp",.86);b.remove(q)}p.pic=POR[k]}}catch(e){console.error(e)}finally{b&&b.dispose()}
+  const ks=Object.keys(POR);if(ks.length>40)ks.slice(0,ks.length-40).forEach(k=>delete POR[k]);LS.set("lk_por2",POR);draw()}
+
+/* ---------- joining, in three steps ---------- */
+const JT=[["Who's on this phone?","Tap up to four. You'll play as one team."],["Name your team","And pick your jumpers."],["Your LINKEE shout","The whole room hears this when you buzz."]];
+const FUNNY=["The Sprout Squad","Team Tinsel","The Elf Assessment","The Cracker Jokers","Ho Ho No","The Brussels Pouts","Jingle Belters","Wreath Havoc","Yule Be Sorry","Up to Snow Good","Fleece Navidad","The Stuffing Crew","Pigs in Blankets","Deck the Brains","The Pudding Club","Santa's Swots","Snow Clue","Sleigh Another Day","The Bah Humbugs","Quiz-mas Crackers","Gravy Train","Elfin Marvellous","Tinsel Town Tigers","The Bauble Heads"];
+let jstep=0,jact=0;
+function joinView(){return`<form id="joinf" class="join wiz" autocomplete="off" data-step="${jstep}"><div class="wtop"><button type="button" class="wback" data-act="jback" aria-label="Back">‹</button><div><h2 id="wh"></h2><p id="ws"></p></div><div class="wdots" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <div class="wstage" id="jstage"><div class="jban" id="jprev"><span class="nm" id="jname"></span></div></div>
+    <div class="wp" data-p="0"><div class="cast" id="jppl"></div></div>
+    <div class="wp" data-p="1"><div class="jstep"><label for="tname">Team name</label><div class="jnm"><input id="tname" maxlength="24" placeholder="The Sprockers" autocomplete="off"><button type="button" class="dice" data-act="jfun" aria-label="Give us a funny name">🎲</button></div><p class="mute" id="jteams" style="margin:8px 0 0" hidden></p></div>
+      <div class="jstep"><h3>Jumper colour</h3><div class="baubs" role="radiogroup" aria-label="Team colour">${TEAMCOL.map((c,i)=>`<label><input type="radio" name="tc" value="${i}" ${i?"":"checked"}><img src="ui/bauble-${i}.webp" alt="" width="200" height="230"><span>${COLN[i]}</span></label>`).join("")}</div><p class="mute" id="jcols" style="margin:8px 0 0" hidden></p></div></div>
+    <div class="wp" data-p="2"><div class="jstep">${voiceGrid("join")}</div></div>
+    <div class="jgo"><button type="button" class="btn" id="jnext" data-act="jnext">Next</button><button type="button" class="linkb" id="jskip" data-act="jskip">Carry on without a character</button></div></form>`}
+/* who can be picked, as a line-up. The canvas sits behind these buttons */
+function castHTML(sel,mine){const busy={};for(const[id,t]of Object.entries(teams))if(id!==mine&&Array.isArray(t?.pl))t.pl.forEach(p=>{busy[p]=clip(t.name)});
+  return pplIds.filter(i=>PPL[i]).map(i=>{const p=PPL[i],on=sel.has(i),b=busy[i]&&!on;return`<div class="pc${on?" on":""}${b?" busy":""}" data-k="${esc(i)}"><button type="button" data-act="ppl" data-v="${esc(i)}" aria-pressed="${on}">${p.av?`<span class="p3" data-i="${esc((p.name[0]||"?").toUpperCase())}"></span>`:faceOf(p,"#2a5a70")}<b>${esc(p.name)}</b>${b?`<small>${esc(busy[i])}</small>`:""}</button>${on&&p.av?`<button type="button" class="ped" data-act="pplook" data-v="${esc(i)}">Change look</button>`:""}</div>`}).join("")+`<div class="pc new"><button type="button" data-act="pplnew"><span class="p3 plus">+</span><b>${pplIds.length?"Someone new":"Make your person"}</b></button></div>`}
+function castList(host,sel,col){const hr=host.getBoundingClientRect();return[...host.querySelectorAll(".pc[data-k]")].map(e=>{const id=e.dataset.k,p=PPL[id];if(!p?.av)return null;const r=e.getBoundingClientRect(),on=sel.has(id),b=e.classList.contains("busy"),h=Math.min(r.height-(on?50:44),(r.width+26)*1.28);return{k:id,look:p.av,col:on?col:"#8d98a3",x:r.left-hr.left+r.width/2,y:r.top-hr.top+r.height-(on?56:42),s:h*(on?1.03:.94),dim:b?.42:on?1.06:.86,quiet:b,act:on?"cheer:"+(e.dataset.at||0):""}}).filter(Boolean)}
+/* the chosen ones, side by side */
+function rowList(host,ids,col,{mode="",act="",top=0,foot=14}={}){const w=host.clientWidth,h=host.clientHeight,l=ids.filter(i=>PPL[i]?.av),n=l.length||1,s=Math.min((h-top-foot)*.94,w/(n+.25)*1.75),gap=Math.min(w/(n+.35),s*.66);return l.map((id,i)=>({k:id,look:PPL[id].av,col,x:w/2+(i-(n-1)/2)*gap,y:h-foot-(i%2)*4,s,yaw:(i-(n-1)/2)*-.10,mode,act}))}
+const jcol=()=>TEAMCOL[+(document.querySelector("#joinf input[name=tc]:checked")?.value||0)];
+function castJoin(){if(built!=="join")return;const c=jcol(),el=jstep===0?$("#jppl"):$("#jstage");if(!el)return;castMount(el,jstep===0?castList(el,jsel,c):rowList(el,[...jsel],c,{top:jstep===1?54:46,act:jact?["","cheer","shout"][jstep]+":"+jact:""}))}
+function updJoin(){const f=$("#joinf");if(!f)return;f.dataset.step=jstep;const[h,s]=JT[jstep],set=(q,t)=>{const e=$(q);if(e&&e.textContent!==t)e.textContent=t};set("#wh",h);set("#ws",s);document.querySelectorAll(".wdots i").forEach((d,i)=>d.className=i===jstep?"on":i<jstep?"done":"");
+  const g=$("#jppl"),mine=me?.id||pendingId,k=castHTML(jsel,mine);if(g.dataset.h!==k){const top=scrollY;g.querySelectorAll(".pc,.none").forEach(e=>e.remove());g.insertAdjacentHTML("beforeend",k);g.dataset.h=k;scrollTo(0,top)}
+  const n=$("#tname"),nm=n.value.trim();set("#jname",nm||"Your team name");$("#jprev").style.setProperty("--n",nm.length>14?.8:1);
+  const b=$("#jnext"),names=[...jsel].map(i=>PPL[i]?.name).filter(Boolean),t=jstep===0?names.length?"Next":"Who's playing?":jstep===1?"Next":"Join the game";set("#jnext",t);b.classList.toggle("off",jstep===0&&!names.length||jstep===1&&!nm);$("#jskip").hidden=jstep!==0||names.length>0;b.classList.toggle("go",jstep===2);
+  const sig=[jstep,g.dataset.h.length,[...jsel].join(),jcol(),jact,innerWidth,Object.values(PPL).filter(p=>p.av).length,document.fonts?.status].join("|");if(f.dataset.sig!==sig||CAST.host?.isConnected!==true){f.dataset.sig=sig;requestAnimationFrame(castJoin)}}
+function jgoto(i){jstep=Math.max(0,Math.min(2,i));jact=Date.now();const n=$("#tname");if(jstep===1&&n&&!n.dataset.typed)autoName();scrollTo(0,0);draw();fx("pop")}
+function autoName(){const n=$("#tname");if(!n)return;const a=[...jsel].map(i=>PPL[i]?.name).filter(Boolean);n.value=a.length?(a.length>1?a.slice(0,-1).join(", ")+" & "+a.slice(-1):a[0]).slice(0,24):""}
+/* they wave, walk off the side of the phone, and turn up in the room on the TV */
+function joinBye(ids,name,col){if(calm()||KIT.bad||!ids.some(i=>PPL[i]?.av))return;const o=document.createElement("div");o.id="bye";o.style.setProperty("--tcr",rcr({col:TEAMCOL.indexOf(col)}));o.innerHTML=`<div class="byes"></div><h2>${esc(name)}</h2><p>You're in! Look at the TV…</p>`;document.body.appendChild(o);let t=0,go=false;const host=o.querySelector(".byes");
+  castMount(host,rowList(host,ids,col,{act:"wave:"+Date.now()}),dt=>{t+=dt;if(t>1.25){if(!go){go=true;fx("whoosh");CAST.ps.forEach(p=>{p.be("walk");p.yaw=1.25;p.act=null})}CAST.ps.forEach(p=>{p.to.x+=dt*250;p.at.x=p.to.x})}});setTimeout(()=>o.classList.add("out"),3000);setTimeout(()=>{if(CAST.host===host)castStop();o.remove();draw()},3400)}
+
+/* ---------- change your look ---------- */
+let ED=null;
+const EDT=[["h","Hair",[["h",0],["hc",1]]],["s","Skin",[["s",1]]],["e","Eyes",[["e",1],["l",0],["b",0]]],["g","Glasses",[["g",0],["gc",1]]],["f","Beard",[["f",0]]],["t","Hats",[["t",0],["tc",1]]],["j","Jumper",[["j",0]]],["x","Extras",[["x",0],["tc",1]]],["m","Face",[["m",0],["n",0]]],["z","Shape",[["z",0],["w",0]]]];
+const EDN={h:"Style",hc:"Colour",s:"",e:"Colour",l:"Lashes",b:"Eyebrows",g:"Frames",gc:"Colour",f:"",t:"Hat",tc:"Colour",j:"Pattern",x:"Extras",m:"Smile",n:"Nose",z:"Height",w:"Build"};
+async function edOpen(id,forTeam){let K;try{K=await kit()}catch(e){vnote("This phone can't show the characters.");return}const p=id&&PPL[id];ED={id:id||"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fresh:!p,team:!!forTeam,av:K.P.clean(p?.av||K.P.random()),tab:"h",yaw:0};$("#ed")?.remove();const o=document.createElement("div");o.id="ed";o.innerHTML=`<div class="edst" id="edst"></div><div class="edp"><div class="edh"><input id="edn" maxlength="16" placeholder="Their name" autocomplete="off" value="${esc(p?.name||"")}" aria-label="Name"><button type="button" class="dice" data-act="edrnd" aria-label="Surprise me">🎲</button></div><div class="edt" id="edt"></div><div class="edo" id="edo"></div><div class="edb"><button type="button" class="btn ghost" data-act="edx">Cancel</button><button type="button" class="btn" data-act="edsave">Save</button></div></div>`;document.body.appendChild(o);document.body.classList.add("editing");
+  const st=o.querySelector("#edst");let d=null;st.addEventListener("pointerdown",e=>{d={x:e.clientX,y:ED.yaw};try{st.setPointerCapture(e.pointerId)}catch(q){}});st.addEventListener("pointermove",e=>{if(d){ED.yaw=d.y+(e.clientX-d.x)*.012;edStage()}});st.addEventListener("pointerup",e=>{if(d&&Math.abs(e.clientX-d.x)<5)castDo(["wave","jump","laugh","cheer"][Math.random()*4|0]);d=null});edDraw();if(!p)setTimeout(()=>$("#edn")?.focus(),350)}
+function edStage(act){const h=$("#edst");if(!h||!ED)return;const w=h.clientWidth,q=h.clientHeight;castMount(h,[{k:"ed",look:ED.av,col:built==="join"?jcol():tcol(me),x:w/2,y:q-22,s:Math.min(q-44,w*1.35),yaw:ED.yaw,act:act?act+":"+Date.now():""}])}
+function edDraw(act){const P=KIT.P,a=ED.av;$("#edt").innerHTML=EDT.map(([k,n])=>`<button type="button" class="${k===ED.tab?"on":""}" data-act="edtab" data-v="${k}">${n}</button>`).join("");const cols={hc:P.HAIRC,s:P.SKIN,e:P.EYEC,gc:P.FRAME,tc:P.TINT},g=EDT.find(t=>t[0]===ED.tab)[2];
+  $("#edo").innerHTML=g.map(([k,sw])=>{if(k==="gc"&&!a.g||k==="tc"&&(ED.tab==="t"?!(a.t===2||a.t===3||a.t===5):!(a.x===1||a.x===2||a.x===5)))return"";const n=P.LIM[k],lab=k==="l"?["No lashes","Lashes"]:P.LIST[k];return(EDN[k]?`<h4>${EDN[k]}</h4>`:"")+`<div class="${sw?"sws":"chs"}">${Array.from({length:n},(_,i)=>sw?`<button type="button" class="${a[k]===i?"on":""}" style="--c:${cols[k][i]}" data-act="edset" data-v="${k}:${i}" aria-label="${EDN[k]||"Skin"} ${i+1}" aria-pressed="${a[k]===i}"></button>`:`<button type="button" class="${a[k]===i?"on":""}" data-act="edset" data-v="${k}:${i}" aria-pressed="${a[k]===i}">${lab[i]}</button>`).join("")}</div>`}).join("");edStage(act)}
+function edClose(){$("#ed")?.remove();document.body.classList.remove("editing");ED=null;castStop();const f=$("#joinf");if(f)f.dataset.sig="";draw()}
+
+/* buttons that belong to all this. Returns true when it's dealt with */
+function castClick(a,v){switch(a){
+  case"jback":if(jstep)jgoto(jstep-1);else{role=null;LS.set("lk_role",null);jsel.clear();castStop();draw()}return true;
+  case"jnext":if($("#jnext").classList.contains("off")){fx("wah");if(jstep===1)$("#tname").focus();return true}if(jstep<2)jgoto(jstep+1);else $("#joinf").requestSubmit();return true;
+  case"jskip":jgoto(1);setTimeout(()=>$("#tname")?.focus(),60);return true;
+  case"jfun":{const n=$("#tname"),l=FUNNY.filter(x=>x!==n.value&&!Object.values(teams).some(t=>norm(t?.name)===norm(x)));n.value=l[Math.random()*l.length|0];n.dataset.typed="1";jact=Date.now();draw();fx("pop");return true}
+  case"pplnew":edOpen(null,true);return true;case"pplook":edOpen(v);return true;
+  case"edtab":ED.tab=v;edDraw();return true;case"edset":{const[k,i]=v.split(":");ED.av={...ED.av,[k]:+i};edDraw(k==="t"||k==="j"?"spin":"");fx("pop");return true}
+  case"edrnd":ED.av=KIT.P.random();edDraw("spin");fx("pop");return true;case"edx":edClose();return true;
+  case"edsave":{const n=$("#edn"),name=clip(n.value.trim()).slice(0,16);if(!name){n.focus();n.classList.add("ask");fx("wah");setTimeout(()=>n.classList.remove("ask"),700);return true}const{id,av,fresh,team}=ED;savePeople([{id,name,av}]).catch(()=>note("That didn't save. Try again."));if(fresh&&team){if(built==="join"){if(jsel.size<4)jsel.add(id)}else pickPerson(id)}edClose();return true}}
+  return false}
+
 function tradeHTML(){
   const t=me&&G?.teams?.[me.id];
   if(!t)return`<p class="mute">Win a letter you already have and it becomes a spare. Spares let you swap or steal.</p>`;
@@ -2592,7 +2728,6 @@ function updWin(){
 }
 
 
-function updJoin(){const p=$("#jprev");if(!p)return;const c=TEAMCOL[+(document.querySelector("#joinf input[name=tc]:checked")?.value||0)],sel=[...jsel].filter(i=>PPL[i]),mine=pendingId,h=sel.length?`<span class="fcs">${sel.map(i=>faceOf(PPL[i],c)).join("")}</span>`:`<span class="fcs"><span class="fc sq" style="--c:${c}">${mine&&PICS[mine]?`<img src="${PICS[mine]}" alt="">`:`<b>${esc((($("#tname").value||"?").trim()[0]||"?").toUpperCase())}</b>`}</span></span>`,f=$("#jfaces");if(f.dataset.h!==h){f.innerHTML=h;f.dataset.h=h}const nm=$("#tname").value.trim()||"Your team name";if($("#jname").textContent!==nm)$("#jname").textContent=nm}
 /* what each game event looks like in the 3D room. Returns true when it's been dealt with. */
 function tvEv(e){if(!SHOW)return true;if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.deal&&e.dk!==G.deal)return true;const t=teamOf(e.id),nm=t?.name||"A team";
   switch(e.k){
@@ -2625,11 +2760,11 @@ app.addEventListener("submit",async e=>{
     /* the same team name on another phone or browser carries on as that team, letters, voice and all */
     const same=Object.entries(teams).find(([,t])=>norm(t?.name)&&norm(t.name)===norm(name));
     if(same){const[sid,st]=same;me={id:sid,name:clip(st.name),col:st.col|0,voice:st.voice||voice};voice=me.voice;LS.set("lk_voice",voice);LS.set("lk_team",me);
-      ownTried=false;loadOwn();note("This phone is now playing for "+me.name+".");draw();return}
+      ownTried=false;loadOwn();note("This phone is now playing for "+me.name+".");jstep=0;draw();return}
     const ct=colTaken(col);if(ct&&TEAMCOL.some((_,i)=>!colTaken(i))){const j=$("#jcols");if(j){j.textContent=COLN[col]+" is taken by "+ct.name+". Pick another colour.";j.dataset.msg="1";j.hidden=false;setTimeout(()=>{delete j.dataset.msg;draw()},4000)}return}
     const tk=takenBy(voice);if(tk){vnote(VOICES.find(x=>x.id===voice)?.name+" is taken by "+tk.name+". Pick another voice.");return}
     /* this phone is the new team straight away, so its own entry never shows as someone else's (the save can take a while on poor signal) */
-    const id=getTid(),now=Date.now();me={id,name,col,voice,...(jsel.size?{pl:[...jsel]}:{})};teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,...(jsel.size?{pl:[...jsel]}:{})};LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw();
+    const id=getTid(),now=Date.now();me={id,name,col,voice,...(jsel.size?{pl:[...jsel]}:{})};teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,...(jsel.size?{pl:[...jsel]}:{})};LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw();joinBye([...jsel],name,TEAMCOL[col]);jstep=0;
     try{await db.doc("teams/"+id).set({name,col,voice,vat:now,cat:now,at:now,...(pendingPicAt&&PICS[id]?{picAt:pendingPicAt}:{}),...(jsel.size?{pl:[...jsel]}:{})})}
     catch(err){if(me?.id===id){me=null;LS.set("lk_team",null)}note(err?.code==="permission-denied"?"This phone isn't let in any more. Reload the page and type the family code.":"Couldn't join. Try again.");draw()}
   }
@@ -2639,12 +2774,13 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;
   if(b.dataset.arm){const k=b.dataset.act+"|"+(b.dataset.v||"");if(!(armK&&armK.k===k&&Date.now()<armK.until)){armK={k,until:Date.now()+3000};showArm();setTimeout(()=>{if(armK&&armK.k===k&&Date.now()>=armK.until)armK=null;showArm()},3050);return}armK=null;showArm()}
   const act=b.dataset.act,v=b.dataset.v;
+  if(castClick(act,v))return;
   switch(act){
     case"role":role=v;LS.set("lk_role",role);if(v==="board"&&LS.get("lk_flat",false)){LS.set("lk_flat",false);location.reload();return}if(role==="host")hostSubs();if(role==="board"&&started)subBuzzes();break;
     case"change":role=null;LS.set("lk_role",null);break;
     case"tab":tab=v;LS.set("lk_tab",tab);break;
     case"voice":{const tk=takenBy(v);if(tk){vnote((VOICES.find(x=>x.id===v)?.name||"That voice")+" is taken by "+tk.name+". Pick another.");return}
-      voice=v;LS.set("lk_voice",voice);shout(v);vnote("");
+      voice=v;LS.set("lk_voice",voice);shout(v);if(built==="join")castDo("shout");vnote("");
       if(me&&built==="team"){me.voice=v;LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:v,vat:Date.now()}).catch(()=>{})}break}
     case"grabclip":grabClip();return;
     case"ownpick":{const fi=b.closest("form,section")?.querySelector(".ownfile")||document.querySelector(".ownfile");if(fi)fi.click();return}

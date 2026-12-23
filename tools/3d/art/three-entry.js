@@ -1,4 +1,4 @@
-export { Scene, PerspectiveCamera, OrthographicCamera, WebGLRenderer, Group, Object3D, Mesh, InstancedMesh, Points, BufferGeometry, BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute,
+export { SkinnedMesh, Skeleton, Bone, Scene, PerspectiveCamera, OrthographicCamera, WebGLRenderer, Group, Object3D, Mesh, InstancedMesh, Points, BufferGeometry, BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute,
   PlaneGeometry, SphereGeometry, CylinderGeometry, BoxGeometry, LatheGeometry, TorusGeometry, CircleGeometry, RingGeometry, ConeGeometry, IcosahedronGeometry, ExtrudeGeometry, ShapeGeometry, Shape, Path, TubeGeometry, CatmullRomCurve3, QuadraticBezierCurve3, CubicBezierCurve3,
   MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, ShaderMaterial, PointsMaterial,
   Texture, CanvasTexture, DataTexture, TextureLoader, WebGLRenderTarget, PMREMGenerator, SpotLight, PointLight, DirectionalLight, AmbientLight, HemisphereLight,

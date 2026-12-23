@@ -15,7 +15,7 @@ def cut(a,b,new,keep_b=True):
 # ---- head
 r('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">\n','')
 r('<meta name="theme-color" content="#0c1b22">','<meta name="theme-color" content="#07151c">\n<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
-r('</style>\n</head><body>','</style>\n<style>\n'+rd('theme.css').replace("body:not([data-role=flat])","body").replace('body[data-role=board]{overflow:hidden;background:#000}','body.tv3d{overflow:hidden;background:#000}')+rd('theme2.css')+'</style>\n</head><body>')
+r('</style>\n</head><body>','</style>\n<style>\n'+rd('theme.css').replace("body:not([data-role=flat])","body").replace('body[data-role=board]{overflow:hidden;background:#000}','body.tv3d{overflow:hidden;background:#000}')+rd('theme2.css')+rd('cast.css')+'</style>\n</head><body>')
 snow=re.search(r'<div class="snow">(.*?)</div>',s).group(0)
 r('<div id="intro" aria-hidden="true">','<div id="sky" aria-hidden="true">'+snow+'</div>\n<div id="intro" aria-hidden="true">')
 r('try{skip=sessionStorage.getItem("lk_intro")==="1"||matchMedia','try{skip=/[?&]demo/.test(location.search)||/^demo/.test(window.name)||/"board"/.test(localStorage.getItem("lk_role")||"")||sessionStorage.getItem("lk_intro")==="1"||matchMedia')
@@ -36,7 +36,7 @@ cut('const VIEWS={','function draw(){','const VIEWS={\n  board:'+re.search(r'\n 
 r('if(built!==key){built=key;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;app.innerHTML=VIEWS[key]()}',
   'if(key==="board"&&!FLAT&&!okShape())FLAT=true;const vk=key==="board"&&!FLAT?"board3":key;\n  if(built!==vk){if(SHOW&&vk!=="board3"){try{SHOW.dispose()}catch(e){}SHOW=null;showSt=""}built=vk;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;fitKey="";document.body.classList.toggle("tv3d",vk==="board3");document.body.classList.toggle("flatb",vk==="board");document.body.classList.remove("typing","judging");$("#you")?.remove();app.innerHTML=VIEWS[vk]();window.scrollTo(0,0);if(vk==="board3")startShow()}')
 r('$("#who").innerHTML=role&&key!=="gate"?','$("#who").innerHTML=role&&key!=="gate"&&vk!=="board3"?')
-r('  if($("#card"))updCard();','  if($("#card"))updCard();if(vk==="join"||vk==="team")updPeople();if(vk==="join")updJoin();')
+r('  if($("#card"))updCard();','  if($("#card"))updCard();document.body.dataset.v=vk;if(vk==="join"||vk==="team")updPeople();if(vk==="join")updJoin();')
 r('if(key==="board"){const ab=$("#ansbar")','if(vk==="board"){const ab=$("#ansbar")')
 r('  if(key==="board")fitTV();','  if(vk==="board")fitTV();if(vk==="board3"){fit3();syncShow()}keepAwake();')
 r('const fid=key!=="board"&&(G?.phase','const fid=vk!=="board"&&vk!=="board3"&&(G?.phase')
@@ -52,7 +52,7 @@ r('setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},4200);','setTime
 r('''  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}" data-id="${esc(id)}">${opt.bare?"":`<div class="tn" style="--c:${tcol(t)}"><i style="background:${tcol(t)}"></i>${t.hat?HATC:""}${avatar(id)}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${tiles}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;''',
 '''  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}${!opt.bare&&G&&id===G.buzzer&&live()?" ans":""}" data-id="${esc(id)}" style="--rcr:${rcr(t)}">${opt.bare?"":`<div class="tn">${faces(id)}${t.hat?HATC:""}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${opt.adjust?tiles:`<div style="flex:1 1 220px;max-width:${opt.bare?"none":"330px"}">${signHTML(c,{pop,need:miss&&live()&&G.letter===miss?miss:null})}<div class="shelf"></div></div>`}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;''')
 # ---- the old team and question master updaters are replaced
-cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n'+rd('duel.js')+'\n')
+cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n'+rd('duel.js')+'\n'+rd('cast.js')+'\n')
 cut('/* host */\nfunction updHost(){','function listQ(k,i){','')
 # ---- moments: the 3D TV plays its own
 r('  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    overlay("tko"','  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    if(built==="board3"){SHOW?.fire("buzz",{id});marley("wake");tension(true);if(voiceHere())teamVoice(id);else fx("chime");return}\n    overlay("tko"')
@@ -80,6 +80,10 @@ r('  if(e.target.classList?.contains("picfile")){','  if(e.target.classList?.con
 r('app.addEventListener("input",e=>{','app.addEventListener("input",e=>{if(e.target.id==="tname"){e.target.dataset.typed=e.target.value?"1":"";if(!e.target.value)delete e.target.dataset.typed;updJoin()}')
 r('case"role":role=v;LS.set("lk_role",role);','case"role":role=v;LS.set("lk_role",role);if(v==="board"&&LS.get("lk_flat",false)){LS.set("lk_flat",false);location.reload();return}')
 r('board:()=>`<div class="game tv"><div class="news" id="news"></div>','board:()=>`<div class="game tv">${okShape()&&!showWhy?`<div class="b3d"><button class="btn small" data-act="tv3d">Back to the 3D room</button></div>`:""}<div class="news" id="news"></div>')
+r('  switch(act){\n    case"role":','  if(castClick(act,v))return;\n  switch(act){\n    case"role":')
+r('LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw();\n    try{','LS.set("lk_team",me);ownTried=false;loadOwn();note("");draw();joinBye([...jsel],name,TEAMCOL[col]);jstep=0;\n    try{')
+r('note("This phone is now playing for "+me.name+".");draw();return}','note("This phone is now playing for "+me.name+".");jstep=0;draw();return}')
+r('voice=v;LS.set("lk_voice",voice);shout(v);vnote("");','voice=v;LS.set("lk_voice",voice);shout(v);if(built==="join")castDo("shout");vnote("");')
 r('  if(role==="board")subBuzzes();\n','  if(role==="board")subBuzzes();\n  if(window.DEMO)window.__game={get G(){return G},act:(k,v)=>H[k]&&H[k](v),draw,get SHOW(){return SHOW},x:c=>eval(c)};\n')
 # head to head: it can take the place of a deal, no trading during one, and it earns an award
 r('  deal(pick){const ids=Object.keys(cards);','  deal(pick){if(G?.duel){hhGive();G.duel=null}else if(!pick&&hhDue()){hhBegin();return}const ids=Object.keys(cards);')
@@ -93,8 +97,7 @@ r('b=best(s=>s.r||null,(a,c)=>a>c);if(b)A.push(["Card Shark"','b=best(s=>s.hh||n
 r('lim=role==="board"&&live()?6000:15000;','lim=role!=="host"&&hhD()&&!G.duel.given?3500:role==="board"&&live()?6000:15000;')
 r('async function rest(path){','async function rest(path){if(window.DEMO)return null;'); r('async function restSet(path,o){','async function restSet(path,o){if(window.DEMO)throw 0;'); r('async function checkBuzzes(){','async function checkBuzzes(){if(window.DEMO)return;')
 # ---- join preview and TV moments
-r('/* events */\n',r'''function updJoin(){const p=$("#jprev");if(!p)return;const c=TEAMCOL[+(document.querySelector("#joinf input[name=tc]:checked")?.value||0)],sel=[...jsel].filter(i=>PPL[i]),mine=pendingId,h=sel.length?`<span class="fcs">${sel.map(i=>faceOf(PPL[i],c)).join("")}</span>`:`<span class="fcs"><span class="fc sq" style="--c:${c}">${mine&&PICS[mine]?`<img src="${PICS[mine]}" alt="">`:`<b>${esc((($("#tname").value||"?").trim()[0]||"?").toUpperCase())}</b>`}</span></span>`,f=$("#jfaces");if(f.dataset.h!==h){f.innerHTML=h;f.dataset.h=h}const nm=$("#tname").value.trim()||"Your team name";if($("#jname").textContent!==nm)$("#jname").textContent=nm}
-/* what each game event looks like in the 3D room. Returns true when it's been dealt with. */
+r('/* events */\n',r'''/* what each game event looks like in the 3D room. Returns true when it's been dealt with. */
 function tvEv(e){if(!SHOW)return true;if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.deal&&e.dk!==G.deal)return true;const t=teamOf(e.id),nm=t?.name||"A team";
   switch(e.k){
     case"buzz":{if(earlyBz&&earlyBz.deal===(e.dk||G?.deal)&&earlyBz.id===e.id&&earlyBz.slot===(G?.out||[]).length)break;const go=()=>{SHOW?.fire("buzz",{id:e.id});marley("wake");tension(true);if(voiceHere())teamVoice(e.id);else fx("chime")},w=frzUntil-Date.now();if(w>0)setTimeout(()=>{if(G&&G.buzzer===e.id&&live())go()},w);else go();break}

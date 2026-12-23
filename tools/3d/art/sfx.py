@@ -118,4 +118,4 @@ def main():
     for k,(at,g) in enumerate(((0.02,1),(.27,.62),(1.02,1),(1.27,.62))): put(b,sweep(.3,92,44,.075,40),at,g)
     for k in range(4): put(b,modes(.09,1250 if k%2 else 1480,[(1,1,.010),(2.4,.5,.006)]),.02+k*.5,.20)
     save('tense',np.stack([b,b]),trim=False,br='64k')
-main()
+if __name__=='__main__': main()
