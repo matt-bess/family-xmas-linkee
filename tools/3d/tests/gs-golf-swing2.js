@@ -1,0 +1,18 @@
+// crazy golf: the swing sums on their own, with made-up time so a slow computer can't upset them. What a phone would feel, 60 times a second, for all sorts of
+// swings, and how hard each one hits.  LKROOT=/home/claude/try3d node g.mjs gs-golf-swing2.js
+await until(()=>ph(1,()=>__pad.S&&__pad.view==='lobby'),30000,'lobby 1');await until(()=>ph(2,()=>__pad.S&&__pad.view==='lobby'),30000);await tap(2,'.lnk');await tap(1,'[data-f=game][data-v=golf]');if(!await until(()=>tv(()=>!!__tv.E&&__tv.E.id==='golf'),120000,'golf opens'))return;await until(()=>ph(1,()=>!!__pad.XP&&__pad.view==='lobby'),20000);await ph(1,()=>{__pad.me.gput='swing'});await wait(300);await tap(1,'[data-a=start]');
+await until(()=>tv(()=>__tv.E.g._.phase==='aim'),60000,'my go');await until(()=>ph(1,()=>__pad.XP.g._.mode==='aim'),9000);await wait(500);
+const r=await ph(1,()=>{const real=performance.now.bind(performance),P=__pad,b=document.querySelector('#ggr'),c=b.getBoundingClientRect(),D=180/Math.PI,sent=[],N=P.N,own=Object.hasOwn(N,'send'),keep=N.send,shot0=P.S.shot;let T=real();performance.now=()=>T;N.send=m=>{if(m.k==='gp')sent.push(m.p)};
+const o={bubbles:true,cancelable:true,clientX:c.x+c.width/2,clientY:c.y+c.height/2,pointerId:9,pointerType:'touch',isPrimary:true};
+/* any way round the phone's held: ax is the way it turns */const ev=(w,ax)=>window.dispatchEvent(new DeviceMotionEvent('devicemotion',{rotationRate:{beta:w*ax[0]*D,gamma:w*ax[1]*D,alpha:w*ax[2]*D},interval:16}));
+const swing=(name,{amp=.8,back=.7,peak=3.5,ax=[.1,.95,.25],hz=60,shake=0,first=0,let_go=null,wob=0,creep=0})=>{sent.length=0;P.S.shot++;P.S.ph='aim';T+=1000;const dt=1/hz;b.dispatchEvent(new PointerEvent('pointerdown',o));let hit=null;const n=Math.hypot(...ax);ax=ax.map(v=>v/n);
+const step=(w,extra)=>{T+=dt*1000;const a=extra||ax;const q=a.map(v=>v+(Math.sin(T*.021)*wob));ev(w,q);if(sent.length&&hit===null)hit=sent[0]};
+/* hands are never still */for(let t=0;t<shake;t+=dt)step(Math.sin(t*20)*.5,[Math.sin(t*9),Math.cos(t*7),.3]);
+if(creep)for(let t=0;t<1.2;t+=dt)step(creep);
+if(first)for(let t=0;t<.3;t+=dt)step(-first*Math.sin(Math.PI*t/.3));
+/* back: speeds up and slows down */let th=0;for(let t=0;t<back;t+=dt){const w=amp*Math.PI/2/back*Math.sin(Math.PI*t/back);th+=w*dt;step(w)}
+for(let t=0;t<.08;t+=dt)step(0);
+/* and through: quickest where the ball is, then slows down */const top=th;let g=0;while(th>-top*.8&&g++<400&&hit===null){const k=Math.max(0,Math.min(1,(top-th)/top)),w=-Math.max(.35,peak*Math.sin(Math.PI/2*Math.min(1,.12+k)));th+=w*dt;step(w);if(let_go!==null&&th<top*let_go){window.dispatchEvent(new PointerEvent('pointerup',o));if(sent.length)hit=sent[0];break}}
+if(hit===null){for(let t=0;t<.5;t+=dt)step(peak*.3);window.dispatchEvent(new PointerEvent('pointerup',o));if(sent.length)hit=sent[0]+' (late)'}else window.dispatchEvent(new PointerEvent('pointerup',o));return[name,hit]};
+const out=[swing('a tap',{amp:.25,back:.45,peak:.9}),swing('gentle',{amp:.4,back:.5,peak:1.4}),swing('soft',{amp:.55,back:.6,peak:2.2}),swing('normal',{}),swing('firm',{amp:1.1,back:.7,peak:6}),swing('wild',{amp:1.6,back:.6,peak:11}),swing('screen up, flat',{ax:[1,0,0]}),swing('on its edge',{ax:[0,.1,1]}),swing('other way round',{ax:[-.2,-.9,-.3]}),swing('20 a second',{hz:20}),swing('wobbly hands',{wob:.35}),swing('shaky before',{shake:1.2}),swing('waits, drifting',{creep:.06}),swing('goes forward first',{first:1.2}),swing('lets go at the bottom',{let_go:.35}),swing('lets go early, half way',{let_go:.7}),swing('lets go too soon',{let_go:.95})];
+performance.now=real;if(own)N.send=keep;else delete N.send;P.S.shot=shot0;return out});return r;
