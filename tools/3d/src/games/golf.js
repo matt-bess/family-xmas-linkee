@@ -7,7 +7,10 @@ export const BR = .075, CUP = .15, G = 9.81, GR = 7, VMAX = 7.9, STEP = 1 / 240,
 /* how each surface slows a ball: [steady, more the faster it's going] */
 export const GRIP = { felt: [.86, .16], ice: [.34, .05] };
 /* how fast a ball can be going and still drop in, for somebody with lots of help, some, or a little */
-export const HELPG = { easy: { cap: 3.0, see: 2 }, medium: { cap: 2.4, see: 1 }, hard: { cap: 1.9, see: 0 } };
+/* how much help. cap: how fast it can be going and still drop. see: how much of the line shows (2: all the way to where it stops, 1: as far as the
+   first bounce, 0: only a pointer). off: how far from the right way it's facing to begin with, and sway: how much the aim drifts while they line it
+   up, both in radians (Matt, 24 Dec: "still too easy for aiming", "shows you exactly how far it's going even on a little") */
+export const HELPG = { easy: { cap: 3.0, see: 2, off: 0, sway: 0 }, medium: { cap: 2.4, see: 1, off: .17, sway: .022 }, hard: { cap: 1.9, see: 0, off: .40, sway: .062 } };
 export const speedOf = p => .55 + (VMAX - .55) * Math.pow(Math.max(0, Math.min(1, p)), 1.12);
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, TAU = Math.PI * 2;
 
