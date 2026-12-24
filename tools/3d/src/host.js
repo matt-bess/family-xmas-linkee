@@ -24,3 +24,19 @@ function goneTick(){if(!teamsReady||!teamsLive||G.phase==="over")return false;le
   if(!goneAt[id]){goneAt[id]=now;setTimeout(()=>{if(role==="host")hostTick()},2600);continue}
   if(now-goneAt[id]<2500||filled(t.c)||(t.won||[]).length||G.buzzer===id||hhD()&&!G.duel.given&&id in G.duel.who||stD()&&!G.steal.given)continue;
   delete G.teams[id];G.out=(G.out||[]).filter(x=>x!==id);G.queue=(G.queue||[]).filter(x=>x!==id);delete goneAt[id];ch=true}return ch}
+
+/* ---------- Right, pressed by mistake ----------
+   Until the next card's dealt the letter can be taken back, even if it was the one that won the game. The answers are out by then, so nobody
+   else gets a go at that card. */
+{const right=H.right;H.right=()=>{const id=G?.buzzer,t=G?.teams?.[id];if(!t)return;const s=t.st||{};G.oops={id,d:G.deal,r:s.r|0,fast:s.fast??null,fq:s.fq??null,cr:s.cr|0,hat:!!t.hat};right.call(H)}}
+const canOops=()=>{const o=G?.oops;return!!o&&o.d===G.deal&&(G.phase==="won"||G.phase==="over")&&!!G.teams[o.id]&&G.cardWinner===o.id&&!G.duel&&!G.steal};
+const oopsB=()=>canOops()?`<button type="button" class="linkb oops" data-act="oops" data-arm="Tap again to take it back">Not right after all? Take it back</button>`:"";
+/* and Wrong, pressed by mistake: that team can still be given the letter, whatever's happened to the card since */
+{const wrong=H.wrong;H.wrong=()=>{const id=G?.buzzer;if(!G?.teams?.[id])return;G.oopw={id,d:G.deal};wrong.call(H)}}
+const canOopw=()=>{const o=G?.oopw;return!!o&&o.d===G.deal&&(G.phase==="q"||G.phase==="dead")&&!!G.teams[o.id]&&(G.out||[]).includes(o.id)&&!G.duel&&!G.steal};
+const oopwB=()=>canOopw()?`<button type="button" class="linkb oops" data-act="wasright" data-arm="Tap again: ${esc(G.teams[G.oopw.id].name)} got it">Right after all? Give it to ${esc(G.teams[G.oopw.id].name)}</button>`:"";
+/* a game that's been won isn't any more if the winner's lost a letter (that, or Fix letters) */
+function unwin(){const t=G.teams[G.winner];if(G.phase!=="over"||t&&filled(t.c)===6)return false;G.phase="dead";G.winner=G.cardWinner=G.party=null;return true}
+Object.assign(H,{wasright(){if(!canOopw())return;const id=G.oopw.id,s=stOf(G.teams[id]);s.w=Math.max(0,(s.w|0)-1);G.out=G.out.filter(x=>x!==id);G.oopw=null;G.phase="q";G.buzzer=id;G.queue=[];H.right()},
+ oops(){if(!canOops())return;const o=G.oops,t=G.teams[o.id],s=stOf(t);t.c[G.letter]=Math.max(0,(t.c[G.letter]|0)-(G.cr?2:1));t.won=(t.won||[]).filter(w=>w.r!==G.round);s.r=o.r;s.cr=o.cr;for(const k of["fast","fq"])if(o[k]===null)delete s[k];else s[k]=o[k];t.hat=o.hat;
+  G.oops=null;if(G.phase!=="over")G.phase="dead";else unwin();if(G.phase==="dead")G.cardWinner=null;news("Hold on, that wasn't right after all! "+lname(G.letter).replace("the ","The ")+" goes back in the box.");save()}});

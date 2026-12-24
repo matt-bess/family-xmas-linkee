@@ -75,9 +75,10 @@ function updHost(){
       case"back":b=B("flip","Flip the card"+K("Space"),{dis:!cards[G.cardId]});break;
       case"q":b=G.shown<4?B("next","Reveal question "+(G.shown+1)+K("Space")):!G.clue?B("clue","Reveal the clue"+K("Space")):B("dead","Nobody's got it"+K("Space"),{cls:"ghost"});break;
       case"won":case"dead":b=hq?hq.btn:B("deal","Deal the next card"+K("Space"))+(hhCan()&&!(G.duel&&!G.duel.given)?B("duel","Head to head",{cls:"ghost second"}):"");break;
-      case"over":b=G.party?B("start","New game",{cls:"ghost",arm:"Tap again: new game"}):B("party","Winners' party"+K("Space"))+B("start","New game",{cls:"ghost second",arm:"Tap again: new game"});break}}
+      case"over":b=(G.party?B("start","New game",{cls:"ghost",arm:"Tap again: new game"}):B("party","Winners' party"+K("Space"))+B("start","New game",{cls:"ghost second",arm:"Tap again: new game"}));break}}
+  const oh=bz||hq?"":oopsB()||oopwB();if($("#hoops").dataset.h!==oh){$("#hoops").innerHTML=oh;$("#hoops").dataset.h=oh}
   if($("#hbtns").dataset.h!==b){$("#hbtns").innerHTML=b;$("#hbtns").dataset.h=b}
-  const jh=bz?`<section class="jdg" style="--rcr:${rcr(bz)}"><div class="hd" style="--f:${[64,64,64,54,46,42,38][Math.min(6,plOf(G.buzzer).length)]}px">${faces(G.buzzer)}<div><h2>${esc(bz.name)}!</h2><p>The link is <b>${esc(c?.link||"?")}</b>${(G.queue||[]).length?`<br>Next in line: ${(G.queue||[]).map(id=>esc(G.teams[id]?.name||"?")).join(", then ")}`:""}</p></div></div><div class="qgo">${B("right","Right"+K("Y"),{cls:"green"})}${B("wrong","Wrong"+K("N"),{cls:"no"})}</div></section>`:"";
+  const jh=bz?`<section class="jdg" style="--rcr:${rcr(bz)}"><div class="hd" style="--f:${[64,64,64,54,46,42,38][Math.min(6,plOf(G.buzzer).length)]}px">${faces(G.buzzer)}<div><h2>${esc(bz.name)}!</h2><p>The link is <b>${esc(c?.link||"?")}</b>${(G.queue||[]).length?`<br>Next in line: ${(G.queue||[]).map(id=>esc(G.teams[id]?.name||"?")).join(", then ")}`:""}</p></div></div><div class="qgo">${B("right","Right"+K("Y"),{cls:"green"})}${B("wrong","Wrong"+K("N"),{cls:"no"})}</div>${oopwB()}</section>`:"";
   if($("#judge").dataset.h!==jh){$("#judge").innerHTML=jh;$("#judge").dataset.h=jh}document.body.classList.toggle("judging",!!bz);
   /* where we are */
   document.querySelector(".qm").classList.toggle("play",live());
@@ -86,7 +87,7 @@ function updHost(){
   if($("#qbar").dataset.h!==qb){$("#qbar").innerHTML=qb;$("#qbar").dataset.h=qb}
   const kd=c?kindOf(c):"",qt=i=>kd==="music"?clipLabel(c.m?.[i]):(c.q?.[i]||"");
   const cue=hq?hq.cue:playing?`<div class="lnk"><small>${ph==="won"||ph==="dead"?"The link was":"The link"}</small><b>${esc(c.link)}</b></div><ol>${[0,1,2,3].map(i=>`<li class="${i<sh||ph==="won"||ph==="dead"?"":i===sh&&ph==="q"?"next":"todo"}" style="--q:${QCOL[i]}"><span class="n">${i+1}</span><div>${qt(i)?`<p>${esc(qt(i))}</p>`:""}${kd==="picture"?medHTML(mediaOf(c,i),i,"host"):""}<div class="a">${esc(c.a?.[i])}</div></div></li>`).join("")}</ol><div class="cl${G.clue?"":" todo"}"><b>Clue</b>${esc(c.clue||"none on this card")}</div>`
-    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" win! Another game?":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
+    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" "+vb(G.winner,"win")+"! Another game?":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
   if($("#cue").dataset.h!==cue){$("#cue").innerHTML=cue;$("#cue").dataset.h=cue}
   fitCue();
   const nPlayed=Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length;
@@ -124,6 +125,8 @@ let cueKey="";
 function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount].join("|");if(key===cueKey)return;const was=cueKey.split("|")[0]!==c.dataset.h;cueKey=key;if($("#judge").childElementCount)return;
   const top=c.getBoundingClientRect().top+scrollY,av=innerHeight-top-d.offsetHeight-2;let k=1;c.style.setProperty("--cf","1");for(let i=0;i<12&&c.offsetHeight>av&&k>.68;i++){k=Math.max(.68,k*Math.max(.88,Math.min(.985,Math.sqrt(av/c.offsetHeight))));c.style.setProperty("--cf",k.toFixed(3))}
   c.querySelectorAll("img").forEach(i=>{if(!i.complete)i.onload=()=>{cueKey="";fitCue()}});
+  /* a Quick Shot question is always brought into view: he might have started it from further down the page */
+  const sq=was&&c.querySelector(".qsq");if(sq){const r=sq.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-d.offsetHeight)window.scrollTo({top:0,behavior:"smooth"});return}
   if(was&&c.offsetHeight>av){const n=G?.phase==="q"?c.querySelectorAll("li")[Math.max(0,(G.shown|0)-1)]:null,b=(G?.clue?c.querySelector(".cl"):n)?.getBoundingClientRect();if(b){const lim=innerHeight-d.offsetHeight-6;if(b.bottom>lim)window.scrollBy({top:b.bottom-lim,behavior:"smooth"});else if(b.top<0)window.scrollBy({top:b.top-10,behavior:"smooth"})}else window.scrollTo({top:0,behavior:"smooth"})}}
 addEventListener("resize",()=>{if(built==="host"){cueKey="";fitCue()}});
 /* on a phone, bring a new question out from behind the buzzer */

@@ -905,6 +905,8 @@ body.tv3d{background:#000}
 .qgo .btn{flex:1 1 0;min-height:86px;font-size:clamp(25px,6.4vw,36px);border-radius:20px;--b:#e23c1c}
 .qgo .btn.ghost{--b:#24414f}
 .qgo .btn.second{flex:0 0 auto;min-width:92px;font-size:18px}
+/* "Not right after all?" sits between the hint and the big buttons, so the buttons don't move */
+#hoops{text-align:center}.oops{min-height:38px;margin:-4px 0 4px;padding:4px 12px;font-size:15px;color:#ffffffb8}.oops.armed{color:var(--gold);font-weight:800}.fin2 .oops{display:block;margin:10px auto 0}.jdg .oops{display:block;grid-column:1/-1;margin:10px auto -10px;color:#fff;text-shadow:0 1px 3px #0007}.jdg .oops.armed{color:#fff}
 .btn kbd{display:none;margin-left:12px;font:600 13px var(--text);letter-spacing:0;text-transform:none;background:#0004;border-radius:6px;padding:3px 8px;vertical-align:middle;text-shadow:none}
 @media(hover:hover) and (pointer:fine) and (min-width:900px){.btn kbd{display:inline-block}}
 .jdg{border-radius:22px;padding:14px 16px 16px;color:#fff;background:linear-gradient(#ffffff2e,#fff0 40%),rgb(var(--rcr));box-shadow:0 -10px 50px rgba(var(--rcr),.6),inset 0 1px 0 #ffffff70;animation:jup .35s cubic-bezier(.3,1.4,.5,1)}
@@ -976,8 +978,8 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 .sh.jk.go .q{animation:tkpop .5s .5s both}.sh.jk .a{font:clamp(30px,7.4vh,96px)/1.1 var(--hand)!important;color:#ffe9b8}.sh.jk.go .a{animation:tkpop .6s 3.6s both}
 .sh.fn{top:61.5vh}.sh.fn h1{font:700 clamp(38px,10vh,140px)/1 var(--disp);color:#fff;text-shadow:0 .6vh 0 #7a4a08,0 1.6vh 5vh #000;animation:tkpop .7s 1s cubic-bezier(.3,1.6,.5,1) both}
 .sh.fn .aw{display:flex;flex-wrap:nowrap;justify-content:center;gap:1.2vw;margin-top:2.6vh}
-.sh.fn .aw>div{flex:0 1 15vw;min-width:0;background:linear-gradient(#fffdf4,#ffe9b4);color:#16303c;border-radius:1.4vh;padding:1.6vh 1.2vh;box-shadow:0 1.4vh 3vh -1vh #000;opacity:0;animation:awin .6s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(2.6s + var(--i)*.55s);transform-origin:50% 100%}
-.sh.fn .aw b{display:block;font-size:clamp(14px,2.5vh,32px);color:#b3238e;text-shadow:none;animation:none}.sh.fn .aw span{display:block;font:700 clamp(15px,2.8vh,36px)/1.1 var(--disp);margin:.4vh 0}.sh.fn .aw small{display:block;font:500 clamp(12px,1.8vh,22px)/1.25 var(--text);text-transform:none;color:#4e626c}
+.sh.fn .aw>div{flex:0 1 20vw;min-width:0;background:linear-gradient(#fffdf4,#ffe9b4);color:#16303c;border-radius:1.4vh;padding:1.6vh 1.2vh;box-shadow:0 1.4vh 3vh -1vh #000;opacity:0;animation:awin .6s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(2.6s + var(--i)*.55s);transform-origin:50% 100%}
+.sh.fn .aw b{display:block;font-size:clamp(14px,2.8vh,40px);line-height:1.1;color:#b3238e;text-shadow:none;animation:none}.sh.fn .aw span{display:block;font:700 clamp(15px,3.1vh,44px)/1.08 var(--disp);margin:.4vh 0;overflow-wrap:anywhere}.sh.fn .aw small{display:block;font:500 clamp(12px,2.3vh,32px)/1.22 var(--text);text-transform:none;color:#4e626c}
 @media(prefers-reduced-motion:reduce){.bzw.live .pic .o,.bzw.live::before,#you::before,.wcard::after,.steps7 i.now,.tick.ans{animation:none}#wonx img,#wonx h2,#wonx p{animation:none}}
 @media(max-height:640px){[data-role=team] .card3d .face{min-height:250px}.dockin{height:164px}.bzw{height:164px}.bzw .pic{width:222px;height:148px;margin-left:-111px}#buzz{width:166px;height:104px;margin-left:-83px;bottom:16px}.side button{height:44px}.side button img{width:40px;height:40px}[data-role=team] .wrap{padding-bottom:182px}}
 @media(max-width:350px){.bzw .pic{width:226px;height:151px;margin-left:-113px}#buzz{width:168px;margin-left:-84px;height:106px}}
@@ -995,7 +997,7 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 .hh.h-up h1{font-size:7vh;top:1.6vh}
 .hh.h-dark h1,.hh.h-dark .hhs,.hh.h-dark .hhk{opacity:.22}
 .hh .hhp{right:auto;transform:translateX(-50%);display:grid;gap:.5vh;justify-items:center}.hh .hhp.bye{opacity:0}
-.hhp b{font:700 3.7vh/1 var(--disp);text-shadow:0 .3vh 0 #0009,0 .6vh 2vh #000;white-space:nowrap}.hhp span{font:500 2.1vh/1.1 var(--disp);color:#ffffffc4;text-shadow:0 .2vh .8vh #000;white-space:nowrap;max-width:112%;overflow:hidden;text-overflow:ellipsis}.hhp span:empty{display:none}
+.hhp b{font:700 3.7vh/1 var(--disp);text-shadow:0 .3vh 0 #0009,0 .6vh 2vh #000;white-space:nowrap}.hhp span{font:500 2.8vh/1.1 var(--disp);color:#ffffffd9;text-shadow:0 .2vh .8vh #000;white-space:nowrap;max-width:112%;overflow:hidden;text-overflow:ellipsis}.hhp span:empty{display:none}
 .hhp em{font:700 3.2vh/1 var(--disp);font-style:normal;margin-top:.5vh;padding:.8vh 1.8vh .7vh;border-radius:99px;background:#0b1c26d9;color:#fff;box-shadow:inset 0 0 0 .22vh rgba(255,255,255,.28),0 .8vh 2vh -.6vh #000;white-space:nowrap;animation:tkpop .35s cubic-bezier(.3,1.7,.5,1) both}.hhp em:empty{display:none}
 .hhp em.m-t{font-size:4.6vh}.hhp em.h-ok{background:#2f9a3a}.hhp em.h-no{background:#dff4ff;color:#1d5674}
 .pips{display:inline-flex;gap:.9vh;padding:.2vh 0}.pips u{width:2.2vh;height:2.2vh;border-radius:50%;background:#ffffff2e;box-shadow:inset 0 0 0 .2vh #ffffff66}.pips u.on{background:#ffcb62;box-shadow:0 0 1.6vh #ffb23e}
@@ -1096,6 +1098,11 @@ body[data-v=join] header.top{display:none}body[data-v=join] #app{padding-top:cal
 .hh .qsn{top:.9vh;font:600 2.5vh/1 var(--disp);letter-spacing:.24em;text-indent:.24em;color:#ffcb62;opacity:0}.hh.q-on .qsn{opacity:1}
 .hh .qsat{top:54vh;transform:translateY(-50%) scale(.3) rotate(-3deg);opacity:0;font:700 15vh/1 var(--disp);color:#fff;text-shadow:0 0 0 #000,0 .9vh 0 #000b,0 2vh 5vh #000;transition:none}.hh .qsat.on{opacity:1;transform:translateY(-50%) rotate(-3deg);transition:transform .34s cubic-bezier(.3,1.9,.5,1),opacity .1s}.hh .qsat.off{opacity:0;transform:translateY(-90%) rotate(-3deg);transition:all .24s}.hh .qsat small{display:block;margin-bottom:.8vh;font:600 3.4vh/1 var(--disp);letter-spacing:.06em}.hh .qsat b{display:inline-block;padding:.10em .34em .14em;border-radius:.18em;background:var(--c,#59656f)}
 .hh .qshand{top:63vh;right:auto;transform:translate(-50%,-50%) scale(0);font-size:23vh;line-height:1;transition:transform .34s cubic-bezier(.3,1.9,.5,1);filter:drop-shadow(0 1vh 2vh #000)}.hh .qshand.on{transform:translate(-50%,-50%) scale(1)}.hh .qshand.win{transform:translate(-50%,-50%) scale(1.35)}.hh .qshand.lose{transform:translate(-50%,-30%) scale(.7);opacity:.5}
+/* the question master's phone held sideways: the question and its answer come first, and all four buttons fit in one row */
+@media (max-height:440px) and (orientation:landscape){[data-role=host]:has(.qsx) .game>.news,[data-role=host]:has(.qsx) #news,.qdock:has(.qsb) #hstat{display:none}.qgo:has(.qsb){grid-template-columns:3fr 2fr}.qsb .btn,.qgo .qsb2 .btn{min-height:64px}.qsb .btn{font-size:24px}.qsb small{font-size:13px}
+  .qsw{--f:30px;--q:11px}.qsw>div{padding:4px 10px}.qsw b{font-size:17px}.qst{margin-top:8px;font-size:14px}.qst.q-hot{font-size:16px}.qsq{margin-top:3px;font-size:calc(29px*var(--cf,1))}.qsa{margin-top:8px;padding:5px 18px 6px;font-size:calc(25px*var(--cf,1))}.qsl{display:none}}
+/* and the smallest phones */
+@media (max-width:350px){[data-role=host] .top .brand>span,[data-role=host] .top h1{font-size:12.5px!important}.steps7 i{min-width:27px;height:29px;padding:0 6px;font-size:12px}.steps7 i+i{margin-left:7px}.steps7 i+i::before{width:7px}.qsw{--f:32px;--q:9px;gap:6px}.qsw>div{padding:6px;gap:6px}.qsw b{font-size:17px}}
 /* ---------- catch Marley ---------- */
 #stl{position:fixed;inset:0;z-index:66;display:grid;place-items:center;overflow:hidden;background:radial-gradient(90% 60% at 50% 42%,rgba(var(--tcr),.6),#07151cf7 78%),#07151c;opacity:0;transition:opacity .2s;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center}#stl.in{opacity:1}.sth{padding:24px;width:min(420px,100%)}.sth img{margin:0 auto 10px;display:block;animation:stw .5s ease-in-out infinite alternate}@keyframes stw{to{transform:translateY(-8px) rotate(2deg)}}#stl h2{margin:0 0 10px;font:700 clamp(38px,12vw,64px)/1 var(--disp);text-transform:uppercase;text-shadow:0 4px 0 #0005}#stl p{margin:0;font:19px/1.4 var(--text)}
 .stt{position:absolute;left:12px;right:12px;top:calc(20px + env(safe-area-inset-top,0px));font:700 40px/1 var(--disp)!important;text-transform:uppercase;text-shadow:0 3px 0 #0006;pointer-events:none;z-index:2}.stt small{display:block;margin-top:9px;font:600 17px/1.3 var(--text);text-transform:none;text-shadow:none}
@@ -1148,7 +1155,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-8";
+const BUILD="20261224-9";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -1631,7 +1638,7 @@ function handIn(c,give,need){if(spares(c)<need)return false;const g=Array.isArra
   if(g.length===need&&SLOTS.every(s=>g.filter(x=>x===s).length<=Math.max((c[s]|0)-1,0))){g.forEach(s=>c[s]--);return true}
   spend(c,need);return true}
 function spend(c,n){for(let i=0;i<n;i++){let b=null;for(const s of SLOTS)if(c[s]>1&&(!b||c[s]>c[b]))b=s;if(b)c[b]--}}
-function checkWin(id){const t=G.teams[id];if(t&&filled(t.c)===6){G.phase="over";G.winner=id;G.buzzer=null;news(t.name+" spelled LINKEE and win the game!")}}
+function checkWin(id){const t=G.teams[id];if(t&&filled(t.c)===6){G.phase="over";G.winner=id;G.buzzer=null;news(t.name+" spelled LINKEE and won the game!")}}
 function applyTrade(id,r){
   const t=G.teams[id];if(!t)return;
   if(G.buzzer||G.phase==="over"||hhD()&&!G.duel.given){news(t.name+": no trading while someone's "+(G.buzzer?"answering":"competing")+".");return}
@@ -1678,16 +1685,16 @@ const H={
     const st=stOf(t),bz=buzzes[id],ms=bz&&G.flipAt?bz.at-G.flipAt:0;st.r=(st.r|0)+1;if(ms>0&&ms<600000&&(!st.fast||ms<st.fast))st.fast=ms;if(st.fq==null||(G.shown|0)<st.fq)st.fq=G.shown|0;if(cr){st.cr=(st.cr|0)+1;t.hat=true}
     G.cardWinner=id;G.buzzer=null;G.queue=[];G.phase="won";reveal();
     pushEv("right",{id,l:G.letter,cr,j:Math.random()*JOKES.length|0});
-    news(cr?t.name+" got it and pulled the cracker: "+lname(G.letter)+" twice!":t.name+" got it"+(had?" and bank a spare "+lname(G.letter).replace("the ",""):" and win "+lname(G.letter))+"!");checkWin(id);save()},
+    news(cr?t.name+" got it and pulled the cracker: "+lname(G.letter)+" twice!":t.name+" got it"+(had?" and banked a spare "+lname(G.letter).replace("the ",""):" and won "+lname(G.letter))+"!");checkWin(id);save()},
   wrong(){const t=G.teams[G.buzzer];if(t)stOf(t).w=(stOf(t).w|0)+1;pushEv("wrong",{id:G.buzzer});G.out.push(G.buzzer);
     const next=(G.queue||[]).find(id=>G.teams[id]&&!G.out.includes(id))||null;
     G.buzzer=next;G.queue=(G.queue||[]).filter(id=>id!==next&&!G.out.includes(id));
     const allOut=Object.keys(G.teams).every(id=>G.out.includes(id)||teamsReady&&!teams[id]);
-    news((t?.name||"That team")+" got it wrong and are frozen out."+(next?" "+G.teams[next].name+", you're up!":allOut?" That's everyone, so the card's binned.":" Everyone else, play on!"));if(next)pushEv("buzz",{id:next});
+    news((t?.name||"That team")+" got it wrong. Frozen out!"+(next?" "+G.teams[next].name+", you're up!":allOut?" That's everyone, so the card's binned.":" Everyone else, play on!"));if(next)pushEv("buzz",{id:next});
     if(allOut){G.phase="dead";G.buzzer=null;G.queue=[];reveal();pushEv("dead",{cr:!!G.cr})}save()},
   dead(){G.phase="dead";G.buzzer=null;G.queue=[];reveal();pushEv("dead",{cr:!!G.cr});news("Nobody got it. Card binned.");save()},
   vtv(v){if(!G)return;G.vtv=v==="1";save()},
-  step(id,s,d){const t=G.teams[id];if(!t)return;t.c[s]=Math.max(0,(t.c[s]|0)+d);if(d>0)checkWin(id);save()},
+  step(id,s,d){const t=G.teams[id];if(!t)return;t.c[s]=Math.max(0,(t.c[s]|0)+d);if(d>0)checkWin(id);else if(unwin())news("Carry on! Nobody's won yet.");save()},
   rm(id){delete G.teams[id];G.out=G.out.filter(x=>x!==id);G.queue=(G.queue||[]).filter(x=>x!==id);if(G.buzzer===id){G.buzzer=G.queue.shift()||null};hhLeft(id);db.doc("teams/"+id).delete().catch(()=>{});save()}
 };
 
@@ -1763,7 +1770,7 @@ Object.assign(VIEWS,{
       <p class="mute" style="margin:0 0 10px">Paste a card list Claude gave you, then tap Add. A card with the same id as one in the box replaces it.</p>
       <textarea id="imptxt" rows="5" spellcheck="false" placeholder='[{"id":"c13","link":"…","clue":"…","q":["…","…","…","…"],"a":["…","…","…","…"],"level":2}]' style="width:100%;font:13px ui-monospace,Menlo,monospace"></textarea>
       <div class="btns" style="margin-top:10px">${B("impgo","Add these cards",{cls:"small"})}</div><p class="mute" id="impmsg" aria-live="polite" style="margin:8px 0 0"></p></details></div></div>
-    <div class="qdock"><div><div id="hmus" class="hmus" hidden></div><p class="qhint" id="hstat"></p><div id="hbtns" class="qgo"></div><div id="judge"></div></div></div>`
+    <div class="qdock"><div><div id="hmus" class="hmus" hidden></div><p class="qhint" id="hstat"></p><div id="hoops"></div><div id="hbtns" class="qgo"></div><div id="judge"></div></div></div>`
 });
 const QRM=["111111100110000010111101001111111","100000100000000100100110001000001","101110101111001010001110001011101","101110101111100100100011101011101","101110101101001111001101001011101","100000101101000000110000001000001","111111101010101010101010101111111","000000001011001010111101100000000","101111100101011001011011101111100","000011011000010011011101101101111","000001100010111111001110100010110","010100011010010011100110011011100","100011100011101010010000100011011","011000011001110100100101001000011","001000110100101110000110111001110","001111000100101100000111011100100","010100111010010101000011010110001","000111001011000000111011001101101","100111100010010110101010111110110","000000000101100010011110010111110","111000100001110000100000110111001","101000001001001110000111001001001","101000110111111001101000011001110","100100001100100010111110110011101","100111111011101001110011111111000","000000001101001011111111100010101","111111100010110111000001101010110","100000101111000101111111100011110","101110101111101010010010111111011","101110101101101101110101110010011","101110101101010111000000101100100","100000100000000100101110011011100","111111101010011101000001100100010"];
 function qrSVG(){let d="";QRM.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==="1")d+=`M${x+3} ${y+3}h1v1h-1z`}));const n=QRM.length+6;return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><rect width="${n}" height="${n}" fill="#fffdf4"/><path d="${d}" fill="#0c1b22"/></svg>`}
@@ -1775,6 +1782,8 @@ let pplVer={};
 function loadPeople(){if(!db)return;listen(db.doc("voices/a_index"),s=>{const ids=(s.exists&&Array.isArray(s.data()?.ids)?s.data().ids:[]).map(String).filter(okId).slice(0,40);pplIds=ids;const ver=s.exists&&s.data()?.ver||{};ids.forEach(i=>getPerson(i,PPLQ[i]&&(+ver[i]||0)>(+pplVer[i]||0)));pplVer=ver;draw()})}
 function getPerson(id,again){if(PPLQ[id]&&!again)return;PPLQ[id]=1;db.doc("voices/a_"+id).get().then(s=>{const d=s.exists?s.data():null;if(d&&okAv(d.av)){PPL[id]={name:clip(d.name),av:d.av,pic:"",dep:"",g:0};portrait(id);draw()}else if(d&&okPic(d.pic)){PPL[id]={name:clip(d.name),pic:d.pic,dep:typeof d.dep==="string"&&/^[A-Za-z0-9+/=]+$/.test(d.dep)?d.dep:"",g:(d.g|0)||48};draw()}}).catch(()=>{delete PPLQ[id]})}
 const plOf=id=>{const a=teams[id]?.pl;return Array.isArray(a)?a.map(String).filter(x=>PPL[x]).slice(0,6):[]};
+/* somebody on their own, under their own name, "wins" and "needs"; a team "win" and "need" */
+const solo=id=>{const p=plOf(id),n=String(teamOf(id)?.name||"").trim().toLowerCase();return p.length===1&&(!/s$/.test(n)||n===PPL[p[0]].name.toLowerCase())},vb=(id,v)=>solo(id)?({are:"is",have:"has"})[v]||v+"s":v;
 const faceOf=(p,c)=>p.av&&!p.pic?`<span class="fc sq" style="--c:${c}"><b>${esc((p.name[0]||"?").toUpperCase())}</b></span>`:`<span class="fc${p.dep?"":" sq"}" style="--c:${c}"><img src="${p.pic}" alt=""></span>`;
 function faces(id,col){const t=teamOf(id),c=col||tcol(t),p=plOf(id);if(p.length)return`<span class="fcs">${p.map(x=>faceOf(PPL[x],c)).join("")}</span>`;
   return`<span class="fcs"><span class="fc sq" style="--c:${c}">${PICS[id]?`<img src="${PICS[id]}" alt="">`:`<b>${esc((String(t?.name||me?.name||"?").trim()[0]||"?").toUpperCase())}</b>`}</span></span>`}
@@ -2180,7 +2189,7 @@ function runEv(e){if(built==="board3"&&tvEv(e))return;if(["buzz","right","wrong"
     /* when the last wrong answer bins a cracker card, let "Frozen!" finish before "Fizzle…" */
     case"dead":if(e.cr&&(tv||team)){const k=dk(),go=()=>{if(dk()===k){overlay("bigw",`<div class="bw">Fizzle…</div><div class="bs">Nobody pulled the cracker</div>`,2600);fx("fizzle")}},w=frzUntil-Date.now();if(w>0)setTimeout(go,w);else go()}break;
     case"deal":{document.querySelectorAll(".fxo.crx").forEach(o=>o._close?.());const need=(Array.isArray(e.need)?e.need:[]).filter(id=>teamOf(id)),meNeed=team&&me&&need.includes(me.id);
-      if(need.length&&(tv||meNeed))setTimeout(()=>{overlay("bigw gold",`<div class="bw">Could this be it?</div><div class="bs">${esc(meNeed?"Win this card and you win the game!":need.map(id=>teamOf(id)?.name).join(" and ")+" need "+lname(e.l)+"!")}</div>`,3200);fx("roll")},800);
+      if(need.length&&(tv||meNeed))setTimeout(()=>{overlay("bigw gold",`<div class="bw">Could this be it?</div><div class="bs">${esc(meNeed?"Win this card and you win the game!":need.map(id=>teamOf(id)?.name).join(" and ")+" "+(need.length===1?vb(need[0],"need"):"need")+" "+lname(e.l)+"!")}</div>`,3200);fx("roll")},800);
       const rk=RND[e.kd],dkk=dk();
       if(e.cr&&(tv||team))setTimeout(()=>{overlay("bigw",`<div class="bw">Cracker card!</div><div class="bs">${rk?rk.n+" · win it for the letter twice":"Win it and get the letter twice"}</div>`,2600);fx("pop")},need.length&&(tv||meNeed)?4300:800);
       else if(rk&&(tv||team))setTimeout(()=>{if(dk()!==dkk)return;overlay("bigw "+rk.c,`<div class="bw">${rk.n}!</div><div class="bs">${rk.s}</div>`,2600);fx(rk.fx)},need.length&&(tv||meNeed)?4300:800);break}
@@ -2227,7 +2236,7 @@ function statusText(){
     if(mine)return"You're up! Say your answer out loud.";
     if(out)return"Wrong! You're frozen out for this card. Everyone else plays on.";
     if(myBuzz===dk()&&!G.buzzer&&qp<0&&Date.now()-myBuzzAt>6000)return"Your buzz is in. Waiting for the question master's screen to catch up. Make sure it's awake.";
-    if(qp>=0)return"You're "+ord(qp+2)+" in line. If "+(bz?.name||"they")+" get it wrong, you're up.";
+    if(qp>=0)return"You're "+ord(qp+2)+" in line. If "+(bz?.name||"they")+" "+vb(G.buzzer,"get")+" it wrong, you're up.";
     if(bz)return"Over to "+bz.name+(waiting.length?". Waiting: "+waiting.join(", "):"")+". You can still shout to join the queue.";
   }
   switch(G.phase){
@@ -2237,7 +2246,7 @@ function statusText(){
     case"q":return(G.cr?"Cracker card! ":"")+(!G.shown?"Card's flipped. First question coming up…":"Question "+G.shown+" of 4"+(G.clue?" · clue's out":"")+". Shout LINKEE when you've got it.");
     case"won":return role==="team"&&G.cardWinner===me?.id?"You won "+lname(G.letter)+"! It's going in My cards.":(G.teams[G.cardWinner]?.name||"A team")+" won "+lname(G.letter)+".";
     case"dead":return"Nobody got that one.";
-    case"over":return(G.teams[G.winner]?.name||"A team")+" win!";
+    case"over":return(G.teams[G.winner]?.name||"A team")+" "+vb(G.winner,"win")+"!";
   }return"";
 }
 const POP={},lastC={},frozeShown=new Set();
@@ -2340,9 +2349,10 @@ function updHost(){
       case"back":b=B("flip","Flip the card"+K("Space"),{dis:!cards[G.cardId]});break;
       case"q":b=G.shown<4?B("next","Reveal question "+(G.shown+1)+K("Space")):!G.clue?B("clue","Reveal the clue"+K("Space")):B("dead","Nobody's got it"+K("Space"),{cls:"ghost"});break;
       case"won":case"dead":b=hq?hq.btn:B("deal","Deal the next card"+K("Space"))+(hhCan()&&!(G.duel&&!G.duel.given)?B("duel","Head to head",{cls:"ghost second"}):"");break;
-      case"over":b=G.party?B("start","New game",{cls:"ghost",arm:"Tap again: new game"}):B("party","Winners' party"+K("Space"))+B("start","New game",{cls:"ghost second",arm:"Tap again: new game"});break}}
+      case"over":b=(G.party?B("start","New game",{cls:"ghost",arm:"Tap again: new game"}):B("party","Winners' party"+K("Space"))+B("start","New game",{cls:"ghost second",arm:"Tap again: new game"}));break}}
+  const oh=bz||hq?"":oopsB()||oopwB();if($("#hoops").dataset.h!==oh){$("#hoops").innerHTML=oh;$("#hoops").dataset.h=oh}
   if($("#hbtns").dataset.h!==b){$("#hbtns").innerHTML=b;$("#hbtns").dataset.h=b}
-  const jh=bz?`<section class="jdg" style="--rcr:${rcr(bz)}"><div class="hd" style="--f:${[64,64,64,54,46,42,38][Math.min(6,plOf(G.buzzer).length)]}px">${faces(G.buzzer)}<div><h2>${esc(bz.name)}!</h2><p>The link is <b>${esc(c?.link||"?")}</b>${(G.queue||[]).length?`<br>Next in line: ${(G.queue||[]).map(id=>esc(G.teams[id]?.name||"?")).join(", then ")}`:""}</p></div></div><div class="qgo">${B("right","Right"+K("Y"),{cls:"green"})}${B("wrong","Wrong"+K("N"),{cls:"no"})}</div></section>`:"";
+  const jh=bz?`<section class="jdg" style="--rcr:${rcr(bz)}"><div class="hd" style="--f:${[64,64,64,54,46,42,38][Math.min(6,plOf(G.buzzer).length)]}px">${faces(G.buzzer)}<div><h2>${esc(bz.name)}!</h2><p>The link is <b>${esc(c?.link||"?")}</b>${(G.queue||[]).length?`<br>Next in line: ${(G.queue||[]).map(id=>esc(G.teams[id]?.name||"?")).join(", then ")}`:""}</p></div></div><div class="qgo">${B("right","Right"+K("Y"),{cls:"green"})}${B("wrong","Wrong"+K("N"),{cls:"no"})}</div>${oopwB()}</section>`:"";
   if($("#judge").dataset.h!==jh){$("#judge").innerHTML=jh;$("#judge").dataset.h=jh}document.body.classList.toggle("judging",!!bz);
   /* where we are */
   document.querySelector(".qm").classList.toggle("play",live());
@@ -2351,7 +2361,7 @@ function updHost(){
   if($("#qbar").dataset.h!==qb){$("#qbar").innerHTML=qb;$("#qbar").dataset.h=qb}
   const kd=c?kindOf(c):"",qt=i=>kd==="music"?clipLabel(c.m?.[i]):(c.q?.[i]||"");
   const cue=hq?hq.cue:playing?`<div class="lnk"><small>${ph==="won"||ph==="dead"?"The link was":"The link"}</small><b>${esc(c.link)}</b></div><ol>${[0,1,2,3].map(i=>`<li class="${i<sh||ph==="won"||ph==="dead"?"":i===sh&&ph==="q"?"next":"todo"}" style="--q:${QCOL[i]}"><span class="n">${i+1}</span><div>${qt(i)?`<p>${esc(qt(i))}</p>`:""}${kd==="picture"?medHTML(mediaOf(c,i),i,"host"):""}<div class="a">${esc(c.a?.[i])}</div></div></li>`).join("")}</ol><div class="cl${G.clue?"":" todo"}"><b>Clue</b>${esc(c.clue||"none on this card")}</div>`
-    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" win! Another game?":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
+    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" "+vb(G.winner,"win")+"! Another game?":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
   if($("#cue").dataset.h!==cue){$("#cue").innerHTML=cue;$("#cue").dataset.h=cue}
   fitCue();
   const nPlayed=Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length;
@@ -2389,6 +2399,8 @@ let cueKey="";
 function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount].join("|");if(key===cueKey)return;const was=cueKey.split("|")[0]!==c.dataset.h;cueKey=key;if($("#judge").childElementCount)return;
   const top=c.getBoundingClientRect().top+scrollY,av=innerHeight-top-d.offsetHeight-2;let k=1;c.style.setProperty("--cf","1");for(let i=0;i<12&&c.offsetHeight>av&&k>.68;i++){k=Math.max(.68,k*Math.max(.88,Math.min(.985,Math.sqrt(av/c.offsetHeight))));c.style.setProperty("--cf",k.toFixed(3))}
   c.querySelectorAll("img").forEach(i=>{if(!i.complete)i.onload=()=>{cueKey="";fitCue()}});
+  /* a Quick Shot question is always brought into view: he might have started it from further down the page */
+  const sq=was&&c.querySelector(".qsq");if(sq){const r=sq.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-d.offsetHeight)window.scrollTo({top:0,behavior:"smooth"});return}
   if(was&&c.offsetHeight>av){const n=G?.phase==="q"?c.querySelectorAll("li")[Math.max(0,(G.shown|0)-1)]:null,b=(G?.clue?c.querySelector(".cl"):n)?.getBoundingClientRect();if(b){const lim=innerHeight-d.offsetHeight-6;if(b.bottom>lim)window.scrollBy({top:b.bottom-lim,behavior:"smooth"});else if(b.top<0)window.scrollBy({top:b.top-10,behavior:"smooth"})}else window.scrollTo({top:0,behavior:"smooth"})}}
 addEventListener("resize",()=>{if(built==="host"){cueKey="";fitCue()}});
 /* on a phone, bring a new question out from behind the buzzer */
@@ -2677,7 +2689,7 @@ function stTick(){stT=null;const D=role==="host"?stD():null;if(!D||D.given)retur
   const r=stRep(D);if(r.length&&!stF)stF=now;if(stF&&(now-stF>1300||r.length>=hhHere().length)){stDone(r[0]);return}if(t>STSHOW+STRUN+2500){stDone(null);return}stTickIn(220)}
 function stDone(r){const D=G.steal;D.ph="done";D.win=r?r.id:null;D.w=r?r.w:"";D.v=r?Math.round(r.v):0;D.at=Date.now();save();stTickIn(200)}
 function stGive(){const D=G?.steal;if(!D||D.given)return;D.given=1;const id=D.ph==="done"&&D.win||D.from,t=G.teams[id]||G.teams[D.from];if(!t)return;t.c[D.l]=(t.c[D.l]|0)+1;const nm=PPL[D.w]?.name;
-  news(D.ph!=="done"?"Marley's given "+lname(D.l)+" back.":!D.win?"Nobody caught Marley, so "+t.name+" get "+lname(D.l)+" back.":D.win===D.from?t.name+" caught Marley and got "+lname(D.l)+" back!":(nm?nm+" caught Marley! ":"")+t.name+" win "+lname(D.l)+"!")}
+  news(D.ph!=="done"?"Marley's given "+lname(D.l)+" back.":!D.win?"Nobody caught Marley, so "+t.name+" "+vb(id,"get")+" "+lname(D.l)+" back.":D.win===D.from?t.name+" caught Marley and got "+lname(D.l)+" back!":(nm?nm+" caught Marley! ":"")+t.name+" "+vb(id,"win")+" "+lname(D.l)+"!")}
 Object.assign(H,{steal(){if(!stCan()){note(hhCan()?"Nobody has a spare letter for him to pinch yet.":"Finish the card first, with two teams in.");return}hhGive();G.duel=null;stBegin()},stskip(){stGive();G.steal=null;save()}});
 function stHost(){const D=stD();if(!D||D.given)return null;if(!stT)stTickIn(200);const t=G.teams[D.from]||{name:"?"},r=stRep(D);
   return{cue:`<div class="lnk"><small>Marley's up to no good</small><b>${esc(lname(D.l).replace("the ","The "))}</b></div><p class="hhr">He's pinched it from ${esc(t.name)}. First team to tap him on their phone gets it.</p>${r.length?`<p class="hhr"><b>${esc(G.teams[r[0].id].name)}</b> got him in ${(r[0].v/1000).toFixed(1)} seconds!</p>`:""}`,hstat:D.ph==="done"?"Watch the TV.":r.length?"Somebody's got him!":"They're all after him…",btn:B("stskip",D.ph==="done"?"Carry on":"Call him off",{cls:"ghost"})}}
@@ -2687,7 +2699,7 @@ const ST={id:"",t0:0,raf:0,ts:[],hit:0,miss:0};
 function stOff(){ST.ts.forEach(clearTimeout);ST.ts=[];cancelAnimationFrame(ST.raf);ST.raf=0;$("#stl")?.remove()}
 function stPhone(){const D=me&&role==="team"?stD():null;if(!D){if(ST.id){ST.id="";stOff()}return}if(!teamOf(me.id))return;
   if(ST.id!==D.id){stOff();ST.id=D.id;ST.hit=0;ST.end=0;if(D.ph!=="go"||Date.now()-D.at>STSHOW+STRUN&&D.at<Date.now()){return}stOpen(D)}
-  if(D.ph==="done"&&!ST.end&&$("#stl")){ST.end=1;cancelAnimationFrame(ST.raf);ST.raf=0;const b=$("#stl"),won=D.win===me.id,nm=PPL[D.w]?.name;b.className="in s-end"+(won?" s-won":"");b.innerHTML=`<div class="sth">${won?letImg(D.l):`<img src="ui/m-face.webp" alt="" width="150" height="150">`}<h2>${won?D.win===D.from?"You got it back!":"You got him!":D.win?esc(nm||teamOf(D.win)?.name||"?")+" got him!":"He got away!"}</h2><p>${won?"Yours in "+(D.v/1000).toFixed(1)+" seconds.":D.win?esc(teamOf(D.win)?.name||"They")+" get "+esc(lname(D.l))+".":"So he's given it back."}</p></div>`;if(won){buzzHap([60,40,60,40,200]);fx("fanfare");confetti(120,.5,.4,[tcol(me),COL[D.l]])}ST.ts.push(setTimeout(()=>{stOff()},won?3600:2800))}}
+  if(D.ph==="done"&&!ST.end&&$("#stl")){ST.end=1;cancelAnimationFrame(ST.raf);ST.raf=0;const b=$("#stl"),won=D.win===me.id,nm=PPL[D.w]?.name;b.className="in s-end"+(won?" s-won":"");b.innerHTML=`<div class="sth">${won?letImg(D.l):`<img src="ui/m-face.webp" alt="" width="150" height="150">`}<h2>${won?D.win===D.from?"You got it back!":"You got him!":D.win?esc(nm||teamOf(D.win)?.name||"?")+" got him!":"He got away!"}</h2><p>${won?"Yours in "+(D.v/1000).toFixed(1)+" seconds.":D.win?esc(teamOf(D.win)?.name||"They")+" "+vb(D.win,"get")+" "+esc(lname(D.l))+".":"So he's given it back."}</p></div>`;if(won){buzzHap([60,40,60,40,200]);fx("fanfare");confetti(120,.5,.4,[tcol(me),COL[D.l]])}ST.ts.push(setTimeout(()=>{stOff()},won?3600:2800))}}
 function stOpen(D){const b=document.createElement("div");b.id="stl";b.setAttribute("role","dialog");b.setAttribute("aria-label","Catch Marley");const mine=D.from===me.id;b.innerHTML=`<div class="sth"><img src="ui/m-steal.webp" alt="" width="240" height="192"><h2>Uh oh…</h2><p>${mine?"Marley's after one of <b>your</b> letters!":"Marley's after a letter!"}<br>Get ready to tap him.</p></div>`;document.body.appendChild(b);document.activeElement?.blur?.();requestAnimationFrame(()=>b.classList.add("in"));buzzHap([50,50,50]);fx("pop");ST.ts.push(setTimeout(()=>stRun(D),STSHOW))}
 /* round and round he goes: the same path on every phone */
 function stRun(D){const b=$("#stl");if(!b||ST.end)return;let s=D.seed||1;const R=()=>{s=(s*16807+11)%2147483647;return s/2147483647};R();R();const p=[R()*6.28,R()*6.28,R()*6.28],q=[2.0+R()*.5,2.7+R()*.6,4.6+R()];b.className="in s-run";b.innerHTML=`<p class="stt">Tap Marley!<small>First team to get him keeps ${esc(lname(D.l))}</small></p><div class="mrun" id="mrun"><i style="--c:${COL[D.l]}">${D.l[0]}</i></div><p class="stm" id="stm"></p>`;buzzHap(90);fx("whoosh");
@@ -2696,7 +2708,7 @@ function stRun(D){const b=$("#stl");if(!b||ST.end)return;let s=D.seed||1;const R
   b.onpointerdown=e=>{if(ST.hit||!ST.raf)return;e.preventDefault();const n=performance.now();if(n<lock)return;const d=Math.hypot(e.clientX-px,(e.clientY-py)*1.1);if(d<Math.max(74,Math.min(innerWidth,innerHeight)*.21)){ST.hit=Math.round(n-t0);cancelAnimationFrame(ST.raf);ST.raf=0;m.classList.add("got");b.querySelector(".stt").innerHTML=`Got him!<small>${(ST.hit/1000).toFixed(1)} seconds. Were you first?</small>`;buzzHap([90,30,60]);fx("pop");stSend(D,ST.hit)}else{lock=n+320;const x=document.createElement("span");x.className="stx";x.textContent=["Missed!","Woof!","Nope!","Nearly!"][Math.random()*4|0];x.style.left=e.clientX+"px";x.style.top=e.clientY+"px";b.appendChild(x);setTimeout(()=>x.remove(),700);buzzHap(15)}}}
 function stSend(D,v){const was=teams[me.id]?.sl;if(was&&was.id===D.id&&was.v>0&&was.v<=v)return;const sl={id:D.id,v,at:Date.now(),w:mineP()[0]||""};anyOk([db.doc("teams/"+me.id).update({sl}),hhRest(sl,"sl")]).catch(()=>{})}
 /* what the TV needs */
-const stView=()=>{const D=stD();return D?{id:D.id,from:D.from,l:D.l,ph:D.ph,win:D.win||null,who:D.win?PPL[D.w]?.name||teamOf(D.win)?.name||"":"",wi:D.win?Math.max(0,plOf(D.win).indexOf(D.w)):0,given:!!D.given,lname:lname(D.l)}:null};
+const stView=()=>{const D=stD();return D?{id:D.id,from:D.from,l:D.l,ph:D.ph,win:D.win||null,who:D.win?PPL[D.w]?.name||teamOf(D.win)?.name||"":"",wi:D.win?Math.max(0,plOf(D.win).indexOf(D.w)):0,given:!!D.given,lname:lname(D.l),wv:D.win?vb(D.win,"win"):"win"}:null};
 
 /* ---------- the quiz master's own character ----------
    Pick yourself and you're on the TV too: by the tree with a microphone while people join, then popping up with a word when somebody's right,
@@ -2725,10 +2737,26 @@ function goneTick(){if(!teamsReady||!teamsLive||G.phase==="over")return false;le
   if(now-goneAt[id]<2500||filled(t.c)||(t.won||[]).length||G.buzzer===id||hhD()&&!G.duel.given&&id in G.duel.who||stD()&&!G.steal.given)continue;
   delete G.teams[id];G.out=(G.out||[]).filter(x=>x!==id);G.queue=(G.queue||[]).filter(x=>x!==id);delete goneAt[id];ch=true}return ch}
 
+/* ---------- Right, pressed by mistake ----------
+   Until the next card's dealt the letter can be taken back, even if it was the one that won the game. The answers are out by then, so nobody
+   else gets a go at that card. */
+{const right=H.right;H.right=()=>{const id=G?.buzzer,t=G?.teams?.[id];if(!t)return;const s=t.st||{};G.oops={id,d:G.deal,r:s.r|0,fast:s.fast??null,fq:s.fq??null,cr:s.cr|0,hat:!!t.hat};right.call(H)}}
+const canOops=()=>{const o=G?.oops;return!!o&&o.d===G.deal&&(G.phase==="won"||G.phase==="over")&&!!G.teams[o.id]&&G.cardWinner===o.id&&!G.duel&&!G.steal};
+const oopsB=()=>canOops()?`<button type="button" class="linkb oops" data-act="oops" data-arm="Tap again to take it back">Not right after all? Take it back</button>`:"";
+/* and Wrong, pressed by mistake: that team can still be given the letter, whatever's happened to the card since */
+{const wrong=H.wrong;H.wrong=()=>{const id=G?.buzzer;if(!G?.teams?.[id])return;G.oopw={id,d:G.deal};wrong.call(H)}}
+const canOopw=()=>{const o=G?.oopw;return!!o&&o.d===G.deal&&(G.phase==="q"||G.phase==="dead")&&!!G.teams[o.id]&&(G.out||[]).includes(o.id)&&!G.duel&&!G.steal};
+const oopwB=()=>canOopw()?`<button type="button" class="linkb oops" data-act="wasright" data-arm="Tap again: ${esc(G.teams[G.oopw.id].name)} got it">Right after all? Give it to ${esc(G.teams[G.oopw.id].name)}</button>`:"";
+/* a game that's been won isn't any more if the winner's lost a letter (that, or Fix letters) */
+function unwin(){const t=G.teams[G.winner];if(G.phase!=="over"||t&&filled(t.c)===6)return false;G.phase="dead";G.winner=G.cardWinner=G.party=null;return true}
+Object.assign(H,{wasright(){if(!canOopw())return;const id=G.oopw.id,s=stOf(G.teams[id]);s.w=Math.max(0,(s.w|0)-1);G.out=G.out.filter(x=>x!==id);G.oopw=null;G.phase="q";G.buzzer=id;G.queue=[];H.right()},
+ oops(){if(!canOops())return;const o=G.oops,t=G.teams[o.id],s=stOf(t);t.c[G.letter]=Math.max(0,(t.c[G.letter]|0)-(G.cr?2:1));t.won=(t.won||[]).filter(w=>w.r!==G.round);s.r=o.r;s.cr=o.cr;for(const k of["fast","fq"])if(o[k]===null)delete s[k];else s[k]=o[k];t.hat=o.hat;
+  G.oops=null;if(G.phase!=="over")G.phase="dead";else unwin();if(G.phase==="dead")G.cardWinner=null;news("Hold on, that wasn't right after all! "+lname(G.letter).replace("the ","The ")+" goes back in the box.");save()}});
+
 /* ---------- the winners' party ----------
    The question master starts it from the finale (or it starts by itself after a minute). The TV takes a group photo and shares it with every
    phone through voices/party, so anyone can keep it. */
-const ptView=()=>G?.phase==="over"&&G.party&&G.party.id?{id:G.party.id,win:G.winner,name:G.teams[G.winner]?.name||"Somebody"}:null;
+const ptView=()=>G?.phase==="over"&&G.party&&G.party.id?{id:G.party.id,win:G.winner,name:G.teams[G.winner]?.name||"Somebody",win2:vb(G.winner,"win"),one:solo(G.winner)}:null;
 /* the TV shows who's won first, so a tap before that waits its turn */
 let ptHold=null;const ptWait=()=>{const at=+G?.news?.at||0;return at?at+(G.cardWinner===G.winner?(G.cr?15200:6900):300)+6200-Date.now():0};
 Object.assign(H,{party(){if(G?.phase!=="over"||G.party||ptHold)return;const hold=Math.min(22000,ptWait());if(hold>0){toast("The party starts after the big finish on the TV.");ptHold=setTimeout(()=>{ptHold=null;if(role==="host"&&G?.phase==="over")H.party()},hold);return}G.party={id:Date.now().toString(36),at:Date.now()};winSeen=G.winner+":"+G.round;news("It's party time! Look at the TV.");save()}});
@@ -2748,7 +2776,7 @@ function flatX(){let h="";const D=hhD(),S=stD();
   if(built==="board"&&D&&!D.given){const g=HHG[D.g],ids=(D.o||Object.keys(D.who)).filter(id=>teamOf(id)),qs=D.g==="shot"&&(D.ph==="go"||D.ph==="rps"),win=D.ph==="done"&&Date.now()-D.at>hhWinMs(D);if(D.ph==="done"&&!win)setTimeout(draw,Math.max(60,hhWinMs(D)-(Date.now()-D.at)+40));
     const st=id=>{const x=hhDu(id,D);return(D.out||[]).includes(id)?"Out":D.ph==="pick"?hhRdy(id,D)?"Ready":"Get ready…":qs?"":D.ph==="done"?win?D.win===id?"Winner!":"":"…":x&&x.r===D.r&&"v" in x?"Done":"…"};
     h=`<p>Head to head</p><h2>${esc(g.n)}</h2>${qs?`<div class="fxq">${D.ph==="rps"?"Dead heat! Rock, paper, scissors…":esc(D.q)}</div>${D.la?`<div class="fxa">Last one: ${D.lw?esc(hhName(D.lw,D))+" with ":"nobody. It was "}<b>${esc(D.la)}</b></div>`:""}`:`<div class="fxs">${esc(win?D.win?hhName(D.win,D)+" wins "+lname(D.l)+"!":"Nobody won that one":g.s)}</div>`}<div class="fxp">${ids.map(id=>{const t=teamOf(id),p=PPL[D.who[id]],n=D.c?.[id];return`<div style="--c:${tcol(t)}" class="${win&&D.win===id?"on":""}">${p?faceOf(p,tcol(t)):faces(id,tcol(t))}<b>${esc(p?p.name:t.name)}</b>${qs?n>0?qsCoins(n,D.cn):"<em>For the shot!</em>":`<em>${st(id)}</em>`}</div>`}).join("")}</div>`}
-  else if(built==="board"&&S&&!S.given)h=`<p>Marley's up to no good</p><h2>${S.ph==="done"?S.win?esc(PPL[S.w]?.name||teamOf(S.win)?.name||"")+" got him!":"He got away!":"Stop that dog!"}</h2><div class="fxs">${S.ph==="done"?S.win?esc(teamOf(S.win)?.name||"")+" win "+esc(lname(S.l)):"So he's given it back":"He's pinched "+esc(lname(S.l))+" from "+esc(teamOf(S.from)?.name||"")+". Tap him on your phone!"}</div>`;
+  else if(built==="board"&&S&&!S.given)h=`<p>Marley's up to no good</p><h2>${S.ph==="done"?S.win?esc(PPL[S.w]?.name||teamOf(S.win)?.name||"")+" got him!":"He got away!":"Stop that dog!"}</h2><div class="fxs">${S.ph==="done"?S.win?esc(teamOf(S.win)?.name||"")+" "+vb(S.win,"win")+" "+esc(lname(S.l)):"So he's given it back":"He's pinched "+esc(lname(S.l))+" from "+esc(teamOf(S.from)?.name||"")+". Tap him on your phone!"}</div>`;
   let e=$("#flatx");if(!h){e&&e.remove();return}if(!e){e=document.createElement("div");e.id="flatx";document.body.appendChild(e)}if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}
 
 /* ---------- several phones on one team ----------
@@ -3077,14 +3105,14 @@ async function mkSave(deal){
 let sawLive=false;
 function updWin(){
   const w=$("#win"),t=G?.phase==="over"&&G.teams[G.winner],k=t?G.winner+":"+G.round:"";if(built==="board3"){if(G&&G.phase!=="over")sawLive=true;tvWin(t,k);w.hidden=true;return}
-  if(G&&G.phase!=="over")sawLive=true;
+  if(G&&G.phase!=="over"){sawLive=true;winSeen=null}
   const here=["team","board","host"].includes(built),fresh=sawLive||Date.now()-(+G?.news?.at||0)<20*60000;
   if(!t||winSeen===k||!here||!fresh){w.hidden=true;w.dataset.k="";return}
   if(w.dataset.k===k&&!w.hidden)return;
   w.dataset.k=k;w.hidden=false;w.className="fin2";const aw=awards();
-  w.innerHTML=`${avatar(G.winner,"wav")}<h2>${esc(t.name)} win!</h2><div id="winp"></div><div class="dance" aria-hidden="true">${SLOTS.map((s,i)=>`<span style="--c:${COL[s]};--i:${i}">${s[0]}</span>`).join("")}</div>
+  w.innerHTML=`${avatar(G.winner,"wav")}<h2>${esc(t.name)} ${vb(G.winner,"win")}!</h2><div id="winp"></div><div class="dance" aria-hidden="true">${SLOTS.map((s,i)=>`<span style="--c:${COL[s]};--i:${i}">${s[0]}</span>`).join("")}</div>
     ${aw.length?`<div class="awards">${aw.map((a,i)=>`<div class="award" style="--i:${i}"><b>${esc(a[0])}</b><span>${esc(a[1])}</span><small>${esc(a[2])}</small></div>`).join("")}</div>`:""}
-    <div class="btns" style="width:min(92vw,420px)">${role==="host"?B("party","Winners' party"):""}${B("closewin","Close",{cls:"ghost"})}</div>`;
+    <div class="btns" style="width:min(92vw,420px)">${role==="host"?B("party","Winners' party"):""}${B("closewin","Close",{cls:"ghost"})}</div>${role==="host"?oopsB():""}`;
   fireworks(role==="board"?15000:7000);if(role==="board"||role==="host"&&hostPlay)fx("fanfare");if(voiceHere())setTimeout(()=>teamVoice(G.winner),700);
 }
 
@@ -3096,12 +3124,12 @@ function tvEv(e){if(!SHOW)return true;if(["buzz","right","wrong","dead"].include
     case"right":tension(false);SHOW.fire("right",{id:e.id,cr:e.cr});marley("wag");tvSfx("fanfare");if(e.cr){const k=dk(),j=JOKES[(e.j|0)%JOKES.length];syncShow.jk=k;syncShow.jt=Date.now()+11000;setTimeout(()=>{if(dk()===k)SHOW?.fire("cracker",{id:e.id,name:nm,q:j[0],a:j[1]})},1700)}break;
     case"wrong":tension(false);SHOW.fire("wrong",{id:e.id});frzUntil=Date.now()+2250;setTimeout(()=>fx("wah"),350);break;
     case"dead":{tension(false);const k=dk(),go=()=>{if(dk()===k)SHOW?.fire("dead",{cr:e.cr})},w=frzUntil-Date.now();if(w>0)setTimeout(go,w);else go();break}
-    case"deal":{const need=(Array.isArray(e.need)?e.need:[]).filter(id=>teamOf(id)),k=dk(),rk=RND[e.kd];let d=1150;if(need.length){setTimeout(()=>{if(dk()===k)SHOW?.fire("need",{ids:need,l:e.l,names:need.map(id=>teamOf(id)?.name).join(" and "),lname:lname(e.l)})},d);d+=3400}
+    case"deal":{const need=(Array.isArray(e.need)?e.need:[]).filter(id=>teamOf(id)),k=dk(),rk=RND[e.kd];let d=1150;if(need.length){setTimeout(()=>{if(dk()===k)SHOW?.fire("need",{ids:need,l:e.l,names:need.map(id=>teamOf(id)?.name).join(" and "),verb:need.length===1?vb(need[0],"need"):"need",lname:lname(e.l)})},d);d+=3400}
       if(e.cr)setTimeout(()=>{if(dk()===k)SHOW?.fire("say",{t:"Cracker card!",sub:rk?rk.n+" · win it for the letter twice":"Win it and get the letter twice",c:"red",sfx:"pop"})},d);else if(rk)setTimeout(()=>{if(dk()===k)SHOW?.fire("say",{t:rk.n+"!",sub:rk.s,c:e.kd==="music"?"purple":"blue",sfx:rk.fx})},d);break}
     case"bin":{const vic=teamOf(e.to),l=lname(e.l).replace("the ","");SHOW.fire("bin",{id:e.id,to:e.to,l:e.l,txt:nm+" binned "+(vic?poss(vic.name):"their")+" "+l});break}
     case"swap":SHOW.fire("swap",{id:e.id});break}return true}
 function tvRx(id,r){if(!SHOW)return;if(PADK.has(r.k)){tvPad(id,r);return}if(r.k==="ch"){SHOW.fire("qsch",{p:r.p|0,n:r.n|0});return}const k=RX[r.k]?r.k:"cheer",from=teamOf(id),to=teamOf(r.to),fn=from?.name||"A team";if(k==="cheer"){SHOW.fire("cheer",{id});marley("wag");toast(fn+" are cheering!",1);return}if(!to)return;SHOW.fire("throw",{k,to:r.to,from:id});if(mar.c==="sleep")setTimeout(()=>marley("wake"),700);toast(`${fn} threw a ${RX[k].n} at ${to.name}!`,1)}
-function tvWin(t,k){if(!SHOW||!t||syncShow.fin===k)return;if(!(sawLive||Date.now()-(+G?.news?.at||0)<20*60000))return;syncShow.fin=k;const wait=G.cardWinner===G.winner&&sawLive?(G.cr?15200:6900):300;setTimeout(()=>{if(G?.phase!=="over"||syncShow.fin!==k||!SHOW||G.party)return;SHOW.fire("finale",{id:G.winner,name:t.name,awards:awards()});marley("wag");clearInterval(tvWin.t);tvWin.t=setInterval(()=>{if(G?.phase!=="over")clearInterval(tvWin.t);else if(mar.c==="sleep")marley("wag")},7000);if(voiceHere())setTimeout(()=>teamVoice(G.winner),2600)},wait)}
+function tvWin(t,k){if(!SHOW||!t||syncShow.fin===k)return;if(!(sawLive||Date.now()-(+G?.news?.at||0)<20*60000))return;syncShow.fin=k;const wait=G.cardWinner===G.winner&&sawLive?(G.cr?15200:6900):300;setTimeout(()=>{if(G?.phase!=="over"||syncShow.fin!==k||!SHOW||G.party)return;SHOW.fire("finale",{id:G.winner,name:t.name,verb:vb(G.winner,"win"),awards:awards()});marley("wag");clearInterval(tvWin.t);tvWin.t=setInterval(()=>{if(G?.phase!=="over")clearInterval(tvWin.t);else if(mar.c==="sleep")marley("wag")},7000);if(voiceHere())setTimeout(()=>teamVoice(G.winner),2600)},wait)}
 /* events */
 document.addEventListener("change",e=>{if(e.target.classList?.contains("ownfile")){const f=e.target.files?.[0];e.target.value="";handleOwn(f)}
   if(e.target.classList?.contains("pplfile")){const f=e.target.files?.[0];e.target.value="";addPerson(f,true);return}

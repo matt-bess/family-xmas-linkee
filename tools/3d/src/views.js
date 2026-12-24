@@ -58,7 +58,7 @@ Object.assign(VIEWS,{
       <p class="mute" style="margin:0 0 10px">Paste a card list Claude gave you, then tap Add. A card with the same id as one in the box replaces it.</p>
       <textarea id="imptxt" rows="5" spellcheck="false" placeholder='[{"id":"c13","link":"…","clue":"…","q":["…","…","…","…"],"a":["…","…","…","…"],"level":2}]' style="width:100%;font:13px ui-monospace,Menlo,monospace"></textarea>
       <div class="btns" style="margin-top:10px">${B("impgo","Add these cards",{cls:"small"})}</div><p class="mute" id="impmsg" aria-live="polite" style="margin:8px 0 0"></p></details></div></div>
-    <div class="qdock"><div><div id="hmus" class="hmus" hidden></div><p class="qhint" id="hstat"></p><div id="hbtns" class="qgo"></div><div id="judge"></div></div></div>`
+    <div class="qdock"><div><div id="hmus" class="hmus" hidden></div><p class="qhint" id="hstat"></p><div id="hoops"></div><div id="hbtns" class="qgo"></div><div id="judge"></div></div></div>`
 });
 const QRM=/*QR*/[];
 function qrSVG(){let d="";QRM.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==="1")d+=`M${x+3} ${y+3}h1v1h-1z`}));const n=QRM.length+6;return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><rect width="${n}" height="${n}" fill="#fffdf4"/><path d="${d}" fill="#0c1b22"/></svg>`}
@@ -70,6 +70,8 @@ let pplVer={};
 function loadPeople(){if(!db)return;listen(db.doc("voices/a_index"),s=>{const ids=(s.exists&&Array.isArray(s.data()?.ids)?s.data().ids:[]).map(String).filter(okId).slice(0,40);pplIds=ids;const ver=s.exists&&s.data()?.ver||{};ids.forEach(i=>getPerson(i,PPLQ[i]&&(+ver[i]||0)>(+pplVer[i]||0)));pplVer=ver;draw()})}
 function getPerson(id,again){if(PPLQ[id]&&!again)return;PPLQ[id]=1;db.doc("voices/a_"+id).get().then(s=>{const d=s.exists?s.data():null;if(d&&okAv(d.av)){PPL[id]={name:clip(d.name),av:d.av,pic:"",dep:"",g:0};portrait(id);draw()}else if(d&&okPic(d.pic)){PPL[id]={name:clip(d.name),pic:d.pic,dep:typeof d.dep==="string"&&/^[A-Za-z0-9+/=]+$/.test(d.dep)?d.dep:"",g:(d.g|0)||48};draw()}}).catch(()=>{delete PPLQ[id]})}
 const plOf=id=>{const a=teams[id]?.pl;return Array.isArray(a)?a.map(String).filter(x=>PPL[x]).slice(0,6):[]};
+/* somebody on their own, under their own name, "wins" and "needs"; a team "win" and "need" */
+const solo=id=>{const p=plOf(id),n=String(teamOf(id)?.name||"").trim().toLowerCase();return p.length===1&&(!/s$/.test(n)||n===PPL[p[0]].name.toLowerCase())},vb=(id,v)=>solo(id)?({are:"is",have:"has"})[v]||v+"s":v;
 const faceOf=(p,c)=>p.av&&!p.pic?`<span class="fc sq" style="--c:${c}"><b>${esc((p.name[0]||"?").toUpperCase())}</b></span>`:`<span class="fc${p.dep?"":" sq"}" style="--c:${c}"><img src="${p.pic}" alt=""></span>`;
 function faces(id,col){const t=teamOf(id),c=col||tcol(t),p=plOf(id);if(p.length)return`<span class="fcs">${p.map(x=>faceOf(PPL[x],c)).join("")}</span>`;
   return`<span class="fcs"><span class="fc sq" style="--c:${c}">${PICS[id]?`<img src="${PICS[id]}" alt="">`:`<b>${esc((String(t?.name||me?.name||"?").trim()[0]||"?").toUpperCase())}</b>`}</span></span>`}

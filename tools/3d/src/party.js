@@ -1,7 +1,7 @@
 /* ---------- the winners' party ----------
    The question master starts it from the finale (or it starts by itself after a minute). The TV takes a group photo and shares it with every
    phone through voices/party, so anyone can keep it. */
-const ptView=()=>G?.phase==="over"&&G.party&&G.party.id?{id:G.party.id,win:G.winner,name:G.teams[G.winner]?.name||"Somebody"}:null;
+const ptView=()=>G?.phase==="over"&&G.party&&G.party.id?{id:G.party.id,win:G.winner,name:G.teams[G.winner]?.name||"Somebody",win2:vb(G.winner,"win"),one:solo(G.winner)}:null;
 /* the TV shows who's won first, so a tap before that waits its turn */
 let ptHold=null;const ptWait=()=>{const at=+G?.news?.at||0;return at?at+(G.cardWinner===G.winner?(G.cr?15200:6900):300)+6200-Date.now():0};
 Object.assign(H,{party(){if(G?.phase!=="over"||G.party||ptHold)return;const hold=Math.min(22000,ptWait());if(hold>0){toast("The party starts after the big finish on the TV.");ptHold=setTimeout(()=>{ptHold=null;if(role==="host"&&G?.phase==="over")H.party()},hold);return}G.party={id:Date.now().toString(36),at:Date.now()};winSeen=G.winner+":"+G.round;news("It's party time! Look at the TV.");save()}});

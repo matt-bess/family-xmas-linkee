@@ -74,7 +74,7 @@ the TV mixes live.
 `tests/wall.mjs` opens the TV, phones and question master together against the demo's stand-in database and drives them.
 `rig-wall.html` has to sit beside `index.html` while testing. Don't publish it.
 `w20.mjs` also needs `old-test.html` there: the live page's `index.html` with its three Firebase script tags swapped for `demo-db.js`.
-`full.mjs` plays a whole evening from joining to the win. `wk-linkee.mjs` and `wk-games.mjs` do the phone pages in WebKit, the engine iPhones use (`apt install webkit2gtk-driver xvfb`).
+`full.mjs` plays a whole evening from joining to the win. `w61.mjs` and `w65.mjs` take back a Right and a Wrong that were mistakes, at every awkward moment. `wk-linkee.mjs` and `wk-games.mjs` do the phone pages in WebKit, the engine iPhones use (`apt install webkit2gtk-driver xvfb`).
 It checks that old and new screens can share one game.
 `full.mjs` is the whole game played by real taps on five phones, the question master's screen and the TV, with every kind of round.
 Head to head: `w23` plays all three games on three phones, `w28` and `w29` try the awkward cases, reloads and stalled connections,

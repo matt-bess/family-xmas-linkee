@@ -35,6 +35,8 @@
 .qgo .btn{flex:1 1 0;min-height:86px;font-size:clamp(25px,6.4vw,36px);border-radius:20px;--b:#e23c1c}
 .qgo .btn.ghost{--b:#24414f}
 .qgo .btn.second{flex:0 0 auto;min-width:92px;font-size:18px}
+/* "Not right after all?" sits between the hint and the big buttons, so the buttons don't move */
+#hoops{text-align:center}.oops{min-height:38px;margin:-4px 0 4px;padding:4px 12px;font-size:15px;color:#ffffffb8}.oops.armed{color:var(--gold);font-weight:800}.fin2 .oops{display:block;margin:10px auto 0}.jdg .oops{display:block;grid-column:1/-1;margin:10px auto -10px;color:#fff;text-shadow:0 1px 3px #0007}.jdg .oops.armed{color:#fff}
 .btn kbd{display:none;margin-left:12px;font:600 13px var(--text);letter-spacing:0;text-transform:none;background:#0004;border-radius:6px;padding:3px 8px;vertical-align:middle;text-shadow:none}
 @media(hover:hover) and (pointer:fine) and (min-width:900px){.btn kbd{display:inline-block}}
 .jdg{border-radius:22px;padding:14px 16px 16px;color:#fff;background:linear-gradient(#ffffff2e,#fff0 40%),rgb(var(--rcr));box-shadow:0 -10px 50px rgba(var(--rcr),.6),inset 0 1px 0 #ffffff70;animation:jup .35s cubic-bezier(.3,1.4,.5,1)}
@@ -106,8 +108,8 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 .sh.jk.go .q{animation:tkpop .5s .5s both}.sh.jk .a{font:clamp(30px,7.4vh,96px)/1.1 var(--hand)!important;color:#ffe9b8}.sh.jk.go .a{animation:tkpop .6s 3.6s both}
 .sh.fn{top:61.5vh}.sh.fn h1{font:700 clamp(38px,10vh,140px)/1 var(--disp);color:#fff;text-shadow:0 .6vh 0 #7a4a08,0 1.6vh 5vh #000;animation:tkpop .7s 1s cubic-bezier(.3,1.6,.5,1) both}
 .sh.fn .aw{display:flex;flex-wrap:nowrap;justify-content:center;gap:1.2vw;margin-top:2.6vh}
-.sh.fn .aw>div{flex:0 1 15vw;min-width:0;background:linear-gradient(#fffdf4,#ffe9b4);color:#16303c;border-radius:1.4vh;padding:1.6vh 1.2vh;box-shadow:0 1.4vh 3vh -1vh #000;opacity:0;animation:awin .6s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(2.6s + var(--i)*.55s);transform-origin:50% 100%}
-.sh.fn .aw b{display:block;font-size:clamp(14px,2.5vh,32px);color:#b3238e;text-shadow:none;animation:none}.sh.fn .aw span{display:block;font:700 clamp(15px,2.8vh,36px)/1.1 var(--disp);margin:.4vh 0}.sh.fn .aw small{display:block;font:500 clamp(12px,1.8vh,22px)/1.25 var(--text);text-transform:none;color:#4e626c}
+.sh.fn .aw>div{flex:0 1 20vw;min-width:0;background:linear-gradient(#fffdf4,#ffe9b4);color:#16303c;border-radius:1.4vh;padding:1.6vh 1.2vh;box-shadow:0 1.4vh 3vh -1vh #000;opacity:0;animation:awin .6s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(2.6s + var(--i)*.55s);transform-origin:50% 100%}
+.sh.fn .aw b{display:block;font-size:clamp(14px,2.8vh,40px);line-height:1.1;color:#b3238e;text-shadow:none;animation:none}.sh.fn .aw span{display:block;font:700 clamp(15px,3.1vh,44px)/1.08 var(--disp);margin:.4vh 0;overflow-wrap:anywhere}.sh.fn .aw small{display:block;font:500 clamp(12px,2.3vh,32px)/1.22 var(--text);text-transform:none;color:#4e626c}
 @media(prefers-reduced-motion:reduce){.bzw.live .pic .o,.bzw.live::before,#you::before,.wcard::after,.steps7 i.now,.tick.ans{animation:none}#wonx img,#wonx h2,#wonx p{animation:none}}
 @media(max-height:640px){[data-role=team] .card3d .face{min-height:250px}.dockin{height:164px}.bzw{height:164px}.bzw .pic{width:222px;height:148px;margin-left:-111px}#buzz{width:166px;height:104px;margin-left:-83px;bottom:16px}.side button{height:44px}.side button img{width:40px;height:40px}[data-role=team] .wrap{padding-bottom:182px}}
 @media(max-width:350px){.bzw .pic{width:226px;height:151px;margin-left:-113px}#buzz{width:168px;margin-left:-84px;height:106px}}
@@ -125,7 +127,7 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 .hh.h-up h1{font-size:7vh;top:1.6vh}
 .hh.h-dark h1,.hh.h-dark .hhs,.hh.h-dark .hhk{opacity:.22}
 .hh .hhp{right:auto;transform:translateX(-50%);display:grid;gap:.5vh;justify-items:center}.hh .hhp.bye{opacity:0}
-.hhp b{font:700 3.7vh/1 var(--disp);text-shadow:0 .3vh 0 #0009,0 .6vh 2vh #000;white-space:nowrap}.hhp span{font:500 2.1vh/1.1 var(--disp);color:#ffffffc4;text-shadow:0 .2vh .8vh #000;white-space:nowrap;max-width:112%;overflow:hidden;text-overflow:ellipsis}.hhp span:empty{display:none}
+.hhp b{font:700 3.7vh/1 var(--disp);text-shadow:0 .3vh 0 #0009,0 .6vh 2vh #000;white-space:nowrap}.hhp span{font:500 2.8vh/1.1 var(--disp);color:#ffffffd9;text-shadow:0 .2vh .8vh #000;white-space:nowrap;max-width:112%;overflow:hidden;text-overflow:ellipsis}.hhp span:empty{display:none}
 .hhp em{font:700 3.2vh/1 var(--disp);font-style:normal;margin-top:.5vh;padding:.8vh 1.8vh .7vh;border-radius:99px;background:#0b1c26d9;color:#fff;box-shadow:inset 0 0 0 .22vh rgba(255,255,255,.28),0 .8vh 2vh -.6vh #000;white-space:nowrap;animation:tkpop .35s cubic-bezier(.3,1.7,.5,1) both}.hhp em:empty{display:none}
 .hhp em.m-t{font-size:4.6vh}.hhp em.h-ok{background:#2f9a3a}.hhp em.h-no{background:#dff4ff;color:#1d5674}
 .pips{display:inline-flex;gap:.9vh;padding:.2vh 0}.pips u{width:2.2vh;height:2.2vh;border-radius:50%;background:#ffffff2e;box-shadow:inset 0 0 0 .2vh #ffffff66}.pips u.on{background:#ffcb62;box-shadow:0 0 1.6vh #ffb23e}
