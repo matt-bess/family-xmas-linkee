@@ -1,7 +1,7 @@
 /* shuffle-modes.js: how the other games on the table look, and what's said about them. What's painted on the board is painted on the map as well,
    by the same few lines, so they always match. The rules are in shuffle-more.js; shuffle-tv.js runs the show. */
-import { B, YF, GY, worth, hanging } from "./shuffle-rules.js?v=20261224-27";
-import { Row } from "./shuffle-more.js?v=20261224-27";
+import { B, YF, GY, worth, hanging } from "./shuffle-rules.js?v=20261224-28";
+import { Row } from "./shuffle-more.js?v=20261224-28";
 const PI = Math.PI, INK = "#3a1c0c";
 /* a colour for each side, or for each person when it's everybody for themselves */
 export const COLS = ["#19b0e6", "#f04323", "#46ac4d", "#f2b63a", "#9a5be0", "#ff6fb0", "#ff8a1f", "#20c4b4"];
@@ -28,7 +28,7 @@ const any = l => l[Math.floor(Math.random() * l.length)];
 /* what's said after each stone. q: { me, mine, foe: how many of theirs went off, names: whose, off, short, near, hits }. tone: 3 marvellous, 2 good, 1 fine, 0 well, -1 oh dear */
 export const LOOK = {
   star: { paint: star, foot: G => `Round ${G.round}  ·  First to ${G.len.to || 7}`, intro: "Nearest the star scores 3",
-    said(G, q) { const t = G.tally(), d = G.far(q.mine); if (q.off || q.short) return null; if (d < .05) return ["Right on the star!", "Three points, if it stays there", 3, "gold"]; if (t.list.length && t.list[0].i === q.me) return [any(["Nearest!", "That's the one!"]), q.foe ? "And it knocked them off" : "Three points as it stands", q.foe ? 3 : 2, q.foe ? "gold" : ""]; if (q.foe) return ["Knocked off!", "", 2]; if (t.list.some(l => l.i === q.me)) return ["That counts too!", "Another point as it stands", 1]; return [d < .2 ? "Not far off" : "Bit wide of the star", `About ${Math.round(d * 20) * 5} cm away`, 0] } },
+    said(G, q) { const t = G.tally(), d = G.far(q.mine); if (q.off || q.short) return null; if (d < .05) return ["Right on the star!", "Three points, if it stays there", 3, "gold"]; if (t.list.length && t.list[0].i === q.me) return [any(["Nearest!", "That's the one!"]), q.foe ? "And it knocked them off" : "Three points as it stands", q.foe ? 3 : 2, q.foe ? "gold" : ""]; if (q.foe) return ["Knocked off!", "", 2]; if (t.list.some(l => l.i === q.me)) return ["That counts too!", "Another point as it stands", 1]; /* which way it missed, so they know what to change */ const dx = q.mine.x - G.star[0], dy = q.mine.y - G.star[1]; return [d < .2 ? "Not far off" : Math.abs(dy) < Math.abs(dx) ? any(["A bit wide", "Wide of the star"]) : dy < 0 ? any(["A bit short", "Short of the star"]) : any(["A bit long", "Past the star"]), `About ${Math.round(d * 20) * 5} cm away`, 0] } },
   row: { paint: row, foot: G => `Round ${G.round}  ·  First to win ${G.to}`, intro: "Stop in a square to claim it",
     said(G, q) { if (G.line && G.line.side === q.side) return ["Three in a row!", "", 3, "gold"]; if (q.off) return null; if (G.stole) return [G.stole > 1 ? "Pinched two!" : "Pinched it!", "That square was theirs", 3, "gold"]; if (G.took.length > 1) return ["Two at once!", "Two squares claimed", 2]; if (G.took.length) return [any(["Got it!", "Claimed!"]), "That square's yours", 1]; if (Row.cell(q.mine) < 0 || q.short) return ["Too soft!", "It has to reach the squares", -1]; return ["Already yours", "Safe, but no new square", 0] } },
   last: { paint: last, foot: G => `Round ${G.round}  ·  ${G.alive.length} still in`, intro: "Last ones each round lose a bauble",

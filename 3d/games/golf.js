@@ -1,7 +1,7 @@
 /* golf.js: crazy golf without any pictures. How a ball rolls, what it bounces off, and the scoring. Runs on the TV, and in node for checking
    that every hole can really be done. Everything's in the hole's own metres (see course.js); time is the hole's own clock, so the sails
    and the train are always where they should be. */
-import { HOLES } from "./course.js?v=20261224-27";
+import { HOLES } from "./course.js?v=20261224-28";
 export { HOLES };
 export const BR = .075, CUP = .15, G = 9.81, GR = 7, VMAX = 7.9, STEP = 1 / 240, MAXS = 6;
 /* how each surface slows a ball: [steady, more the faster it's going] */
