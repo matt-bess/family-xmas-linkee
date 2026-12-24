@@ -125,9 +125,9 @@ function updHost(){
 }
 /* the autocue shrinks its writing until the whole card fits above the big button; if it still can't, the question being asked is kept in view */
 let cueKey="",cueWas="";
-function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount].join("|");if(key===cueKey)return;const was=cueWas!==c.dataset.h;cueKey=key;cueWas=c.dataset.h;if($("#judge").childElementCount)return;
-  if(getComputedStyle(c).position==="fixed"){c.style.setProperty("--dock",d.offsetHeight+"px");let k=1;c.style.setProperty("--cf","1");for(let i=0;i<14&&c.scrollHeight>c.clientHeight+1&&k>.55;i++){k*=.94;c.style.setProperty("--cf",k.toFixed(3))}return}
-  const top=c.getBoundingClientRect().top+scrollY,av=innerHeight-top-d.offsetHeight-2;let k=1;c.style.setProperty("--cf","1");for(let i=0;i<12&&c.offsetHeight>av&&k>.68;i++){k=Math.max(.68,k*Math.max(.88,Math.min(.985,Math.sqrt(av/c.offsetHeight))));c.style.setProperty("--cf",k.toFixed(3))}
+function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;/* where it starts counts too: when the chooser above it shuts, there's suddenly room */const fixed=getComputedStyle(c).position==="fixed",top=fixed?0:c.getBoundingClientRect().top+scrollY;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount,Math.round(top)].join("|");if(key===cueKey)return;const was=cueWas!==c.dataset.h;cueKey=key;cueWas=c.dataset.h;if($("#judge").childElementCount)return;
+  if(fixed){c.style.setProperty("--dock",d.offsetHeight+"px");let k=1;c.style.setProperty("--cf","1");for(let i=0;i<14&&c.scrollHeight>c.clientHeight+1&&k>.55;i++){k*=.94;c.style.setProperty("--cf",k.toFixed(3))}return}
+  /* (never less than nothing: the square root of that isn't a number, and the words would vanish) */const av=Math.max(0,innerHeight-top-d.offsetHeight-2);let k=1;c.style.setProperty("--cf","1");for(let i=0;i<12&&c.offsetHeight>av&&k>.68;i++){k=Math.max(.68,k*Math.max(.88,Math.min(.985,Math.sqrt(av/c.offsetHeight))));c.style.setProperty("--cf",k.toFixed(3))}
   c.querySelectorAll("img").forEach(i=>{if(!i.complete)i.onload=()=>{cueKey=cueWas="";fitCue()}});
   /* a Quick Shot question is always brought into view: he might have started it from further down the page */
   /* the start of any head to head as well */const hl=was&&c.querySelector(".hhl");if(hl&&c.getBoundingClientRect().top<-20){window.scrollTo({top:0,behavior:"smooth"});return}
