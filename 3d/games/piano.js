@@ -1,7 +1,7 @@
 /* piano.js: the grand piano in the sitting room, as the TV shows it. Notes slide down over the lid on to the keys, a strip for each player;
    the keys play themselves; the family stand round and sing; Marley sits on the top and has opinions. The judging is in carol.js.
    World: metres, x across, y up, z towards us, with the front edge of the keys at z = 0. */
-import { makeStage, T, PI, clamp, lerp, rnd, smooth, angd, EASE } from "./stage.js?v=20261224-22";
+import { makeStage, T, PI, clamp, lerp, rnd, smooth, angd, EASE } from "./stage.js?v=20261224-99";
 export const LANE = ["#2fc25a", "#ff4b33", "#ffcf33", "#2aa7ff"];                             // green, red, gold, blue
 const A = .176, S0 = -.190, Y1 = .802, LEN = 1.04, BACK = -.080, cA = Math.cos(A), sA = Math.sin(A), PS = .57;       // the strips: slope, where the notes are hit, how long
 const NZ = `float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}float fbm(vec2 p){return vn(p)*.55+vn(p*2.03+7.)*.28+vn(p*4.1+3.)*.17;}`;

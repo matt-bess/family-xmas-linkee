@@ -7,10 +7,21 @@ export const Y3 = B.L - B.D3, Y2 = B.L - B.D2, YF = B.L - B.DF, XM = B.W / 2 - B
 export const K = { A: .62, E: .93, MU: .10, CURL: .058, W0: 4.6, DT: 1 / 240, FPS: 120 };           // A: how quickly they slow; CURL: how much spin bends them
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, R2 = B.R * 2;
 
-/* how hard, 0 to 1, to how fast. .55 is a perfect length on an empty board; the middle's forgiving, and the top end is for knocking things off */
-export const GOOD = .55, reach = p => { const q = clamp(p, 0, 1) - GOOD; return Math.max(.35, B.L - B.D3 * .9 - B.Y0 + 2.9 * q + 13 * q * q * q) }, speed = p => Math.sqrt(2 * K.A * reach(p));
+/* how hard, 0 to 1, to how fast. GOOD's a perfect length on an empty board; somebody's ordinary flick is .55 (NORM), which lands safely a bit short of
+   that, so going for the 3 takes a little more, and risks the edge. It's steep on purpose (Matt, 24 Dec: "a small throw needs to be shorter,
+   long really long, so trickier"): a gentle flick stops well short of the scoring end, and a big one sails off it */
+export const NORM = .55, GOOD = .595, reach = p => { const q = clamp(p, 0, 1) - GOOD; return Math.max(.35, B.L - B.D3 * .9 - B.Y0 + 8.6 * q + 4 * q * q * q) }, speed = p => Math.sqrt(2 * K.A * reach(p));
 /* help: a flick that's a bit out is brought nearer to a good one. Hard ones are left alone, because they're usually meant */
-export const HELP = { easy: { p: .55, a: .30, x: .5 }, medium: { p: .78, a: .60, x: 0 }, hard: { p: 1, a: 1, x: 0 } };
+/* dead: how much a flick can curve, in radians, before it counts as spin */
+export const HELP = { easy: { p: .58, a: .30, x: .5, dead: .17 }, medium: { p: .80, a: .60, x: 0, dead: .11 }, hard: { p: 1, a: 1, x: 0, dead: .07 } };
+/* the spin's in the flick. pts: the finger's way up the screen, [x, y] in pixels, y downwards. A curve through them all gives how much it turned on the
+   way, to the right (+) or left; and the way it set off, which is where the stone's sent. own: how much this person's thumb always turns */
+export function curl(pts, help = "easy", own = 0) {
+  const h = HELP[help] || HELP.easy, a = pts[0], z = pts[pts.length - 1], H = a && z ? a[1] - z[1] : 0, none = { s: 0, turn: 0, lean: H > 0 ? Math.atan2(z[0] - a[0], H) : 0 }; if (pts.length < 5 || H < 40) return none;
+  let n = 0, S1 = 0, S2 = 0, S3 = 0, S4 = 0, X0 = 0, X1 = 0, X2 = 0; for (const [x, y] of pts) { const s = (a[1] - y) / H, q = x - a[0], s2 = s * s; n++; S1 += s; S2 += s2; S3 += s2 * s; S4 += s2 * s2; X0 += q; X1 += q * s; X2 += q * s2 }
+  /* x = c0 + c1 s + c2 s² */ const D = n * (S2 * S4 - S3 * S3) - S1 * (S1 * S4 - S3 * S2) + S2 * (S1 * S3 - S2 * S2); if (Math.abs(D) < 1e-9) return none;
+  const c1 = (n * (X1 * S4 - S3 * X2) - X0 * (S1 * S4 - S3 * S2) + S2 * (S1 * X2 - X1 * S2)) / D, c2 = (n * (S2 * X2 - X1 * S3) - S1 * (S1 * X2 - X1 * S2) + X0 * (S1 * S3 - S2 * S2)) / D, turn = Math.atan2(c1 + 2 * c2, H) - Math.atan2(c1, H), d = turn - own, w = clamp((Math.abs(d) - h.dead) / .50), s = Math.sign(d) * w;
+  return { s, turn, lean: none.lean - clamp(d, -.8, .8) / 2 * Math.min(1, w * 4) } }
 export const steady = (p, h) => { const q = p - GOOD, k = (HELP[h] || HELP.easy).p, w = clamp((Math.abs(q) - .20) / .16); return clamp(GOOD + q * (k + (1 - k) * w), 0, 1) };
 
 /* a stone. on: 1 on the board, 2 gone over the edge, 3 taken off because it fell short */
@@ -83,11 +94,11 @@ export class Game {
 
 /* ---------- a computer player ---------- */
 /* it tries a few dozen shots in its head, keeps the one that leaves its side best off, and then throws it as well as somebody of its level would */
-export const CPU = { easy: { n: 2, foe: .2, x: .100, p: .190, a: .014 }, medium: { n: 3, foe: .35, x: .075, p: .140, a: .009 }, hard: { n: 7, foe: .45, x: .048, p: .098, a: .006 } };
+export const CPU = { easy: { n: 2, foe: .2, x: .100, p: .110, a: .014 }, medium: { n: 3, foe: .35, x: .075, p: .078, a: .009 }, hard: { n: 7, foe: .45, x: .048, p: .048, a: .006 } };
 export function think(G, level = "medium", rnd = Math.random) {
   const c = CPU[level] || CPU.medium, me = G.side, gs = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.0, copy = () => G.S.map(p => ({ ...p })), value = S => { const r = tally(S); let v = r.side === me ? r.pts * 1.0 : r.side >= 0 ? -r.pts * 1.0 : 0; for (const p of S) if (p.on === 1 && worth(p)) v += (p.side === me ? 1 : -1) * (.12 * worth(p)); return v };
   let best = null; const foe = G.S.filter(p => p.on === 1 && p.side !== me && worth(p));
-  for (let i = 0; i < c.n; i++) { const o = foe.length && rnd() < c.foe ? foe[Math.floor(rnd() * foe.length)] : null, s = rnd() < .55 ? 0 : rnd() * 2 - 1, x = o ? clamp(o.x + (rnd() - .5) * .05 - s * .16, -XM, XM) : (rnd() * 2 - 1) * XM * .92, p = o ? .55 + rnd() * .38 : GOOD - .06 + rnd() * .12, shot = { x, ang: 0, s, v: speed(p), p }, S = copy(); shoot(S, { ...shot, side: me, who: "?" }, false); /* and what if it's a touch out? */ let v = value(S); const S2 = copy(); shoot(S2, { ...shot, x: x + c.x * .6, v: speed(clamp(p + c.p * .5)), side: me, who: "?" }, false); v = v * .6 + value(S2) * .4 + rnd() * .15; if (!best || v > best.v0) best = { ...shot, v0: v } }
+  for (let i = 0; i < c.n; i++) { const o = foe.length && rnd() < c.foe ? foe[Math.floor(rnd() * foe.length)] : null, s = rnd() < .55 ? 0 : rnd() * 2 - 1, x = o ? clamp(o.x + (rnd() - .5) * .05 - s * .16, -XM, XM) : (rnd() * 2 - 1) * XM * .92, p = o ? .57 + rnd() * .22 : GOOD - .030 + rnd() * .050, shot = { x, ang: 0, s, v: speed(p), p }, S = copy(); shoot(S, { ...shot, side: me, who: "?" }, false); /* and what if it's a touch out? */ let v = value(S); const S2 = copy(); shoot(S2, { ...shot, x: x + c.x * .6, v: speed(clamp(p + c.p * .5)), side: me, who: "?" }, false); v = v * .6 + value(S2) * .4 + rnd() * .15; if (!best || v > best.v0) best = { ...shot, v0: v } }
   const p = clamp(best.p + gs() * c.p), x = clamp(best.x + gs() * c.x, -XM, XM); return { x, ang: gs() * c.a, s: best.s, p, v: speed(p) } }
 
 /* points towards their rank: a bit for playing, more for winning, and something for good shots. r: { won, hang, three, off } */

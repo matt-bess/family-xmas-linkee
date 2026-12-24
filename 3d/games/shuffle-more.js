@@ -3,7 +3,7 @@
      star   Nearest the star: a star lands somewhere new every round. Nearest to it scores 3, and each other one nearer than their best scores 1
      row    Three in a row: a square's yours while you've more stones in it than they have. Get three in a line
      last   Last one standing: everybody for themselves, one stone each. Off the board, or furthest from the end, and you lose a bauble */
-import { B, YF, XM, GOOD, Game, shoot, speed, worth, tally, reach } from "./shuffle-rules.js?v=20261224-22";
+import { B, YF, XM, GOOD, Game, shoot, speed, worth, tally, reach } from "./shuffle-rules.js?v=20261224-99";
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, on = p => p.on === 1;
 
 /* every kind of game has: rank(S) who'd count now; good(S, side) how pleased a side would be, for the computer player; aims(S, side, rnd) places
@@ -53,12 +53,12 @@ export class Last extends Game {
   aims(S) { const l = S.filter(on).map(p => p.y).sort((a, b) => a - b); return [[0, B.L - .26], [0, l.length ? Math.min(B.L - .22, l[0] + .22) : B.L - .32]] } }
 
 /* the computer, for any of them: pick somewhere to put it, or somebody to hit, try a few in its head, and throw the best of them as well as it can */
-export const LV = { easy: { n: 3, foe: .2, x: .080, p: .150, a: .012 }, medium: { n: 5, foe: .35, x: .060, p: .110, a: .008 }, hard: { n: 10, foe: .45, x: .036, p: .070, a: .005 } };
+export const LV = { easy: { n: 3, foe: .2, x: .080, p: .090, a: .012 }, medium: { n: 5, foe: .35, x: .060, p: .062, a: .008 }, hard: { n: 10, foe: .45, x: .036, p: .038, a: .005 } };
 /* how hard a flick has to be to stop at y */
 const pTo = y => { let a = .05, b = 1; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; B.Y0 + reach(m) < y ? a = m : b = m } return (a + b) / 2 };
 export function ponder(G, level = "medium", rnd = Math.random) {
   const c = LV[level] || LV.medium, me = G.side, gs = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.0, copy = () => G.S.map(p => ({ ...p })), T = G.aims(G.S, me, rnd), foe = G.S.filter(p => on(p) && p.side !== me && p.y > YF); let best = null;
-  for (let i = 0; i < c.n; i++) { const o = foe.length && rnd() < c.foe ? foe[Math.floor(rnd() * foe.length)] : null, t = T[Math.floor(rnd() * T.length)], s = rnd() < .6 ? 0 : rnd() * 1.6 - .8, x = clamp((o ? o.x + (rnd() - .5) * .04 : t[0] + (G.kind === "last" ? (rnd() - .5) * .3 : 0)) - s * .20, -XM, XM), p = o ? .58 + rnd() * .3 : pTo(t[1]) + (rnd() - .5) * .03, shot = { x, ang: 0, s, v: speed(p), p }, S = copy(); shoot(S, { ...shot, side: me, who: "?" }, false); const v = G.good(S, me) + rnd() * .15; if (!best || v > best.v0) best = { ...shot, v0: v } }
+  for (let i = 0; i < c.n; i++) { const o = foe.length && rnd() < c.foe ? foe[Math.floor(rnd() * foe.length)] : null, t = T[Math.floor(rnd() * T.length)], s = rnd() < .6 ? 0 : rnd() * 1.6 - .8, x = clamp((o ? o.x + (rnd() - .5) * .04 : t[0] + (G.kind === "last" ? (rnd() - .5) * .3 : 0)) - s * .20, -XM, XM), p = o ? .58 + rnd() * .2 : pTo(t[1]) + (rnd() - .5) * .012, shot = { x, ang: 0, s, v: speed(p), p }, S = copy(); shoot(S, { ...shot, side: me, who: "?" }, false); const v = G.good(S, me) + rnd() * .15; if (!best || v > best.v0) best = { ...shot, v0: v } }
   const p = clamp(best.p + gs() * c.p), x = clamp(best.x + gs() * c.x, -XM, XM); return { x, ang: gs() * c.a, s: best.s, p, v: speed(p) } }
 
 export const MORE = { star: Star, row: Row, last: Last };

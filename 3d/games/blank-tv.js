@@ -1,6 +1,6 @@
 /* blank-tv.js: an empty side game, to copy. It shows everything tv.js asks of a newer game (see tools/3d/WORKING.md). Never switched on for real:
    TRY=blank tools/3d/build.sh ... puts it in for the tests. The game itself: every tap on a phone drops a ball, first side to three wins. */
-import { makeStage, T, PI } from "./stage.js?v=20261224-22";
+import { makeStage, T, PI } from "./stage.js?v=20261224-99";
 export function game(H, def) {
   const { S, hud, esc, snd, net } = H, $ = s => H.root.querySelector(s), COL = ["#19b0e6", "#f04323"]; let A = null, sides = [[], []], score = [0, 0], on = false; const g = {};
   /* ---------- the place. Called when this game's chosen, on a fresh canvas. Give back something with size(w, h), later(ms, f) and dispose(): makeStage does all three */
