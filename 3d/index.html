@@ -1187,9 +1187,46 @@ body[data-v=join] header.top{display:none}body[data-v=join] #app{padding-top:cal
 #sgc{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#17506e,#07151c 72%);opacity:0;transition:opacity .38s;pointer-events:none}#sgc.on{opacity:1;pointer-events:auto}#sgc>div{text-align:center;color:#fff}#sgc img{height:min(20vh,24vw);width:auto;margin:0 1.4vw;animation:sgb 1s ease-in-out infinite alternate}#sgc img:nth-child(2){animation-delay:-.5s}#sgc img:nth-child(3){animation-delay:-.25s}@keyframes sgb{to{transform:translateY(-12%) rotate(4deg)}}#sgc h1{margin:.3em 0 0;font:700 min(14vw,13vh)/1 var(--disp);text-transform:uppercase;color:#ffd76a;text-shadow:0 .05em 0 #5a3206}#sgc p{margin:.5em 0 0;font:600 min(5.4vw,4vh)/1.2 var(--disp)}
 .choice.side{--c:#19b0e6;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;text-decoration:none}.choice.side i{display:flex;gap:2px}.choice.side i img{height:40px;width:auto}
 @media (prefers-reduced-motion:reduce){#sgc img{animation:none}}
+/* the big reveal: on the TV */
+#rv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:900;background:#050d1c;overflow:hidden;color:#fff;text-align:center;font-family:'Gochi Hand',cursive;transition:opacity 1.2s ease}
+#rv.bye{opacity:0;pointer-events:none}
+#rvgl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#rvgl.flat{display:grid;place-items:center;background:linear-gradient(#0a1c38,#1d3f68)}#rvgl.flat img{height:62vh;transform-origin:50% 90%;transition:transform .09s;margin-top:-140vh}#rvgl.flat.in img{margin-top:8vh;transition:margin .5s cubic-bezier(.4,0,1,1),transform .09s}#rvgl.flat.pop img{transform:scale(3)!important;opacity:0;transition:transform .8s,opacity .8s .2s}
+.rvstr{position:absolute;left:0;right:0;top:0;height:16vh;display:flex;z-index:3}.rvstr svg{position:absolute;left:0;top:0;width:100%;height:16vh;overflow:visible}
+.rvstr i{flex:1;position:relative;transition:transform .1s linear;top:var(--y);display:block}
+.rvstr b{position:absolute;left:50%;top:1.4vh;width:2.5vh;height:4.1vh;margin-left:-1.25vh;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:#2b3c54;box-shadow:inset 0 0 0 .2vh rgba(255,255,255,.10);transition:background .25s,box-shadow .35s}
+.rvstr b::before{content:"";position:absolute;left:50%;top:-1.1vh;width:1.3vh;height:1.4vh;margin-left:-.65vh;border-radius:.3vh;background:#1c5b3b}
+.rvstr i.on b{background:radial-gradient(circle at 42% 34%,#fff 0,var(--c) 52%);box-shadow:0 0 2.4vh .5vh var(--c),0 0 7vh 1.6vh var(--c);animation:rvon .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rvon{0%{transform:scale(.3)}55%{transform:scale(1.9)}100%{transform:scale(1)}}
+.rvcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-47%) rotate(-1deg);background:#fffaf0;color:#a5121d;border-radius:2.4vh;padding:2.4vh 5vh 2.6vh;box-shadow:0 0 0 1.1vh #b3161f,0 0 0 1.5vh #f0b93c,0 5vh 10vh rgba(0,0,0,.55);z-index:4;transition:transform .7s cubic-bezier(.6,-.35,.7,.4)}
+.rvcard h1{font:400 8.2vh/1 'Gochi Hand',cursive;margin:0 0 1.2vh;white-space:nowrap}.rvcard p{font:400 3.7vh/1.15 'Gochi Hand',cursive;margin:1.1vh 0 0;color:#22382c;white-space:nowrap}
+.rvqr svg{display:block;height:46vh;width:46vh;margin:0 auto}
+#rv:not([data-ph=scan]) .rvcard{transform:translate(-50%,-290%) rotate(-14deg)}#rv h1,#rvp h1,#rvp0 h1{text-transform:none;letter-spacing:0}
+.rvn{position:absolute;left:0;right:0;bottom:3.4vh;margin:0;font:400 5.4vh/1 'Gochi Hand',cursive;text-shadow:0 .3vh 1.6vh #000a;z-index:4}#rv:not([data-ph=scan]) .rvn{opacity:0}
+.rvn.go,.rvhud .go{animation:rvpop .5s cubic-bezier(.2,1.7,.4,1)}@keyframes rvpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.rvhud{position:absolute;left:0;right:0;top:9.8vh;z-index:4;opacity:0;transition:opacity .3s}#rv[data-ph=gift] .rvhud{opacity:1}.rvhud h1{font:400 12.5vh/1 'Gochi Hand',cursive;margin:0;color:#ffe08a;text-shadow:0 .5vh 0 #7a1016,0 .8vh 3vh #000c}  .rvhud p{font:400 5vh/1.1 'Gochi Hand',cursive;margin:.6vh 0 0;text-shadow:0 .3vh 1.6vh #000c}
+.rvmc{position:absolute;left:0;right:0;top:9vh;margin:0;font:400 17vh/1 'Gochi Hand',cursive;color:#fff4d2;text-shadow:0 .7vh 0 #b3161f,0 1.2vh 5vh #000c;z-index:5;transform:scale(0);opacity:0}#rv.mc .rvmc{transform:scale(1) rotate(-2deg);opacity:1;transition:transform .6s cubic-bezier(.2,1.8,.4,1),opacity .15s}
+.rvsnd{position:absolute;right:2vw;bottom:3vh;margin:0;padding:1.3vh 2.4vh;border-radius:99px;background:#46ac4d;font:400 3.2vh/1 'Gochi Hand',cursive;color:#fff;z-index:5;box-shadow:0 .6vh 2vh #0008}.rvsnd[hidden]{display:none}
+.rvfl{position:absolute;left:0;top:0;right:0;bottom:0;background:#fff8e4;opacity:0;pointer-events:none;z-index:9;transition:opacity .5s ease-in}#rv.white .rvfl{opacity:1}
+body.rvon{overflow:hidden}body.rvon #tv3 .tvm{display:none}
+/* on phones */
+#rvp,#rvp0{position:fixed;left:0;top:0;right:0;bottom:0;z-index:940;background:radial-gradient(120% 70% at 50% 42%,#25507f 0,#0f2a4c 48%,#071528 100%);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;transition:opacity .65s ease,transform .7s ease}
+#rvp.bye{opacity:0;transform:scale(1.22);pointer-events:none}
+#rvp h1,#rvp0 h1{font:400 clamp(46px,15vw,84px)/1 'Gochi Hand',cursive;margin:0;color:#ffe08a;text-shadow:0 4px 0 #7a1016,0 8px 26px #000a;position:relative}#rvp .s{font:400 clamp(22px,6.4vw,32px)/1.15 'Gochi Hand',cursive;margin:10px 0 0;position:relative}
+.rvsky{position:absolute;left:0;top:0;right:0;bottom:0;opacity:.75;pointer-events:none}
+.rvg{flex:0 1 auto;min-height:0;margin:2vh 0;position:relative;display:grid;place-items:center}.rvg img{width:min(78vw,50vh,420px);transform-origin:50% 88%;transition:transform .10s;filter:drop-shadow(0 18px 26px #0009);-webkit-user-drag:none;pointer-events:none}
+#rvp[data-ph=scan] .rvg{animation:rvsw 3.4s ease-in-out infinite}#rvp[data-ph=gift] .rvg{animation:rvhi .9s ease-in-out infinite}@keyframes rvsw{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}@keyframes rvhi{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#rvp[data-ph=open] .rvg img{transform:scale(2.4)!important;opacity:0;transition:transform .7s cubic-bezier(.3,0,.6,1),opacity .5s .15s}
+.rvb{min-height:92px;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}.rvb .btn{min-height:64px;padding:0 30px;font-size:26px}.rvb small{font:400 16px/1.35 var(--text);opacity:.86;max-width:300px}.rvb .ok{font:400 24px/1.2 'Gochi Hand',cursive;color:#b9ec7c}
+.rvc{position:absolute;left:50%;top:52%;width:0;height:0;pointer-events:none}.rvc i{position:absolute;width:13px;height:9px;border-radius:2px;animation:rvcf 2.1s cubic-bezier(.15,.7,.4,1) var(--d) both}@keyframes rvcf{0%{transform:none;opacity:1}55%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1}100%{transform:translate(calc(var(--x)*1.15),60vh) rotate(calc(var(--r)*2));opacity:.9}}
+@media (max-height:520px){#rvp{flex-direction:row;flex-wrap:wrap;gap:0 24px}.rvg img{width:min(36vw,58vh)}}
+/* on the question master's screen */
+.rvhp{background:linear-gradient(160deg,#b3161f,#7d0d17);color:#fff;border-radius:18px;padding:16px 18px 18px;margin:0 0 14px;box-shadow:0 0 0 3px #f0b93c inset,0 8px 24px #0005}.rvhp h3{font:400 30px/1.05 'Gochi Hand',cursive;margin:0 0 6px;color:#ffe08a;text-transform:none;letter-spacing:0}.rvhp p{margin:0 0 12px;font-size:16px;line-height:1.4;color:#fff}.rvhp .btn{width:100%;min-height:58px;font-size:22px;margin:0 0 6px}.rvhp .linkb{color:#ffe9b8;padding:8px 0}.rvagain{text-align:center;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){#rvp .rvg,.rvn.go,.rvhud .go,.rvstr i.on b{animation:none}}
 </style>
 </head><body>
 <div id="sky" aria-hidden="true"><div class="snow"><b style="--x:45.2%;--s:4.2px;--o:0.86;--d:7.3s;--dl:-5.1s;--dx:7px"></b><b style="--x:19.0%;--s:5.2px;--o:0.64;--d:8.1s;--dl:-1.9s;--dx:-2px"></b><b style="--x:30.3%;--s:2.4px;--o:0.80;--d:8.5s;--dl:-0.4s;--dx:-5px"></b><b style="--x:96.5%;--s:4.6px;--o:0.71;--d:5.8s;--dl:-0.2s;--dx:3px"></b><b style="--x:6.3%;--s:2.1px;--o:0.84;--d:8.0s;--dl:-7.8s;--dx:-10px"></b><b style="--x:44.1%;--s:5.4px;--o:0.66;--d:8.2s;--dl:-5.0s;--dx:12px"></b><b style="--x:8.5%;--s:4.6px;--o:0.60;--d:7.8s;--dl:-9.3s;--dx:-25px"></b><b style="--x:70.8%;--s:3.3px;--o:0.51;--d:6.4s;--dl:-0.7s;--dx:19px"></b><b style="--x:10.8%;--s:2.4px;--o:0.55;--d:5.3s;--dl:-0.2s;--dx:13px"></b><b style="--x:0.1%;--s:2.8px;--o:0.86;--d:7.3s;--dl:-9.8s;--dx:-5px"></b><b style="--x:42.0%;--s:4.3px;--o:0.50;--d:8.4s;--dl:-3.4s;--dx:-11px"></b><b style="--x:33.3%;--s:5.9px;--o:0.78;--d:5.6s;--dl:-2.5s;--dx:-24px"></b><b style="--x:1.1%;--s:3.9px;--o:0.64;--d:8.4s;--dl:-1.9s;--dx:2px"></b><b style="--x:19.1%;--s:4.9px;--o:0.47;--d:8.2s;--dl:-1.2s;--dx:-4px"></b><b style="--x:99.0%;--s:2.0px;--o:0.83;--d:9.9s;--dl:-5.9s;--dx:26px"></b><b style="--x:2.0%;--s:2.7px;--o:0.90;--d:8.0s;--dl:-5.8s;--dx:-28px"></b></div></div>
+<script>window.INCODE="";(function(){var m=/^#in=([A-Za-z0-9]{1,20})$/.exec(location.hash);if(!m)return;window.INCODE=m[1].toUpperCase();try{history.replaceState(null,"",location.pathname+location.search);sessionStorage.setItem("lk_intro","1")}catch(e){}var d=document.createElement("div");d.id="rvp0";d.innerHTML="<h1>Hello!</h1>";document.body.appendChild(d)})();</script>
 <div id="intro" aria-hidden="true"><div class="snow"><b style="--x:45.2%;--s:4.2px;--o:0.86;--d:7.3s;--dl:-5.1s;--dx:7px"></b><b style="--x:19.0%;--s:5.2px;--o:0.64;--d:8.1s;--dl:-1.9s;--dx:-2px"></b><b style="--x:30.3%;--s:2.4px;--o:0.80;--d:8.5s;--dl:-0.4s;--dx:-5px"></b><b style="--x:96.5%;--s:4.6px;--o:0.71;--d:5.8s;--dl:-0.2s;--dx:3px"></b><b style="--x:6.3%;--s:2.1px;--o:0.84;--d:8.0s;--dl:-7.8s;--dx:-10px"></b><b style="--x:44.1%;--s:5.4px;--o:0.66;--d:8.2s;--dl:-5.0s;--dx:12px"></b><b style="--x:8.5%;--s:4.6px;--o:0.60;--d:7.8s;--dl:-9.3s;--dx:-25px"></b><b style="--x:70.8%;--s:3.3px;--o:0.51;--d:6.4s;--dl:-0.7s;--dx:19px"></b><b style="--x:10.8%;--s:2.4px;--o:0.55;--d:5.3s;--dl:-0.2s;--dx:13px"></b><b style="--x:0.1%;--s:2.8px;--o:0.86;--d:7.3s;--dl:-9.8s;--dx:-5px"></b><b style="--x:42.0%;--s:4.3px;--o:0.50;--d:8.4s;--dl:-3.4s;--dx:-11px"></b><b style="--x:33.3%;--s:5.9px;--o:0.78;--d:5.6s;--dl:-2.5s;--dx:-24px"></b><b style="--x:1.1%;--s:3.9px;--o:0.64;--d:8.4s;--dl:-1.9s;--dx:2px"></b><b style="--x:19.1%;--s:4.9px;--o:0.47;--d:8.2s;--dl:-1.2s;--dx:-4px"></b><b style="--x:99.0%;--s:2.0px;--o:0.83;--d:9.9s;--dl:-5.9s;--dx:26px"></b><b style="--x:2.0%;--s:2.7px;--o:0.90;--d:8.0s;--dl:-5.8s;--dx:-28px"></b></div><div class="ideck"><div class="icard" style="--i:0;--s:-1;--z:3;--c:#19b0e6"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">L</div></div></div><div class="icard" style="--i:1;--s:1;--z:6;--c:#b3238e"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">I</div></div></div><div class="icard" style="--i:2;--s:-1;--z:1;--c:#8dc740"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">N</div></div></div><div class="icard" style="--i:3;--s:1;--z:5;--c:#232323"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">K</div></div></div><div class="icard" style="--i:4;--s:-1;--z:2;--c:#f04323"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">E</div></div></div><div class="icard" style="--i:5;--s:1;--z:4;--c:#46ac4d"><div><div class="ib"><svg viewBox="0 0 100 100"><path d="M50 6l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3Z" fill="#ffd23f" stroke="#a8800b" stroke-width="3"/></svg></div><div class="if">E</div></div></div></div>
 <div class="itext"><p class="ishuf">Shuffling the cards…</p><div class="ititle">Family <span class="xh">X<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M7 26C9 14 19 5 31 4c9-1 13 6 12 15-3-5-7-6-11-6-2 4-2 8-2 12z" fill="#e3344c"/><path d="M31 13c4 0 8 1 11 6 0-3 0-6-2-9-3 1-6 2-9 3z" fill="#b31f35"/><rect x="4" y="21" width="29" height="9" rx="4.5" fill="#fff" transform="rotate(-6 18 25)"/><circle cx="43" cy="21" r="5" fill="#fff"/></svg></span>mas Linkee</div></div><p class="iskip">Tap to skip</p></div>
 <script>
@@ -1216,7 +1253,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-14";
+const BUILD="20261224-15";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -1528,12 +1565,12 @@ function bootFail(h){app.innerHTML=`<section class="panel pick"><h2>Can't open t
     let member=canHost;
     if(!member){try{member=(await db.doc("members/"+u.uid).get()).exists}catch(e){member=false}}
     if(role==="host"&&!canHost)role=null;
-    if(member)start();else{gate=true;draw()}
+    if(member)start();else if(window.INCODE&&!INCODE.used){INCODE.used=1;enterCode(window.INCODE).then(()=>{if(!started){$("#rvp0")?.remove();gate=true;draw()}})}else{gate=true;draw()}
   });
 })();
 function start(){
   if(started)return;started=true;gate=false;
-  gRef=db.doc("game/state");loadOwn();loadPeople();sgSub();qvSub();
+  gRef=db.doc("game/state");loadOwn();loadPeople();sgSub();qvSub();rvSub();
   const timer=setTimeout(()=>{if(!gReady)note("Still connecting. Check this phone's signal.")},10000);
   listen(gRef,s=>{
     if(!s.metadata.fromCache){gReady=true;clearTimeout(timer);note("")}
@@ -1810,7 +1847,7 @@ Object.assign(VIEWS,{
   board3:()=>`<div id="tv3" class="tv"><canvas id="gl"></canvas>${cardShell()}<div class="tick" id="tick"><div class="logo" aria-hidden="true">${SLOTS.map(s=>`<span style="--c:${COL[s]}">${s[0]}</span>`).join("")}</div><div class="news" id="news"></div><div id="sndbar"></div></div>
     <div id="mar" class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div><div class="qrs off" id="qrs"><b>Join in</b>${qrSVG()}</div><div class="tvm"><button data-act="tvfull">Full screen</button><button data-act="tvq" id="tvq">Picture: auto</button><button data-act="tvflat">Simple scoreboard</button><button data-act="change">Change screen</button></div><div class="tv3l" id="tv3l">Lighting the fire…</div></div>`,
   host:()=>`<div class="qm"><div class="news" id="news"></div><div class="qbar" id="qbar"></div>
-    <div class="qcols"><div><div class="cue" id="cue"></div><div id="finbox"></div><div id="sgrh"></div></div>
+    <div id="rvh"></div><div class="qcols"><div><div class="cue" id="cue"></div><div id="finbox"></div><div id="sgrh"></div></div>
       <div><section class="panel qteams"><h3>Teams <button class="linkb" data-act="adj" id="adjb">Fix letters</button></h3><div id="board"></div></section>
         <section class="panel" style="margin-top:14px"><div id="hcard"></div><div id="hvtv" class="mute" style="margin-top:12px"></div><div id="hhvtv" class="mute" style="margin-top:10px"></div><div id="qmsw" style="margin-top:12px"></div><div class="tools"><button class="btn ghost small" data-act="start" data-arm="Tap again: wipes scores">New game</button><button class="btn ghost small" data-act="herep" id="herep">Sound here: off</button></div></section></div></div>
     <div class="qmore">
@@ -1907,6 +1944,7 @@ function draw(){
   updWin();
   updPicBtns();
   fxTick();
+  rvTick();
 }
 function updSnd(){const s=$("#sndbar");if(!s)return;
   const anyMus=(G?.media||[]).some(m=>m?.k==="m");
@@ -2126,12 +2164,12 @@ Object.assign(FX,{
   pop(t){tone(880,t,.08,"sine",.25);tone(1320,t+.05,.12,"sine",.2)}
 });
 /* the TV's sounds: small recordings made for this edition (sfx/*.mp3), decoded once sound is on */
-const SFXN=["whoosh","splat","thunk","bulb","dock","peel","deal","slap","flip","freeze","ice","join","sparkle","crash","bang","burn","firework","fanfare","finale","roll","cheer","tick","pop","chime","bark","bark2","woof","whine","pant","sniff","shake","paw","paw2","snore","leap","land","chomp","bounce","doorbell","step","step2","boo","aww","ooh","sleigh","camera","sneak","fire","party","coin","coins","clink","gulp","clue","rmus","rpic","lick","alarm","chase"],SFXB={};let sfxAsked=false,tunesAsked=false,tenseSrc=null,tenseT=0;
+const SFXN=["whoosh","splat","thunk","bulb","dock","peel","deal","slap","flip","freeze","ice","join","sparkle","crash","bang","burn","firework","fanfare","finale","roll","cheer","tick","pop","chime","bark","bark2","woof","whine","pant","sniff","shake","paw","paw2","snore","leap","land","chomp","bounce","doorbell","step","step2","boo","aww","ooh","sleigh","camera","sneak","fire","party","coin","coins","clink","gulp","clue","rmus","rpic","lick","alarm","chase","rip1","rip2","rip3","inside","burst","hush","rvbox","rvrun"],SFXB={};let sfxAsked=false,tunesAsked=false,tenseSrc=null,tenseT=0;
 const getSfx=n=>fetch("sfx/"+n+".mp3?v="+BUILD).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,x)=>ac.decodeAudioData(b,y,x))).then(b=>{SFXB[n]=b}).catch(()=>{});
 function loadSfx(){if(sfxAsked||!ac)return;sfxAsked=true;SFXN.concat(["tense"]).forEach(getSfx);if(role==="board")setTimeout(loadTunes,20000)}
 /* the party's records are bigger, so they're fetched one at a time once everything else is in */
 async function loadTunes(){if(tunesAsked||!ac||role!=="board")return;tunesAsked=true;for(const n of PTYM)if(!SFXB[n])await getSfx(n)}
-const SFXV={thunk:.5,bulb:.5,slap:.7,whoosh:.55,splat:.8,flip:.5,deal:.55,firework:.55,ice:.5,tick:.4,join:.7,dock:.8,sparkle:.6,bark:.5,bark2:.45,woof:.55,whine:.35,pant:.25,sniff:.3,shake:.45,paw:.16,paw2:.16,snore:.14,leap:.35,land:.45,chomp:.5,bounce:.5,doorbell:.6,step:.14,step2:.14,boo:.45,aww:.45,ooh:.4,sleigh:.75,camera:.7,sneak:.6,party:.7,fire:.2,coin:.6,coins:.6,clink:.5,gulp:.7,clue:.85,rmus:.8,rpic:1,lick:.75,alarm:.85,chase:.8};
+const SFXV={thunk:.5,bulb:.5,slap:.7,whoosh:.55,splat:.8,flip:.5,deal:.55,firework:.55,ice:.5,tick:.4,join:.7,dock:.8,sparkle:.6,bark:.5,bark2:.45,woof:.55,whine:.35,pant:.25,sniff:.3,shake:.45,paw:.16,paw2:.16,snore:.14,leap:.35,land:.45,chomp:.5,bounce:.5,doorbell:.6,step:.14,step2:.14,boo:.45,aww:.45,ooh:.4,sleigh:.75,camera:.7,sneak:.6,party:.7,fire:.2,coin:.6,coins:.6,clink:.5,gulp:.7,clue:.85,rmus:.8,rpic:1,lick:.75,alarm:.85,chase:.8,rip1:.8,rip2:.8,rip3:.8,inside:.75,burst:.95,hush:.7};
 const SFXR={bark:["bark","bark","bark2","woof"],step:["step","step2"],paw:["paw","paw2"]};
 function playSfx(n,o={}){loadSfx();const b=SFXB[n];if(!ac||ac.state!=="running"||!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=o.r||1;g.gain.value=(o.v??SFXV[n]??.8);s.connect(g).connect(ac.destination);if(o.loop)s.loop=true;s.start();return{s,g}}
 const PENTA=[1,1.122,1.26,1.498,1.682,2];
@@ -2485,7 +2523,7 @@ let seenQ="";
 function showNew(){const k=dk()+":"+(G?.phase||"")+":"+(G?.shown|0)+(G?.clue?"c":"");if(k===seenQ||tab!=="play")return;const first=!seenQ,newDeal=seenQ.split(":")[0]!==k.split(":")[0];seenQ=k;if(first||document.activeElement?.classList?.contains("pin"))return;setTimeout(()=>{if(built!=="team")return;const dkk=$("#dock");if(newDeal||G?.phase!=="q"){window.scrollTo({top:0,behavior:"smooth"});return}const f=$("#cfront"),li=G.clue?f.querySelector(".clue")||f.querySelector(".tf-link"):f.querySelectorAll(".qs li")[(G.shown|0)-1];if(!li)return;const r=li.getBoundingClientRect(),lim=innerHeight-dkk.offsetHeight-4;if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:"smooth"})},380)}
 /* keep the TV, the question master's screen and phones in play from going to sleep */
 let wake=null,wakeT=0;
-async function keepAwake(){if(window.DEMO||!navigator.wakeLock||wake||document.visibilityState!=="visible"||Date.now()-wakeT<8000||!(role==="board"||role==="host"||role==="team"&&G&&G.phase!=="over"))return;wakeT=Date.now();try{wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null;wakeT=0})}catch(e){wake=null}}
+async function keepAwake(){if(window.DEMO||!navigator.wakeLock||wake||document.visibilityState!=="visible"||Date.now()-wakeT<8000||!(role==="board"||role==="host"||role==="team"&&G&&G.phase!=="over"||rvPh()))return;wakeT=Date.now();try{wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null;wakeT=0})}catch(e){wake=null}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake()});
 /* laptop keys: Space or right arrow for the next step, Y or C for right, N or X for wrong, P to pause a clip */
 document.addEventListener("keydown",e=>{if(built!=="host"||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.("input,textarea,select,summary,[contenteditable]"))return;const k=e.key.toLowerCase(),j=$("#judge .jdg"),hit=s=>{const b=document.querySelector(s);if(b&&!b.disabled){e.preventDefault();b.blur();b.click()}};
@@ -3027,7 +3065,7 @@ function edDraw(act){const P=KIT.P,a=ED.av;$("#edt").innerHTML=EDT.map(([k,n])=>
 function edClose(){$("#ed")?.remove();document.body.classList.remove("editing");ED=null;castStop();const f=$("#joinf");if(f)f.dataset.sig="";draw()}
 
 /* buttons that belong to all this. Returns true when it's dealt with */
-function castClick(a,v){if(padClick(a,v)||sideClick(a,v)||qvClick(a,v)||recClick(a,v)||qsClick(a,v)||dkClick(a,v))return true;switch(a){
+function castClick(a,v){if(rvClick(a,v)||padClick(a,v)||sideClick(a,v)||qvClick(a,v)||recClick(a,v)||qsClick(a,v)||dkClick(a,v))return true;switch(a){
   case"jmate":joinMate(v);return true;case"hhtake":hhl.take=hhD()?.id;hhk="";hhPhone();return true;
   case"newteam":newTeam();return true;
   case"jback":if(jstep)jgoto(jstep-1);else{role=null;LS.set("lk_role",null);jsel.clear();castStop();draw()}return true;
@@ -3228,6 +3266,106 @@ function qvKeep(){const y=QV.y,t=qvOf(QV.g)[QV.i],k=qSlug(t),at=Date.now();if(!y
   db.doc("voices/"+k).set({wav:b64(wav16(y,24000)),t,at}).then(()=>db.doc("voices/q_index").set({by:qmId(),at,v:{[k]:at}},{merge:true})).catch(()=>{toast("“"+t+"” didn't save. Record it again in a moment.",1);if(QV.ix?.v)delete QV.ix.v[k];draw()});qvStep(1);draw()}
 async function qvWipe(){const v=Object.keys(QV.ix?.v||{});QV.ix={};draw();try{await db.doc("voices/q_index").delete();await Promise.all(v.map(k=>db.doc("voices/"+k).delete()))}catch(e){}toast("All gone")}
 function qvClick(a,v){switch(a){case"qvopen":qvOpen(v);return true;case"qvrec":qvRec();return true;case"qvstop":REC.stop&&REC.stop();return true;case"qvkeep":qvKeep();return true;case"qvagain":QV.y&&qvHearY(QV.y);return true;case"qvstep":qvStep(+v);return true;case"qvhear":qvHear();return true;case"qvwipe":qvWipe();return true}return false}
+
+/* ---------- the big reveal ----------
+   For the very first time everybody sees it (Matt's idea, 24 Dec). The TV shows one code to scan and nothing else. When everybody's in, a giant
+   present lands on the TV, and every phone has to shake or flick to open it: about 12 seconds if they all join in. Then it's the living room.
+   voices/z_rv {id, ph: scan | gift | open | done | off, at, c, tag} says where it's got to. Each phone says it's here, and how hard it's being
+   shaken, in voices/r_<phone> {rv, h, n, at}. Only the TV works out how far along it is. */
+const RV={d:null,sub:false,in:{},id:"",un:null,g:null,gl:null,p:0,t0:0,last:0,tick:0,seen:{},n:0,open:false,m:null,big:""};
+const rvPh=()=>{const d=RV.d;return d&&["scan","gift","open"].includes(d.ph)&&Date.now()-(+d.at||0)<4*36e5?d.ph:""};
+const rvPut=o=>{RV.d={...(RV.d||{}),...o,at:Date.now()};draw();return db.doc("voices/z_rv").set(RV.d).catch(()=>note("That didn't get through. Try again."))};
+function rvSub(){if(RV.sub||!db)return;RV.sub=true;listen(db.doc("voices/z_rv"),s=>{const d=s.exists?s.data():null;if(d&&RV.d&&(+d.at||0)<(+RV.d.at||0)&&s.metadata.fromCache)return;RV.d=d;RV.got=true;draw()})}
+/* everyone who's in: the TV and the question master both count them */
+function rvCount(){const id=rvPh()?String(RV.d.id||""):"";if(RV.id===id)return;RV.id=id;RV.in={};if(RV.un){try{RV.un()}catch(e){}RV.un=null}if(!id||role!=="board"&&role!=="host")return;
+  RV.un=db.collection("voices").where("rv","==",id).onSnapshot(s=>{const now=Date.now(),o={};s.docs.forEach(x=>{const d=x.data(),k=x.id,w=RV.in[k];o[k]={h:Math.max(0,Math.min(1,+d.h||0)),n:+d.n||0,c:w?w.c:Object.keys(RV.in).length+Object.keys(o).length,rx:!w||w.n!==(+d.n||0)?now:w.rx,ok:!!d.ok};if(role==="board"&&w&&o[k].n>w.n)RV.g?.kick?.(.35+.65*o[k].h)});const more=Object.keys(o).length>Object.keys(RV.in).length;RV.in=o;if(role==="board"){if(more&&rvPh()==="scan"){fx("chime");tvSfx("sleigh",{v:.6})}rvLights();rvTV()}else draw()},()=>{RV.id="";setTimeout(rvCount,3000)})}
+const rvN=()=>Object.keys(RV.in).length;
+
+/* ---------- the code to scan, made on the spot because it has the family code in it (after the #, so it never leaves the phone) ---------- */
+function qrMake(text){const b=[...new TextEncoder().encode(text)],EC=[0,[10,1,16],[16,1,28],[26,1,44],[18,2,32],[24,2,43],[16,4,27]];let v=1;while(v<7&&b.length>EC[v][1]*EC[v][2]-2)v++;if(v>6)return null;const[ec,nb,dl]=EC[v],n=17+4*v,E=new Uint8Array(512),L=new Uint8Array(256);for(let i=0,x=1;i<255;i++){E[i]=E[i+255]=x;L[x]=i;x=x&128?x<<1^285:x<<1}
+  const bits=[];const put=(x,l)=>{for(let i=l-1;i>=0;i--)bits.push(x>>i&1)};put(4,4);put(b.length,8);b.forEach(x=>put(x,8));const cap=nb*dl*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);const D=[];for(let i=0;i<bits.length;i+=8)D.push(parseInt(bits.slice(i,i+8).join(""),2));for(let i=0;D.length<nb*dl;i++)D.push(i%2?17:236);
+  let g=[1];for(let i=0;i<ec;i++){const q=new Array(g.length+1).fill(0);g.forEach((c,j)=>{q[j]^=c;if(c)q[j+1]^=E[L[c]+i]});g=q}const B=[],C=[];for(let k=0;k<nb;k++){const d=D.slice(k*dl,k*dl+dl),r=d.concat(new Array(ec).fill(0));for(let i=0;i<dl;i++){const c=r[i];if(c)for(let j=0;j<g.length;j++)if(g[j])r[i+j]^=E[L[g[j]]+L[c]]}B.push(d);C.push(r.slice(dl))}
+  const out=[];for(let i=0;i<dl;i++)B.forEach(x=>out.push(x[i]));for(let i=0;i<ec;i++)C.forEach(x=>out.push(x[i]));const M=Array.from({length:n},()=>new Int8Array(n).fill(-1)),F=Array.from({length:n},()=>new Uint8Array(n)),set=(r,c,x)=>{if(r>=0&&c>=0&&r<n&&c<n){M[r][c]=x?1:0;F[r][c]=1}};
+  for(const[r0,c0]of[[0,0],[0,n-7],[n-7,0]])for(let r=-1;r<8;r++)for(let c=-1;c<8;c++)set(r0+r,c0+c,r>=0&&r<7&&c>=0&&c<7&&(r===0||r===6||c===0||c===6||r>1&&r<5&&c>1&&c<5));if(v>1){const a=n-7;for(let r=-2;r<3;r++)for(let c=-2;c<3;c++)set(a+r,a+c,Math.max(Math.abs(r),Math.abs(c))!==1)}for(let i=8;i<n-8;i++){if(!F[6][i])set(6,i,i%2===0);if(!F[i][6])set(i,6,i%2===0)}set(n-8,8,1);for(let i=0;i<9;i++){if(!F[8][i])F[8][i]=1;if(!F[i][8])F[i][8]=1;if(i<8){F[8][n-1-i]=1;F[n-1-i][8]=1}}
+  let k=0;for(let c=n-1,up=true;c>0;c-=2,up=!up){if(c===6)c--;for(let i=0;i<n;i++){const r=up?n-1-i:i;for(const q of[c,c-1])if(!F[r][q]){M[r][q]=k<out.length*8?out[k>>3]>>(7-k%8)&1:0;k++}}}
+  const MK=[(r,c)=>(r+c)%2,(r)=>r%2,(r,c)=>c%3,(r,c)=>(r+c)%3,(r,c)=>((r>>1)+(c/3|0))%2,(r,c)=>r*c%2+r*c%3,(r,c)=>(r*c%2+r*c%3)%2,(r,c)=>((r+c)%2+r*c%3)%2];let best=null,bs=1e9;for(let m=0;m<8;m++){const Q=M.map((row,r)=>row.map((x,c)=>F[r][c]?x:x^(MK[m](r,c)?0:1)));let f=m;let d=(0<<3|m)<<10;for(let i=14;i>=10;i--)if(d>>i&1)d^=1335<<i-10;f=((0<<3|m)<<10|d)^21522;for(let i=0;i<15;i++){const x=f>>i&1;if(i<6)Q[i][8]=x;else if(i<8)Q[i+1][8]=x;else Q[n-15+i][8]=x;if(i<8)Q[8][n-1-i]=x;else if(i<9)Q[8][7]=x;else Q[8][14-i]=x}Q[n-8][8]=1;
+    let s=0,dk=0;const line=a=>{let run=1;for(let i=1;i<=n;i++)if(i<n&&a[i]===a[i-1])run++;else{if(run>4)s+=run-2;run=1}const z=a.join("");for(let i=-1;(i=z.indexOf("1011101",i+1))>=0;)if(z.slice(Math.max(0,i-4),i)==="0000"||z.slice(i+7,i+11)==="0000")s+=40};for(let r=0;r<n;r++){line([...Q[r]]);line(Q.map(x=>x[r]));for(let c=0;c<n;c++){dk+=Q[r][c];if(r&&c&&Q[r][c]===Q[r-1][c]&&Q[r][c]===Q[r][c-1]&&Q[r][c]===Q[r-1][c-1])s+=3}}s+=Math.floor(Math.abs(dk/n/n*20-10))*10;if(s<bs){bs=s;best=Q}}return best}
+const qrPic=q=>{let d="";q.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+2} ${y+2}h1v1h-1z`}));const n=q.length+4;return`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="Code to scan"><path d="${d}" fill="#0c1b22"/></svg>`};
+const rvLink=()=>location.origin+location.pathname.replace(/index\.html$/,"")+(RV.d?.c?"#in="+RV.d.c:"");
+
+/* ---------- the TV ---------- */
+const RVT=[[0,"Shake your phones!","Or flick up the screen"],[.10,"Harder!","The bow's coming loose"],[.24,"Now rip that paper!","Everybody, keep going"],[.48,"Don't stop!","Something's moving in there…"],[.70,"Nearly there!","Faster! Faster!"],[.90,"One last shake!","Here it comes…"]];
+function rvTV(){const ph=role==="board"&&(built==="board3"||built==="board")?rvPh():"";let e=$("#rv");
+  if(!ph){if(e&&!RV.out)rvShut();return}
+  /* a TV that's been refreshed after it was opened goes straight to the living room */
+  if(ph==="open"&&!e){rvPut({ph:"done"});return}
+  if(!e){e=document.createElement("div");e.id="rv";e.innerHTML=`<canvas id="rvgl"></canvas><div class="rvstr" id="rvs" aria-hidden="true"></div><div class="rvcard"><h1>Merry Christmas!</h1><div class="rvqr" id="rvq"></div><p>Point your phone's camera at this</p></div><p class="rvn" id="rvn"></p><div class="rvhud"><h1 id="rvh1"></h1><p id="rvp1"></p></div><h1 class="rvmc">Merry Christmas!</h1><p class="rvsnd" id="rvsnd">Click anywhere for sound and full screen</p><i class="rvfl"></i>`;e.addEventListener("click",()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})});document.body.appendChild(e);document.body.classList.add("rvon");RV.p=0;RV.t0=0;RV.open=false;RV.big="";RV.qk="";RV.out=false;RV.go=false;rvLights();rvGift();clearInterval(RV.tick);RV.tick=setInterval(rvStep,100);LS.set("lk_rvtv",RV.d.id)}
+  if(e.dataset.ph!==ph){e.dataset.ph=ph;if(ph!=="scan")rvMus(ph==="gift"?"run":"");else rvMus("box")}
+  const q=rvLink();if(RV.qk!==q){RV.qk=q;const m=qrMake(q);$("#rvq").innerHTML=m?qrPic(m):qrSVG()}
+  const n=rvN(),t=n?n===1?"One phone's in":n+" phones are in":"";if($("#rvn").textContent!==t){$("#rvn").textContent=t;$("#rvn").classList.remove("go");void $("#rvn").offsetWidth;$("#rvn").classList.add("go")}
+  $("#rvsnd").hidden=ac&&ac.state==="running"&&musUnlocked;
+  /* the living room gets itself ready behind this, then stops being drawn until it's needed */
+  if(SHOW&&!RV.held){RV.held=true;setTimeout(()=>{if($("#rv")&&!RV.out)try{SHOW?.pause?.(true)}catch(x){}},1800)}
+  if(ph==="gift"&&RV.gl&&!RV.go){RV.go=true;setTimeout(()=>RV.g?.drop(),650)}
+  if(ph==="open")rvBurst()}
+/* the present's a page of its own (gift.js). If this screen can't do it, a picture of one does the job */
+async function rvGift(){RV.g=null;RV.gl=0;try{const[T,m]=await Promise.all([import("./lib/three-b.js"),import("./gift.js?v="+BUILD)]);let DM=null;for(let i=0;i<60&&!SHOW&&showSt==="loading";i++)await new Promise(r=>setTimeout(r,150));DM=SHOW?.dogs||null;try{await document.fonts.load("40px 'Gochi Hand'")}catch(e){}if(!$("#rvgl"))return;
+    RV.g=await m.createGift({T,canvas:$("#rvgl"),dog:DM,v:BUILD,tag:RV.d?.tag,sfx:rvSfx});if(!$("#rvgl")){RV.g.dispose();RV.g=null;return}RV.g.pause(false)}
+  catch(e){console.error(e);const c=$("#rvgl");if(c){const i=document.createElement("div");i.id="rvgl";i.className="flat";i.innerHTML='<img src="ui/gift.webp" alt="">';c.replaceWith(i);const im=i.firstChild;let h=0;RV.g={drop(){i.classList.add("in");tvSfx("thunk")},kick(v){h=Math.min(1,h+v*.5);im.style.transform=`rotate(${(Math.random()-.5)*22*h}deg) translateY(${-60*h*Math.random()}px)`;setTimeout(()=>{h*=.6;im.style.transform=""},110)},heat(){},progress(p){i.style.setProperty("--p",p)},burst(){i.classList.add("pop");rvSfx("burst");return new Promise(r=>setTimeout(r,1500))},pause(){},dispose(){}}}}
+  RV.gl=1;rvTV()}
+let rvRip=0;function rvSfx(n,v){if(n==="thud"){tvSfx("land",{v:.5+.9*(v??1)});if(v===undefined)tvSfx("crash",{v:.35});return}if(n==="rip"){tvSfx("rip"+(1+rvRip++%3));return}if(n==="inside"){tvSfx("inside");return}if(n==="yip"){tvSfx("leap");tvSfx("bark");return}if(n==="burst"){rvMus("");tvSfx("burst");tvSfx("fanfare");setTimeout(()=>tvSfx("cheer"),350);return}tvSfx(n)}
+/* one light on the string for each phone; it jumps about as that phone's shaken */
+function rvLights(){const e=$("#rvs");if(!e)return;const L=Object.entries(RV.in).sort((a,b)=>a[1].c-b[1].c),n=Math.max(8,L.length+(L.length%2));const y=i=>Math.sin((i+.5)/n*Math.PI)*4.2+1.1*Math.sin(i*2.1)+.6;if(+e.dataset.n!==n){e.dataset.n=n;e.innerHTML=`<svg viewBox="0 0 1000 16" preserveAspectRatio="none"><path d="M-10 0${Array.from({length:n},(_,i)=>`L${((i+.5)/n*1000).toFixed(0)} ${(y(i)+1).toFixed(2)}`).join("")}L1010 0" fill="none" stroke="#143f2b" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`+Array.from({length:n},(_,i)=>`<i style="--c:${["#ffb52e","#f04323","#19b0e6","#8dc740","#b3238e"][i%5]};--y:${y(i).toFixed(2)}vh"><b></b></i>`).join("")}e.querySelectorAll("i").forEach((x,i)=>{x.classList.toggle("on",i<L.length)})}
+function rvStep(){const e=$("#rv");if(!e)return;const now=Date.now(),dt=Math.min(.5,RV.last?(now-RV.last)/1000:.1);RV.last=now;rvCount();const ph=rvPh(),L=Object.entries(RV.in).sort((a,b)=>a[1].c-b[1].c),H=L.map(([,x])=>now-x.rx<1500?x.h:0),sum=H.reduce((a,b)=>a+b,0),n=Math.max(1,L.filter(([,x])=>x.n>0||now-RV.gt<6000).length);
+  if(ph!=="gift"||RV.g?.ph!=="shake"&&RV.g?.ph!==undefined){RV.gt=now;return}
+  $("#rvs").querySelectorAll("i").forEach((x,i)=>{const h=H[i]||0;x.style.transform=h>.05?`translateY(${(-6-26*h*Math.random()).toFixed(0)}px) rotate(${((Math.random()-.5)*50*h).toFixed(0)}deg)`:""});
+  /* everyone going flat out opens it in 12 seconds. One or two on their own will get there, but slowly; and the longer it goes on, the easier it gets */
+  const avg=Math.min(1,sum/n*1.3);if(sum>.06){if(!RV.t0)RV.t0=now;const el=(now-RV.t0)/1000,k=Math.max(.28,avg)*(1+Math.max(0,el-13)/9);RV.p=Math.min(1,RV.p+dt/12*k)}
+  RV.g?.heat(sum>.06?Math.max(.25,avg):0);RV.g?.progress(RV.p);let i=0;while(i<RVT.length-1&&RV.p>=RVT[i+1][0])i++;if(RV.t0&&sum<=.06&&RV.p<.95&&now-(RV.lt||now)>1600)i=-1;if(sum>.06)RV.lt=now;const T=i<0?["","Keep shaking!","It won't open itself"]:RVT[i],k=T[1];
+  if(RV.big!==k){RV.big=k;const h=$("#rvh1"),p=$("#rvp1");h.textContent=T[1];p.textContent=T[2];for(const x of[h,p]){x.classList.remove("go");void x.offsetWidth;x.classList.add("go")}}
+  rvRate(RV.p);if(RV.p>=1&&!RV.open){rvPut({ph:"open"})}}
+function rvBurst(){if(RV.open)return;RV.open=true;const e=$("#rv"),end=()=>{e.classList.add("white");tvSfx("sparkle");setTimeout(()=>{RV.out=true;rvPut({ph:"done"});try{SHOW?.pause?.(false);SHOW?.arrive?.()}catch(x){}setTimeout(()=>rvShut(true),240)},560)};
+  const go=()=>{const g=RV.g;if(!g){end();return}setTimeout(()=>e.classList.add("mc"),1650);Promise.race([g.burst(),new Promise(r=>setTimeout(r,9000))]).then(end)};if(RV.gl)go();else{const w=setInterval(()=>{if(RV.gl){clearInterval(w);go()}},120)}}
+function rvShut(soft){const e=$("#rv");clearInterval(RV.tick);rvMus("");RV.held=false;const bye=()=>{try{RV.g?.dispose()}catch(x){}RV.g=null;RV.gl=0;e?.remove();RV.out=false;document.body.classList.remove("rvon");draw()};if(!e){return}try{SHOW?.pause?.(false)}catch(x){}if(soft){e.classList.add("bye");setTimeout(bye,1300)}else bye()}
+/* a music box while people scan it, then something that gets faster and faster */
+let rvM=null,rvMk="";function rvMus(k){rvMk=k;if(rvM){const x=rvM;rvM=null;try{x.g.gain.setTargetAtTime(0,ac.currentTime,k?.25:.10);setTimeout(()=>{try{x.s.stop()}catch(e){}},1200)}catch(e){}}if(!k)return;const n=k==="box"?"rvbox":"rvrun",go=c=>{if(rvMk!==k||rvM)return;const x=playSfx(n,{loop:true,v:k==="box"?.42:.5});if(x){rvM=x;x.k=k;x.s.loopStart=.2;x.s.loopEnd=.2+(k==="box"?32.7273:14.6939)}else if(c)setTimeout(()=>go(c-1),500)};go(400)}
+function rvRate(p){if(rvM&&rvM.k==="run")try{rvM.s.playbackRate.setTargetAtTime(1+p*.32,ac.currentTime,.3);rvM.g.gain.setTargetAtTime(.45+p*.4,ac.currentTime,.3)}catch(e){}}
+
+/* ---------- phones ---------- */
+const RVM={on:false,ok:null,h:0,n:0,e:0,t:0,sent:0,last:0,pk:0,id:""};
+/* how hard it's being shaken. iPhones ask first, and only after a tap */
+const rvAsk=()=>typeof DeviceMotionEvent!=="undefined"&&!!DeviceMotionEvent.requestPermission,rvMotion=async()=>{if(RVM.on)return true;try{if(typeof DeviceMotionEvent==="undefined")return RVM.ok=false;if(rvAsk()&&await DeviceMotionEvent.requestPermission()!=="granted")return RVM.ok=false}catch(e){return RVM.ok=false}
+  RVM.on=RVM.ok=true;let e0=0;addEventListener("devicemotion",e=>{const a=e.accelerationIncludingGravity||e.acceleration;if(!a||a.x==null)return;const m=Math.abs(Math.hypot(a.x,a.y,a.z)-9.8);e0=e0*.86+m*.14;if(e0>1.6)rvPush(Math.min(1,(e0-1.4)/8.5),m)});return true};
+function rvPush(h,m=9){const ph=rvPh();if(!ph||!$("#rvp")&&role!=="host")return;const now=Date.now();if(h>RVM.h)RVM.h=h;else RVM.h+=(h-RVM.h)*.2;RVM.t=now;RVM.n++;if(now-RVM.last>lerpN(330,120,h)&&m>5){RVM.last=now;const im=document.querySelector("#rvp .rvg img");if(im)im.style.transform=`rotate(${(Math.random()-.5)*34*(.3+h)}deg) translateY(${(-34*h*Math.random()).toFixed(0)}px) scale(${(1+.08*h).toFixed(2)})`;rvJingle(h);buzzHap(18)}rvSend()}
+const lerpN=(a,b,t)=>a+(b-a)*t;
+function rvSend(force){const ph=rvPh(),id=RV.d?.id;if(!ph||!id||!db)return;const now=Date.now();if(!force&&(ph!=="gift"||now-RVM.sent<600)){if(ph==="gift"&&!RVM.w)RVM.w=setTimeout(()=>{RVM.w=0;rvSend()},620-(now-RVM.sent));return}RVM.sent=now;const h=now-RVM.t>700?0:Math.round(RVM.h*100)/100;db.doc("voices/r_"+PID).set({rv:id,h,n:RVM.n,ok:RVM.on,at:now}).catch(()=>{});if(h>0&&!RVM.w)RVM.w=setTimeout(()=>{RVM.w=0;if(Date.now()-RVM.t>700)RVM.h=0;rvSend()},640)}
+/* a quiet jingle and rustle from the phone itself */
+let rvB=null;function rvJingle(h){try{if(!ac||ac.state!=="running")return;if(!rvB){const n=ac.sampleRate*.12|0;rvB=ac.createBuffer(1,n,ac.sampleRate);const d=rvB.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2)}const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=rvB;f.type="bandpass";f.frequency.value=2600+2600*Math.random();f.Q.value=.8;g.gain.value=.16+.30*h;s.connect(f).connect(g).connect(ac.destination);s.start(t);for(const m of[1,1.49,2.03]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=(2300+500*Math.random())*m;q.gain.setValueAtTime(.030*(.4+h),t);q.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(q).connect(ac.destination);o.start(t);o.stop(t+.24)}}catch(e){}}
+const RVP={scan:["You're in!","Keep your eyes on the TV"],gift:["Shake it!","Or flick it up the screen"],open:["It's open!","Look at the TV…"]};
+function rvPhone(){const ph=role!=="board"&&role!=="host"?rvPh():"";let e=$("#rvp");
+  const z=$("#rvp0");if(!ph&&z&&RV.got){z.remove();if(!role&&window.INCODE){role="team";LS.set("lk_role",role);setTimeout(draw)}}
+  if(!ph){if(e&&!e.classList.contains("bye")){const d=RV.d?.ph;e.classList.add("bye");buzzHap(d==="done"?[60,40,160]:10);setTimeout(()=>{e.remove();if(d==="done"){if(!role){role="team";LS.set("lk_role",role)}if(me&&teamsReady&&!teams[me.id]&&!G?.teams?.[me.id])setMe(null)}draw()},d==="done"?700:250)}return}
+  if(RVM.id!==RV.d.id){RVM.id=RV.d.id;RVM.n=0;RVM.h=0;if(!rvAsk())rvMotion();rvSend(true)}
+  if(!e){$("#rvp0")?.remove();e=document.createElement("div");e.id="rvp";e.innerHTML=`<div class="rvsky">${document.querySelector("#sky")?.innerHTML||""}</div><h1></h1><p class="s"></p><div class="rvg"><img src="ui/gift.webp" alt="A present"></div><div class="rvb"></div><div class="rvc"></div>`;document.body.appendChild(e);
+    let y=null;e.addEventListener("pointerdown",x=>{y=[x.clientX,x.clientY,x.timeStamp];unlockSound?.()});e.addEventListener("pointermove",x=>{if(!y)return;const d=Math.hypot(x.clientX-y[0],x.clientY-y[1]),t=Math.max(8,x.timeStamp-y[2]);if(d>26){rvPush(Math.min(1,.25+d/t*.42),9);y=[x.clientX,x.clientY,x.timeStamp]}x.preventDefault()});for(const k of["pointerup","pointercancel"])e.addEventListener(k,()=>{y=null});e.addEventListener("touchmove",x=>x.preventDefault(),{passive:false})}
+  if(e.dataset.ph!==ph){const was=e.dataset.ph;e.dataset.ph=ph;const[h,s]=RVP[ph];e.querySelector("h1").textContent=h;e.querySelector(".s").textContent=s;if(ph==="gift"){buzzHap([90,60,90]);fx("bells")}if(ph==="open"&&was){buzzHap([60,40,60,40,300]);fx("fanfare");rvBits(e.querySelector(".rvc"))}}
+  const b=e.querySelector(".rvb"),t=ph==="open"?"":RVM.on?ph==="scan"?`<b class="ok">✓ This phone's ready to shake</b>`:"":rvAsk()?RVM.ok===false?`<small>This phone won't share its movement, so flick the present instead.</small>`:`<button type="button" class="btn go" data-act="rvok">Get ready to shake</button><small>Tap Allow if your phone asks.</small>`:"";if(b.dataset.h!==t){b.innerHTML=t;b.dataset.h=t}}
+function rvBits(e){if(!e||calm())return;const C=["#ffb52e","#f04323","#19b0e6","#8dc740","#b3238e","#fff"];e.innerHTML=Array.from({length:46},(_,i)=>`<i style="--x:${(Math.random()*100-50).toFixed(0)}vw;--y:${(-20-Math.random()*70).toFixed(0)}vh;--r:${(Math.random()*900-450).toFixed(0)}deg;--d:${(Math.random()*.25).toFixed(2)}s;background:${C[i%6]}"></i>`).join("")}
+
+/* ---------- the question master ---------- */
+const rvCan=()=>!G||G.phase==="lobby"||G.phase==="over";
+function rvHost(){const e=$("#rvh");if(!e)return;const ph=rvPh(),n=rvN(),done=RV.d?.ph==="done";let h="";
+  if(!ph)h=!rvCan()?"":done||RV.d?.ph==="off"&&RV.d.once?`<p class="rvagain"><button type="button" class="linkb" data-act="rvgo">Do the big reveal again</button></p>`:`<section class="rvhp"><h3>The big reveal</h3><p>For the very first time they see it. The TV shows one code to scan, then a giant present they all shake open.</p><button type="button" class="btn" data-act="rvgo">Put the code on the TV</button></section>`;
+  else if(ph==="scan")h=`<section class="rvhp on"><h3>${n?n===1?"1 phone's in":n+" phones are in":"The code's on the TV"}</h3><p>${n?"When everybody's in, bring out the present.":"Ask everyone to point their phone's camera at it. They don't need to type anything."}</p><button type="button" class="btn" data-act="rvgift" ${n?"":"disabled"}>Bring out the present</button><button type="button" class="linkb" data-act="rvoff" data-arm="Tap again to stop">Stop the reveal</button></section>`;
+  else if(ph==="gift")h=`<section class="rvhp on"><h3>Shake, shake, shake!</h3><p>It takes about 12 seconds if everybody's shaking. ${RVM.on?"Your phone counts too.":""}</p>${RVM.on?"":`<button type="button" class="btn ghost" data-act="rvme">Let me shake as well</button>`}<button type="button" class="btn" data-act="rvopen" data-arm="Tap again to open it">Open it now</button><button type="button" class="linkb" data-act="rvoff" data-arm="Tap again to stop">Stop the reveal</button></section>`;
+  else h=`<section class="rvhp on"><h3>It's open!</h3><p>Look at the TV…</p></section>`;
+  if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}
+function rvClick(a){switch(a){
+  case"rvgo":{const q=qmId();if(sgOn())sgPut({show:"linkee"});RVM.n=0;rvPut({id:"r"+Date.now().toString(36),ph:"scan",c:joinCode||"",tag:["To everybody",q?"love from "+PPL[q].name:"love from Santa"]});return true}
+  case"rvgift":rvPut({ph:"gift"});scrollTo({top:0,behavior:"smooth"});return true;case"rvopen":rvPut({ph:"open"});return true;case"rvoff":rvPut({ph:"off",once:true});return true;
+  case"rvme":rvMotion().then(()=>{RVM.id=RV.d?.id;if(!RVM.on)toast("This phone won't share its movement.");draw()});return true;
+  case"rvok":unlockSound?.();rvMotion().then(k=>{if(k){fx("bells");buzzHap(40)}rvSend(true);draw()});return true}return false}
+function rvTick(){rvCount();if(role==="board")rvTV();else{const e=$("#rv");if(e){RV.out=false;rvShut()}rvPhone()}if(role==="host"){RVM.id=RV.d?.id||"";rvHost()}}
 
 function tradeHTML(){
   const t=me&&G?.teams?.[me.id];

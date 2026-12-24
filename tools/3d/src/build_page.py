@@ -15,9 +15,11 @@ def cut(a,b,new,keep_b=True):
 # ---- head
 r('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">\n','')
 r('<meta name="theme-color" content="#0c1b22">','<meta name="theme-color" content="#07151c">\n<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
-r('</style>\n</head><body>','</style>\n<style>\n'+rd('theme.css').replace("body:not([data-role=flat])","body").replace('body[data-role=board]{overflow:hidden;background:#000}','body.tv3d{overflow:hidden;background:#000}')+rd('theme2.css')+rd('cast.css')+rd('mates.css')+rd('quick.css')+rd('steal.css')+rd('side.css')+'</style>\n</head><body>')
+r('</style>\n</head><body>','</style>\n<style>\n'+rd('theme.css').replace("body:not([data-role=flat])","body").replace('body[data-role=board]{overflow:hidden;background:#000}','body.tv3d{overflow:hidden;background:#000}')+rd('theme2.css')+rd('cast.css')+rd('mates.css')+rd('quick.css')+rd('steal.css')+rd('side.css')+rd('reveal.css')+'</style>\n</head><body>')
 snow=re.search(r'<div class="snow">(.*?)</div>',s).group(0)
-r('<div id="intro" aria-hidden="true">','<div id="sky" aria-hidden="true">'+snow+'</div>\n<div id="intro" aria-hidden="true">')
+# scanned off the TV: the family code comes along after the #, so nobody has to type it. It's taken straight off the address, and nothing of the game shows
+EARLY='''<script>window.INCODE="";(function(){var m=/^#in=([A-Za-z0-9]{1,20})$/.exec(location.hash);if(!m)return;window.INCODE=m[1].toUpperCase();try{history.replaceState(null,"",location.pathname+location.search);sessionStorage.setItem("lk_intro","1")}catch(e){}var d=document.createElement("div");d.id="rvp0";d.innerHTML="<h1>Hello!</h1>";document.body.appendChild(d)})();</script>\n'''
+r('<div id="intro" aria-hidden="true">','<div id="sky" aria-hidden="true">'+snow+'</div>\n'+EARLY+'<div id="intro" aria-hidden="true">')
 r('try{skip=sessionStorage.getItem("lk_intro")==="1"||matchMedia','try{skip=/[?&]demo/.test(location.search)||/^demo/.test(window.name)||/"board"/.test(localStorage.getItem("lk_role")||"")||sessionStorage.getItem("lk_intro")==="1"||matchMedia')
 # ---- demo: a stand-in database when the page is opened inside demo.html
 r('<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>\n<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>\n<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>',
@@ -85,7 +87,7 @@ r('<h2>${esc(t.name)} win!</h2>','<h2>${esc(t.name)} ${vb(G.winner,"win")}!</h2>
 r('if(d>0)checkWin(id);save()},','if(d>0)checkWin(id);else if(unwin())news("Carry on! Nobody\'s won yet.");save()},')
 r('  if(G&&G.phase!=="over")sawLive=true;\n  const here=','  if(G&&G.phase!=="over"){sawLive=true;winSeen=null}\n  const here=')
 # ---- the old team and question master updaters are replaced
-cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n'+rd('duel.js')+'\n'+rd('quick.js')+'\n'+rd('steal.js')+'\n'+rd('host.js')+'\n'+rd('party.js')+'\n'+rd('flat.js')+'\n'+rd('mates.js')+'\n'+rd('cast.js')+'\n'+rd('pad.js')+'\n'+rd('rec.js')+'\n'+rd('deck.js')+'\n'+rd('side.js')+'\n'+rd('lines.js')+'\n')
+cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n'+rd('duel.js')+'\n'+rd('quick.js')+'\n'+rd('steal.js')+'\n'+rd('host.js')+'\n'+rd('party.js')+'\n'+rd('flat.js')+'\n'+rd('mates.js')+'\n'+rd('cast.js')+'\n'+rd('pad.js')+'\n'+rd('rec.js')+'\n'+rd('deck.js')+'\n'+rd('side.js')+'\n'+rd('lines.js')+'\n'+rd('reveal.js')+'\n')
 cut('/* host */\nfunction updHost(){','function listQ(k,i){','')
 # ---- moments: the 3D TV plays its own
 r('  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    overlay("tko"','  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    if(built==="board3"){SHOW?.fire("buzz",{id,w:bzIdx(id)});marley("wake");tension(true);if(voiceHere())teamVoice(id);else fx("chime");return}\n    overlay("tko"')
@@ -100,7 +102,9 @@ r('try{const bm=await createImageBitmap(f),s=Math.min(bm.width,bm.height),url=',
 # ---- joining with faces
 r('picAt:pendingPicAt}:{})})}','picAt:pendingPicAt}:{}),...(jsel.size?{pl:[...jsel]}:{})})}'); r('me={id,name,col,voice};LS.set("lk_team",me);ownTried=false;','me={id,name,col,voice,...(jsel.size?{pl:[...jsel]}:{})};teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,...(jsel.size?{pl:[...jsel]}:{})};LS.set("lk_team",me);ownTried=false;')
 r('.set({name:me.name,col:me.col|0,voice,vat:now,at:now})','.set({name:me.name,col:me.col|0,voice,vat:now,cat:now,at:now,...(Array.isArray(me.pl)?{pl:me.pl}:{})})')
-r('gRef=db.doc("game/state");loadOwn();','gRef=db.doc("game/state");loadOwn();loadPeople();sgSub();qvSub();')
+r('gRef=db.doc("game/state");loadOwn();','gRef=db.doc("game/state");loadOwn();loadPeople();sgSub();qvSub();rvSub();')
+r('    if(member)start();else{gate=true;draw()}','    if(member)start();else if(window.INCODE&&!INCODE.used){INCODE.used=1;enterCode(window.INCODE).then(()=>{if(!started){$("#rvp0")?.remove();gate=true;draw()}})}else{gate=true;draw()}')
+r('  updWin();\n  updPicBtns();\n  fxTick();\n}','  updWin();\n  updPicBtns();\n  fxTick();\n  rvTick();\n}')
 r('    case"buzz":if(!G||!me)return;','''    case"ppl":pickPerson(v);return;
     case"ppladd":{const f=b.closest(".jstep,section")?.querySelector(".pplfile");f&&f.click();return}
     case"pprm":pplIds=pplIds.filter(x=>x!==v);db.doc("voices/a_index").set({ids:pplIds,at:Date.now()}).catch(()=>{});db.doc("voices/a_"+v).delete().catch(()=>{});break;
