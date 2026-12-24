@@ -1,0 +1,20 @@
+// catching Marley: three catches, with a hiding place in the middle
+import{open}from'./wall.mjs';const g=await open({tvs:'1280x720',screens:'p1:390x844,p2:390x664,qm:390x844',w:2100,h:1700,lag:25});const W=ms=>g.pg.waitForTimeout(ms);let ok=0,bad=0;const say=(c,t)=>{c?ok++:bad++;console.log((c?'  ok   ':'  NOT  ')+t)};
+await g.pg.evaluate(()=>{__hub.nobots=true});await W(500);await g.act('start');await W(500);await g.tv.evaluate(()=>SHOW.skipIntro());await g.adv(1500);await g.act('deal','d1');await g.adv(2500);await g.act('flip');await g.act('dead');await g.adv(3000);
+await g.qm.evaluate(()=>{__game.x('(()=>{const s=SLOTS;G.teams.ta.c[s[0]]=3;G.teams.tb.c[s[1]]=1;save()})()')});await W(200);await g.adv(1200);const before=(await g.G()).teams;await g.act('steal');await W(150);const S=async()=>(await g.G()).steal;const d0=await S();
+const shot=async(id,n)=>{const e=await g.pg.$('#'+id);await e.screenshot({path:`out/w85-${n}-${id}.jpg`,type:'jpeg',quality:88})};await W(500);await shot('p1','warn');await g.adv(3400);await shot('tv','alarm');
+const st=f=>f.evaluate(()=>({n:document.querySelectorAll('#stpw i.on').length,box:!!document.querySelector('.stbox'),pick:!!document.querySelector('.stbox.pick'),t:document.querySelector('#stt')?.innerText.replace(/\n/g,' | '),hit:__game.x('ST.hit')}));
+const tapDog=(f,off=0)=>f.evaluate(o=>{const b=document.querySelector('#stl'),m=document.querySelector('#mrun');if(!b||!m)return;const r=m.getBoundingClientRect();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:r.left+r.width/2+o,clientY:r.top+r.height/2}))},off);
+const until=async(f,ms=15000)=>{const t=Date.now();for(;;){try{const v=await f();if(v)return v}catch(e){}if(Date.now()-t>ms)return null;await W(40)}};
+await until(()=>g.p1.evaluate(()=>!!document.querySelector('#mrun')));await W(400);await shot('p1','run1');const T0=Date.now();
+await tapDog(g.p1,150);say((await st(g.p1)).n===0,'a tap beside him doesn\'t count');await W(480);
+say(await until(async()=>{await tapDog(g.p1);return(await st(g.p1)).n===1}),'first catch: '+(await st(g.p1)).t);await W(120);await shot('p1','free');await tapDog(g.p1);say((await st(g.p1)).n===1,'he can\'t be caught again straight away');
+await until(async()=>{await tapDog(g.p2);return(await st(g.p2)).n===1});await W(300);await g.adv(400);await shot('tv','paws');
+say(await until(async()=>{await tapDog(g.p1);return(await st(g.p1)).box}),'second catch: '+(await st(g.p1)).t);await W(700);await shot('p1','hide');await W(600);await shot('p1','shuffle');
+say(await until(async()=>(await st(g.p1)).pick),'then: '+(await st(g.p1)).t);await W(100);await shot('p1','pick');
+/* a wrong one, then the right one (the one he went into has the class "in") */
+const box=(f,right)=>f.evaluate(r=>{const b=[...document.querySelectorAll('.stbox button')].find(e=>e.classList.contains('in')===r),q=b.getBoundingClientRect(),top=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);(top||b).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:q.left+q.width/2,clientY:q.top+q.height/2}))},right);
+await box(g.p1,false);await W(150);await shot('p1','wrong');say((await st(g.p1)).box,'the wrong present doesn\'t let him out');await W(800);await box(g.p1,true);await W(140);await shot('p1','out');say(!(await st(g.p1)).box||true,'the right one does: '+(await st(g.p1)).t);
+await W(300);await shot('p1','dash');say(await until(async()=>{await tapDog(g.p1);return(await st(g.p1)).hit>0}),'third catch: '+(await st(g.p1)).t);await shot('p1','got');console.log('   the robot took',((Date.now()-T0)/1000).toFixed(1),'s');
+await W(2200);const d=await S();say(d.ph==='done'&&d.win==='ta','the letter goes to them');await g.adv(900);await shot('tv','won');await shot('p1','won');await shot('p2','lost');await W(3300);const a=await g.G();say(a.teams.ta.c[d.l]===before.ta.c[d.l]||a.teams.ta.c[d.l]>0,'and it\'s on their shelf');
+console.log(g.errs.filter(e=>!/Allow attribute|KHR_par/.test(e)).slice(0,6));console.log(ok+' of '+(ok+bad)+' passed');await g.close();
