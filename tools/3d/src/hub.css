@@ -35,3 +35,8 @@
 .capl{text-align:center;margin:2px 0 12px}.capl:empty{display:none}.capl p{margin:0;font-size:17px;color:#ffe08a}.capl .linkb{font-size:17px;padding:8px}
 .hbt h4 small{font:500 14px/1 var(--text);color:#ffd77a;margin-left:6px}.hbt button i{font:600 11px/1 Oswald,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.04em;color:#3a2200;background:#ffd23e;border-radius:6px;padding:3px 5px}
 .wiz.ed .wdots i:first-child{display:none}.wiz.ed .jgo #jskip{color:#cfe0e8}
+/* things to do while everybody's still arriving */
+.hwl{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin:2px 0 10px}.hwl:empty{display:none}.hwl .linkb{font-size:17px;padding:6px}
+.hwth{margin:0 0 16px}.hwth[hidden]{display:none}.hwth h4{margin:0 0 8px;font:600 21px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:0;color:#ffcb62}
+.padto{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.padto::-webkit-scrollbar{display:none}.padto:empty{display:none}.padto .chip{flex:none}
+.hubw .hap{margin:0 0 16px}

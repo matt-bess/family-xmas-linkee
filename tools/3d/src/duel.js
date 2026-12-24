@@ -64,8 +64,8 @@ const hhMax=D=>D.g==="shot"?9e9:HHLEAD+(D.g==="clock"?3000+20000+4000:D.g==="lig
 const hhRuns=()=>role==="host"||role==="board"&&canHost;let hhW={k:""};
 function hhStand(){if(role!=="board"||!canHost)return;if(hhD()&&!G.duel.given&&!hhT)hhTick(900);if(stD()&&!G.steal.given&&!stT)stTickIn(900)}
 function duelTick(){hhT=null;const D=hhRuns()?hhD():null;if(!D)return;const now=Date.now(),t=now-D.at;
-  if(D.by&&D.by!==HID){/* (timed from when this screen first saw it, so it doesn't matter if the two clocks disagree) */const tv=role==="board",kk=[D.id,D.ph,D.r].join(),a=hhAlive(D),all=D.ph==="pick"&&D.g!=="shot"&&a.length>0&&a.every(id=>hhRdy(id,D));if(hhW.k!==kk)hhW={k:kk,at:now,rd:0};if(!all)hhW.rd=0;else if(!hhW.rd)hhW.rd=now;
-    if(D.ph==="pick"?!(tv&&hhW.rd&&now-hhW.rd>3500):now-hhW.at<(D.ph==="go"?hhMax(D):D.ph==="done"?hhGiveMs(D):D.ph==="rps"?25000:4700)+(tv?1500:7000)){hhTick(700);return}D.by=HID}
+  if(D.by&&D.by!==HID){/* (timed from when this screen first saw it, so it doesn't matter if the two clocks disagree) */const tv=role==="board",kk=[D.id,D.ph,D.r].join(),a=hhAlive(D),all=D.ph==="pick"&&D.g!=="shot"&&a.length>0&&a.every(id=>hhRdy(id,D));if(hhW.k!==kk)hhW={k:kk,at:now,rd:0};if(!all)hhW.rd=0;else if(!hhW.rd)hhW.rd=now;/* everybody's finished, and still no score? */if(!(D.ph==="go"&&a.length&&a.every(id=>{const x=hhDu(id,D);return x&&x.r===D.r&&"v" in x})))hhW.in=0;else if(!hhW.in)hhW.in=now;
+    if(D.ph==="pick"?!(tv&&hhW.rd&&now-hhW.rd>3500):!(tv&&hhW.in&&now-hhW.in>2500)&&now-hhW.at<(D.ph==="go"?hhMax(D):D.ph==="done"?hhGiveMs(D):D.ph==="rps"?25000:4700)+(tv?1500:7000)){hhTick(700);return}D.by=HID}
   if(D.ph==="done"){if(D.given)return;if(t>=hhGiveMs(D)){hhGive();save()}else hhTick(Math.max(80,hhGiveMs(D)-t));return}
   hhTick(300);if(D.g==="shot"&&D.ph!=="pick"){qsTick(D,now);return}
   if(D.ph==="pick"){const a=hhAlive(D);if(t>7200&&a.length&&a.every(id=>hhRdy(id,D)))hhGo(1);else hhCheck();return}
