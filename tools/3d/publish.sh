@@ -2,7 +2,7 @@
 # publish.sh "what's new, in a line": save this window's work, bring in anybody else's, rebuild, check, and put it on the site.
 # More than one Claude window works on this game at once. Sources (tools/3d/src and so on) are merged by git; the pages in 3d/ that are made
 # from them are simply made again, so they never need merging by hand. The site updates two to five minutes after this finishes.
-set -e; cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"; MSG="${1:?say what's new}"
+set -e; cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"; MSG="$1"; [ -n "$MSG" ] || { echo 'Say what is new, in a line: tools/3d/publish.sh "..."'; exit 1; }
 git config merge.lkbuilt.driver true; G="git -c user.name=Claude -c user.email=noreply@anthropic.com"
 $G add -A 3d tools/3d; if ! git diff --cached --quiet; then $G commit -qm "$MSG"; fi
 for try in 1 2 3; do

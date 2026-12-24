@@ -1,8 +1,8 @@
 /* carolview.js: the carols on the TV. Choosing a song, the words along the top, everybody's score along the bottom, and the results.
    carol.js judges, band.js plays, piano.js draws; this keeps them together. */
-import { Part, CLV, STAR, PWR, carolXP } from "./carol.js?v=20261224-9";
-import { band, INST } from "./band.js?v=20261224-9";
-import { rankOf } from "./ranks.js?v=20261224-9";
+import { Part, CLV, STAR, PWR, carolXP } from "./carol.js?v=20261224-10";
+import { band, INST } from "./band.js?v=20261224-10";
+import { rankOf } from "./ranks.js?v=20261224-10";
 const LOOK = { easy: 2.15, medium: 1.75, hard: 1.4 }, now = () => performance.now(), DOTS = ["", "Easy", "Not bad", "Tricky", "Fiendish"], fmt = n => Math.round(n).toLocaleString("en-GB");
 export const starRow = (n, of = 5) => `<span class="sts">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? "on" : ""}">★</i>`).join("")}</span>`;
 

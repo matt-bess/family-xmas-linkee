@@ -206,3 +206,97 @@ meta['flat'] = fl
 open(OUT + 'world.bin', 'wb').write(blob)
 json.dump(meta, open(OUT + 'world.json', 'w'), separators=(',', ':'))
 stamp('written', len(blob) // 1024, 'KB')
+
+if 'geo' in sys.argv:
+    sys.exit()
+# ------------------------------------------------------------------------------------------------ the light on the ground, seen from straight above
+for o in s.objects:
+    if o.type == 'LIGHT':
+        o.hide_render = False
+    elif str(o.get('g', '')).startswith('d:'):
+        o.hide_render = True
+    elif o.type == 'MESH':
+        o.hide_render = False
+        o.visible_camera = o in flats
+bg.inputs['Strength'].default_value = .30
+nt.links.new(cr.outputs['Color'], bg.inputs['Color'])
+# to the camera the ground's plain white, so what it sees is the light. To everything else it's its own colour
+for m in {x for o in flats for x in o.data.materials}:
+    n, l = m.node_tree.nodes, m.node_tree.links
+    out = next(q for q in n if q.type == 'OUTPUT_MATERIAL')
+    b = n['Principled BSDF']
+    lp = n.new('ShaderNodeLightPath')
+    df = n.new('ShaderNodeBsdfDiffuse')
+    df.inputs['Color'].default_value = (1, 1, 1, 1)
+    mx = n.new('ShaderNodeMixShader')
+    l.new(lp.outputs['Is Camera Ray'], mx.inputs['Fac'])
+    l.new(b.outputs['BSDF'], mx.inputs[1])
+    l.new(df.outputs['BSDF'], mx.inputs[2])
+    l.new(mx.outputs['Shader'], out.inputs['Surface'])
+cd = bpy.data.cameras.new('top')
+co = bpy.data.objects.new('top', cd)
+s.collection.objects.link(co)
+cd.type = 'ORTHO'
+cd.sensor_fit = 'HORIZONTAL'
+cd.ortho_scale = LX1 - LX0
+co.location = ((LX0 + LX1) / 2, -(LZ0 + LZ1) / 2, 30)
+s.camera = co
+W = 768 if FAST else 2304
+s.render.resolution_x, s.render.resolution_y = W, round(W * (LZ1 - LZ0) / (LX1 - LX0))
+s.render.resolution_percentage = 100
+s.render.film_transparent = False
+cycles(24 if FAST else 72)
+s.cycles.use_adaptive_sampling = True
+s.render.image_settings.file_format = 'OPEN_EXR'
+s.render.image_settings.color_depth = '32'
+s.render.filepath = '/tmp/golf_lm.exr'
+s.view_settings.view_transform = 'Raw' if 'Raw' in [x.identifier for x in s.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Standard'
+bpy.ops.render.render(write_still=True)
+os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
+
+
+def exr(p):
+    im = bpy.data.images.load(p, check_existing=False)
+    w, h = im.size
+    a = np.empty(w * h * im.channels, np.float32)
+    im.pixels.foreach_get(a)
+    return a.reshape(h, w, im.channels)[::-1, :, :3]                 # first row at the top
+
+
+a = exr('/tmp/golf_lm.exr')
+np.save('/tmp/golf_lm.npy', a)
+mx = float(np.percentile(a, 99.93))
+meta['lmax'] = round(mx, 4)
+cv2.imwrite(OUT + 'light.jpg', (np.sqrt(np.clip(a / mx, 0, 1)) * 255).round().astype(np.uint8)[:, :, ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])
+json.dump(meta, open(OUT + 'world.json', 'w'), separators=(',', ':'))
+stamp('light map', a.shape, 'max', mx, 'middle', float(np.median(a)))
+
+# ------------------------------------------------------------------------------------------------ all round, for reflections
+for o in s.objects:
+    if o.type == 'MESH' and not str(o.get('g', '')).startswith('d:'):
+        o.visible_camera = True
+for i, (x, y, z, k, g) in enumerate(BULBS):
+    c = ['#ffb55a', '#ffb55a', '#ff5a3c', '#ffd23f', '#4fc46a', '#4aa8ff', '#ff6fb0', '#dff0ff', '#ffd76a'][k]
+    if i % 2 == 0:
+        o = ball('fb', .06, (x, -z, y), mat('b%d' % k, '#111111', .4, emit=c, estr=14), 6)
+        o.visible_diffuse = o.visible_shadow = False
+ec = bpy.data.cameras.new('env')
+eo = bpy.data.objects.new('env', ec)
+s.collection.objects.link(eo)
+eo.location = p3(5.0, 1.5, 9.2)
+eo.rotation_euler = (math.pi / 2, 0, 0)
+ec.type = 'PANO'
+ec.clip_end = 300
+try:
+    ec.panorama_type = 'EQUIRECTANGULAR'
+except Exception:
+    ec.cycles.panorama_type = 'EQUIRECTANGULAR'
+s.camera = eo
+s.render.resolution_x, s.render.resolution_y = 1024, 512
+cycles(12 if FAST else 48)
+s.render.filepath = '/tmp/golf_env.exr'
+bpy.ops.render.render(write_still=True)
+a = exr('/tmp/golf_env.exr')
+mx = 6.0
+cv2.imwrite(OUT + 'env.jpg', (np.sqrt(np.clip(a / mx, 0, 1)) * 255).round().astype(np.uint8)[:, :, ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])
+stamp('panorama')

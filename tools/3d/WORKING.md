@@ -60,8 +60,10 @@ The side games live on one page, `3d/games.html`: a TV half (`tv.js`) and a phon
 
 4. Phones usually have a direct line to the TV over the Wi-Fi (`peer.fast`), quick enough to stream a finger moving. When a network won't allow it, messages go through the database and take a quarter of a second or more, so a game must still work if only the finished shot arrives. Don't send more than a few messages a second on the slow road.
 
-5. Points: `H.xpOf(p.pk)` and `H.xpSave({[p.pk]: {n, xp}})`. Best scores can go in a database document of your own called `voices/pk_<something>`.
+5. Sounds: `H.snd.play("pock", {v, r, at})` plays one that's loaded already (the lists are in `main.js`, `snds()`). For your own, or others from `3d/sfx` and `3d/gsfx`, say `H.snd.more({slide: ["mygameset/slide.mp3", .8]})` once: the file, then how loud. `H.say("name")` speaks a word from `3d/gsfx/ump/`; put a new `name.mp3` in there and the build finds it.
 
-6. Test it with `w91.mjs` (`GAME=<id> node w91.mjs`) and with a test of your own. The physics and scoring are best in a file with no pictures in it, so they can be tried thousands of times in Node (`psim.mjs` does that for pickleball).
+6. Points: `H.xpOf(p.pk)` and `H.xpSave({[p.pk]: {n, xp}})`. Best scores can go in a database document of your own called `voices/pk_<something>`.
 
-7. When it's finished: set `on` to `true`, add a line to the README, and publish.
+7. Test it with `w91.mjs` (`GAME=<id> node w91.mjs`) and with a test of your own. The physics and scoring are best in a file with no pictures in it, so they can be tried thousands of times in Node (`psim.mjs` does that for pickleball).
+
+8. When it's finished: set `on` to `true`, add a line to the README, and publish.
