@@ -845,7 +845,7 @@ body.tv3d{background:#000}
 .dock,.dock *,.side button{-webkit-touch-callout:none}.dock{will-change:transform}
 
 /* ---------- head to head on a phone: full screen, one thing to do ---------- */
-#hh{position:fixed;left:0;top:0;right:0;bottom:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;background:#07151c radial-gradient(120% 70% at 50% 0,#1b4052,#07151c 70%);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:tkin .2s;transition:background-color .25s}
+#hh{position:fixed;left:0;top:0;right:0;bottom:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;background:#07151c radial-gradient(120% 70% at 50% 0,#1b4052,#07151c 70%);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:tkin .2s}
 #hh>*{position:relative;z-index:1;margin:0;max-width:100%}
 #hh.h-pick{background:rgb(var(--tcr))}#hh.h-pick::before{content:"";position:absolute;left:-60%;top:-60%;right:-60%;bottom:-60%;background:repeating-conic-gradient(#ffffff24 0 9deg,#0000001f 9deg 18deg);animation:spin 16s linear infinite}#hh.h-pick::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(#0000,#0006)}
 .hht{font:600 18px/1.2 var(--disp);letter-spacing:.18em;text-indent:.18em;text-transform:uppercase;color:#ffe2a6;text-shadow:0 1px 6px #0008}
@@ -866,6 +866,8 @@ body.tv3d{background:#000}
 .hhlet{height:min(38vh,320px);width:auto;filter:drop-shadow(0 0 30px #ffb450d9) drop-shadow(0 16px 18px #000a);animation:wdrop 1s cubic-bezier(.25,1.5,.45,1) both}
 @media (max-height:440px) and (orientation:landscape){#hh{padding:8px 24px}#hh h2{font-size:32px;line-height:1.02}#hh h2 br{display:none}#hh .hht{font-size:13px}#hh .hhg{font-size:19px}#hh .hhn{font-size:14px;line-height:1.3;max-width:600px}#hh .hhf{--f:22vh}#hh .hhf .fcs{--f:22vh}#hh .hhf.h-sm{--f:14vh}#hh .btn{min-height:0;padding:9px 26px;font-size:19px}}
 .b3d{position:fixed;right:18px;bottom:16px;z-index:30}.b3d .btn{min-height:44px;padding:8px 20px;font-size:17px;box-shadow:0 8px 20px #000a}
+
+.card3d.waiting .inner{transform-style:flat}
 /* ---------- the question master: an autocue and one big button ---------- */
 [data-role=host] .top,[data-role=host] .wrap{max-width:1280px;padding-left:16px;padding-right:16px}
 [data-role=host] .wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
@@ -1146,7 +1148,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-7";
+const BUILD="20261224-8";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -1937,7 +1939,7 @@ function updCard(){
   const hold=live&&role!=="host"&&G.phase==="q"&&!!backSince&&Date.now()-backSince<BACK_MIN;
   if(hold&&!backT)backT=setTimeout(()=>{backT=null;draw()},BACK_MIN-(Date.now()-backSince)+40);
   let bk,bh,col="#0c1b22";
-  if(!live){bh=waitBack();bk=bh}
+  el.classList.toggle("waiting",!live);if(!live){bh=waitBack();bk=bh}
   else if(finTurn){col=COL[G.letter];const w=G.phase==="won"&&G.teams[G.cardWinner];
     bh=`<img class="pfbg" data-pic="${esc(fid)}" alt=""><img class="pfimg" data-pic="${esc(fid)}" alt="Photo finish"><div class="pfcap"><span class="mini" style="--c:${col}">${G.letter[0]}</span>📸 Photo finish</div><div class="ribbon"><small>${w?esc(w.name)+" found the link":"The link was"}</small>${esc(String(G.reveal.link||"").replace(/\s*\((accept|not)\b[^)]*\)/gi,""))}</div>`;bk=bh}
   else{col=COL[G.letter];const w=G.teams[G.cardWinner],mine=role==="team"&&G.cardWinner===me?.id;

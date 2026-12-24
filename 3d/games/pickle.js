@@ -18,6 +18,9 @@ export const LEVELS = {
 };
 /* how much help a person gets. win: half the swing window in seconds; pace: how fast the ball comes at them; fix: how far a badly
    timed shot is nudged back into the court */
+/* How far from the ball's moment somebody's swings come: the middle of their last dozen, believed more the more there are of them. A telly
+   can show everything up to a third of a second late, and this moves the game to meet it within a swing or two. o has bias, and raw to keep them in */
+export const learn = (o, d) => { if (!o.raw) { o.raw = []; o.b0 = o.bias } const r = o.raw; r.push(d); if (r.length > 12) r.shift(); const s = [...r].sort((a, b) => a - b), n = s.length, m = n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; o.bias = clamp(lerp(o.b0, m, n / (n + (o.known ? 4 : 1))), -.09, .36) };
 export const HELP = {
   easy: { win: .36, pace: .84, fix: .92, speed: 3.7, react: .18, min: .95 },
   medium: { win: .28, pace: 1, fix: .70, speed: 3.35, react: .23, min: .80 },
@@ -64,10 +67,12 @@ export class Match {
   swing(id, { at = this.t, power = .6, aim = 0, lift = 0, auto = false } = {}) { const p = this.pl.find(q => q.id === id); if (!p || this.over) return "no"; if (p.cool > this.t && !auto) return "no";
     if (this.phase === "ready") { if (this.sv.p !== p || this.t < this.readyAt) return "no"; this.serve(p, power, aim, lift); return "serve" }
     const pn = this.plan; if (this.phase !== "rally" || !pn || pn.p !== p || pn.used) { p.cool = this.t + .25; p.sw = { t: this.t, k: "air", fore: 1 }; this.ev({ k: "air", p }); return "air" }
-    const w = this.win(p), dt = at - pn.H - p.bias; if (dt < -w) { p.cool = this.t + .30; p.sw = { t: this.t, k: "air", fore: pn.fore }; this.ev({ k: "early", p, dt }); return "early" } if (dt > w + .02) return "late";
-    pn.used = true; if (p.human && !auto) p.bias = clamp(p.bias + dt * .16, -.07, .17); pn.in = { e: clamp(dt / w, -1, 1), power: clamp(power), aim: clamp(aim, -1, 1), lift: clamp(lift), dt }; pn.do = Math.max(pn.H, this.t); p.sw = { t: Math.min(this.t, pn.do - .02), hit: pn.do, k: pn.Q[1] > 1.42 ? "smash" : pn.Q[1] < .42 ? "scoop" : "swing", fore: pn.fore }; return "hit" }
+    const w = this.win(p), dt = at - pn.H - p.bias; if (dt < -w) { if (p.human && !auto && dt > -w - .16) learn(p, at - pn.H); p.cool = this.t + .30; p.sw = { t: this.t, k: "air", fore: pn.fore }; this.ev({ k: "early", p, dt }); return "early" } if (dt > w + .02) { if (p.human && !auto && dt < w + .3) learn(p, at - pn.H); return "late" }
+    pn.used = true; if (p.human && !auto) learn(p, at - pn.H); pn.in = { e: clamp(dt / w, -1, 1), power: clamp(power), aim: clamp(aim, -1, 1), lift: clamp(lift), dt }; pn.do = Math.max(pn.H, this.t); p.sw = { t: Math.min(this.t, pn.do - .02), hit: pn.do, k: pn.Q[1] > 1.42 ? "smash" : pn.Q[1] < .42 ? "scoop" : "swing", fore: pn.fore }; return "hit" }
   /* a rally that goes on gets harder for everybody: the ball's quicker, there's less time to hit it, and legs get tired */
   win(p) { return Math.max(.055, (p.human ? p.h.win * p.tune : .30) * RALLY.win ** (Math.max(0, this.rallyN - RALLY.win0) * (this.dbl ? RALLY.dbl : 1))) }
+  /* how long after the moment somebody's swing can still be on its way: a phone on the slow route, or a telly that shows things late */
+  slow(p) { return p.human ? (p.lag || 0) + Math.max(0, p.bias - .05) : 0 }
   legs(p) { return p.speed * Math.max(.45, 1 - Math.max(0, this.rallyN - RALLY.leg0) * RALLY.leg) }
   serve(p, power, aim, lift) { const s = this.side[p.team], hs = this.sv.half, rt = 1 - p.team, tx0 = hs * this.rx(rt), from = [p.x + p.hand * s * .42, .72, p.z - s * .30]; let d = lerp(K + 1.15, HL - .55, clamp(power * 1.05 + lift * .1)), x = tx0 * lerp(.45, HW - .45, clamp(.5 + aim * tx0 * .5)); const bad = !p.human && this.rnd() < p.L.bad * .45; if (bad) { if (this.rnd() < .5) d = HL + .5; else d = K - .4 } else if (p.human && p.level === "hard" && power > .97) d = HL + .35;
     const tf = lerp(1.30, .98, clamp(power)) * (lift > .6 ? 1.3 : 1); this.go(p, from, x, -s * d, tf, "serve"); p.sw = { t: this.t - .10, hit: this.t, k: "serve", fore: 1 } }
@@ -120,7 +125,7 @@ export class Match {
     if (pn && pn.bot && !pn.used && pn.reach && t >= pn.H - .12) { const b = pn.bot; pn.used = true; pn.in = { e: b.e, power: b.power, aim: b.aim, lift: b.lift, bad: b.bad }; pn.do = Math.max(pn.H, t); pn.p.sw = { t: t, hit: pn.do, k: pn.Q[1] > 1.42 ? "smash" : pn.Q[1] < .42 ? "scoop" : "swing", fore: pn.fore } }
     if (pn && pn.used && t >= pn.do) { this.plan = null; this.missed = null; if (pn.reach) { this.play(pn.p, pn); return } this.ev({ k: "stretch", p: pn.p }) }
     if (P.net && !this.netDone && u >= P.net.t) { this.netDone = true; if (!P.net.over) { this.ev({ k: "net", x: P.net.x, y: P.net.y }); this.dead = true; this.end(1 - this.lastHit.team, "net"); return } }
-    while (this.nb < P.b.length && u >= P.b[this.nb].t) { if (this.nb === 1 && pn && !pn.used && pn.p.lag && pn.reach && t < Math.max(pn.H + pn.w, P.t0 + P.b[1].t) + pn.p.lag + .05) break; const b = P.b[this.nb++]; this.ev({ k: "bounce", x: b.x, z: b.z, n: this.nb, vy: b.vy }); if (this.nb === 1) { const h = this.lastHit, rt = 1 - h.team, s = this.side[rt], serve = this.shot.kind === "serve"; let bad = null; if (Math.sign(b.z) !== s) bad = "net"; else if (Math.abs(b.x) > HW + BR || Math.abs(b.z) > HL + BR) bad = "out"; else if (serve) { const half = this.sv.half * this.rx(rt); if (Math.abs(b.z) < K) bad = "kitchen"; else if (Math.sign(b.x) !== Math.sign(half) && Math.abs(b.x) > BR) bad = "box" } if (bad) { this.end(rt, bad); return } } else if (this.nb === 2) { this.end(this.lastHit.team, "win"); return } } }
+    while (this.nb < P.b.length && u >= P.b[this.nb].t) { if (this.nb === 1 && pn && !pn.used && pn.reach && this.slow(pn.p) && t < Math.max(pn.H + pn.w, P.t0 + P.b[1].t) + this.slow(pn.p) + .05) break; const b = P.b[this.nb++]; this.ev({ k: "bounce", x: b.x, z: b.z, n: this.nb, vy: b.vy }); if (this.nb === 1) { const h = this.lastHit, rt = 1 - h.team, s = this.side[rt], serve = this.shot.kind === "serve"; let bad = null; if (Math.sign(b.z) !== s) bad = "net"; else if (Math.abs(b.x) > HW + BR || Math.abs(b.z) > HL + BR) bad = "out"; else if (serve) { const half = this.sv.half * this.rx(rt); if (Math.abs(b.z) < K) bad = "kitchen"; else if (Math.sign(b.x) !== Math.sign(half) && Math.abs(b.x) > BR) bad = "box" } if (bad) { this.end(rt, bad); return } } else if (this.nb === 2) { this.end(this.lastHit.team, "win"); return } } }
   walk(dt) { for (const p of this.pl) { const m = p.mv, x0 = p.x, z0 = p.z; if (m && this.t >= m.t0) { const k = clamp((this.t - m.t0) / (m.t1 - m.t0)), e = k * k * (3 - 2 * k) * .55 + k * .45; p.x = lerp(m.x0, p.tx, e); p.z = lerp(m.z0, p.tz, e); if (k >= 1) p.mv = null } p.vx = dt ? (p.x - x0) / dt : 0; p.vz = dt ? (p.z - z0) / dt : 0 } }
 
   /* ---------- points ---------- */
@@ -134,7 +139,7 @@ export class Match {
   gamePoint() { const o = this.o, st = this.serveTeam; for (const i of [0, 1]) { if (!o.rally && i !== st) continue; const a = this.score[i] + 1, b = this.score[1 - i]; if (a >= o.to && (a - b >= o.by || o.cap && a >= o.cap)) return i + 1 } return 0 }
   /* the ball now, for drawing. It hangs a moment at the bat while a person has the chance to hit it, which also hides the time a
      swing takes to get here from the phone */
-  ball(out = [0, 0, 0]) { if (this.phase === "ready" || !this.path) { const p = this.sv.p, s = this.side[p.team]; out[0] = p.x + p.hand * s * .40; out[1] = .86; out[2] = p.z - s * .30; return out } let u = this.t - this.path.t0; const pn = this.plan; if (pn && pn.p.human && pn.reach && this.t > pn.H) { const o = this.t - pn.H, w = pn.w + (pn.p.lag || 0), a = Math.min(o, w) * .28; u = pn.H - this.path.t0 + (o <= w ? a : Math.min(o, a + (o - w) * 2.4)) } else if (this.hang) u -= this.hang; return this.path.at(u, out) }
+  ball(out = [0, 0, 0]) { if (this.phase === "ready" || !this.path) { const p = this.sv.p, s = this.side[p.team]; out[0] = p.x + p.hand * s * .40; out[1] = .86; out[2] = p.z - s * .30; return out } let u = this.t - this.path.t0; const pn = this.plan; if (pn && pn.p.human && pn.reach && this.t > pn.H) { const o = this.t - pn.H, w = pn.w + this.slow(pn.p), a = Math.min(o, w) * .28; u = pn.H - this.path.t0 + (o <= w ? a : Math.min(o, a + (o - w) * 2.4)) } else if (this.hang) u -= this.hang; return this.path.at(u, out) }
 }
 
 /* ---------- XP: chess-style, starting from nothing. 1,000 is a pro ---------- */

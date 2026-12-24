@@ -74,6 +74,7 @@ the TV mixes live.
 `tests/wall.mjs` opens the TV, phones and question master together against the demo's stand-in database and drives them.
 `rig-wall.html` has to sit beside `index.html` while testing. Don't publish it.
 `w20.mjs` also needs `old-test.html` there: the live page's `index.html` with its three Firebase script tags swapped for `demo-db.js`.
+`full.mjs` plays a whole evening from joining to the win. `wk-linkee.mjs` and `wk-games.mjs` do the phone pages in WebKit, the engine iPhones use (`apt install webkit2gtk-driver xvfb`).
 It checks that old and new screens can share one game.
 `full.mjs` is the whole game played by real taps on five phones, the question master's screen and the TV, with every kind of round.
 Head to head: `w23` plays all three games on three phones, `w28` and `w29` try the awkward cases, reloads and stalled connections,
@@ -97,6 +98,9 @@ Head to head: `w23` plays all three games on three phones, `w28` and `w29` try t
 Ten carols, up to four people at once. The notes slide down the lid of the piano on the TV, one strip for each player, and the phone is
 three or four coloured keys. Judging, the streak multiplier, "Marley power" and the stars are all in `carol.js`, which draws nothing, so
 `tests/csim.mjs` can play thousands of songs to check the difficulty.
+
+Tellies on HDMI can run up to a third of a second late. Every game here works out how late from people's own taps and swings, and moves to meet them;
+set `LATE=.25` when running `psim`, `bsim` or `csim` to check that still holds, and `tests/gs-late.js` does it in the browser.
 
 - `band.js` plays the accompaniment and keeps the clock; the tune is played live, note by note, by whoever hits it, on their own
   instrument (piano, bells, strings, brass). Miss a note and you hear the gap.

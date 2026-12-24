@@ -1,8 +1,8 @@
 /* court.js: the garden court, as the TV shows it. The court, the house and the trees are one path-traced picture; everything that
    moves (players, ball, net, Marley, the snowman umpire, the snow) is real 3D in front of it, in metres, with the net at z = 0 and the
    camera behind the near end. The match itself is worked out in pickle.js; this only draws it and reacts to what happens. */
-import * as T from "../lib/three-c.js?v=20261224-2";
-import { HW, HL, K, netY } from "./pickle.js?v=20261224-2";
+import * as T from "../lib/three-c.js?v=20261224-3";
+import { HW, HL, K, netY } from "./pickle.js?v=20261224-3";
 
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) }, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));

@@ -165,4 +165,6 @@ r('const WAITLINES=["Shuffling the deck…","Warming up the mince pies…","Unta
 r('.pcb>.ans{position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;max-width:110%;','.pcb>.ans{position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;max-width:none;')
 # ---- a team taken out in the middle of a head to head
 r('if(G.buzzer===id){G.buzzer=G.queue.shift()||null};db.doc("teams/"+id).delete().catch(()=>{});save()}','if(G.buzzer===id){G.buzzer=G.queue.shift()||null};hhLeft(id);db.doc("teams/"+id).delete().catch(()=>{});save()}')
+# ---- iPhones' browser engine loses the words on the waiting card if it's kept ready to turn over in 3D, so it isn't until there's a card
+r('  if(!live){bh=waitBack();bk=bh}','  el.classList.toggle("waiting",!live);if(!live){bh=waitBack();bk=bh}')
 open(OUT,'w',encoding='utf-8').write(s); print('ok',n,'changes',len(s)//1024,'KB')

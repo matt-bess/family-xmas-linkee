@@ -216,7 +216,7 @@ body.tv3d{background:#000}
 .dock,.dock *,.side button{-webkit-touch-callout:none}.dock{will-change:transform}
 
 /* ---------- head to head on a phone: full screen, one thing to do ---------- */
-#hh{position:fixed;left:0;top:0;right:0;bottom:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;background:#07151c radial-gradient(120% 70% at 50% 0,#1b4052,#07151c 70%);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:tkin .2s;transition:background-color .25s}
+#hh{position:fixed;left:0;top:0;right:0;bottom:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;background:#07151c radial-gradient(120% 70% at 50% 0,#1b4052,#07151c 70%);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:tkin .2s}
 #hh>*{position:relative;z-index:1;margin:0;max-width:100%}
 #hh.h-pick{background:rgb(var(--tcr))}#hh.h-pick::before{content:"";position:absolute;left:-60%;top:-60%;right:-60%;bottom:-60%;background:repeating-conic-gradient(#ffffff24 0 9deg,#0000001f 9deg 18deg);animation:spin 16s linear infinite}#hh.h-pick::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(#0000,#0006)}
 .hht{font:600 18px/1.2 var(--disp);letter-spacing:.18em;text-indent:.18em;text-transform:uppercase;color:#ffe2a6;text-shadow:0 1px 6px #0008}
@@ -237,3 +237,5 @@ body.tv3d{background:#000}
 .hhlet{height:min(38vh,320px);width:auto;filter:drop-shadow(0 0 30px #ffb450d9) drop-shadow(0 16px 18px #000a);animation:wdrop 1s cubic-bezier(.25,1.5,.45,1) both}
 @media (max-height:440px) and (orientation:landscape){#hh{padding:8px 24px}#hh h2{font-size:32px;line-height:1.02}#hh h2 br{display:none}#hh .hht{font-size:13px}#hh .hhg{font-size:19px}#hh .hhn{font-size:14px;line-height:1.3;max-width:600px}#hh .hhf{--f:22vh}#hh .hhf .fcs{--f:22vh}#hh .hhf.h-sm{--f:14vh}#hh .btn{min-height:0;padding:9px 26px;font-size:19px}}
 .b3d{position:fixed;right:18px;bottom:16px;z-index:30}.b3d .btn{min-height:44px;padding:8px 20px;font-size:17px;box-shadow:0 8px 20px #000a}
+
+.card3d.waiting .inner{transform-style:flat}

@@ -1,0 +1,6 @@
+// a telly that shows and sounds everything a quarter of a second late: both people tap late, together
+await until(()=>ph(1,()=>__pad.S&&__pad.view==='lobby'),30000,'lobby 1');await until(()=>ph(2,()=>__pad.S&&__pad.view==='lobby'),30000,'lobby 2');await tv(()=>document.querySelector('#tv').click());
+await tap(1,'[data-f=game][data-v=carol]');await until(()=>tv(()=>__tv.P&&document.querySelector('#tv').dataset.s==='clobby'),40000,'the piano');await tv(()=>__tv.C.skip());await wait(1500);
+await tap(2,'[data-a=clv][data-v=hard]');await wait(500);await tap(1,'[data-f=song][data-v=wis]');await wait(900);for(const k of [1,2])await cbot(k,{sd:k===1?45:40,late:250});await tap(1,'[data-a=start]');await until(()=>tv(()=>__tv.S.screen==='carol'),20000,'the song');console.log(T(),'started');
+for(let i=0;i<5;i++){await wait(6000);console.log(T(),JSON.stringify(await tv(()=>__tv.K.parts.map(a=>({n:a.p.name,s:a.part.score,hits:a.part.hits,of:a.part.hits+a.part.missed,bias:+a.part.bias.toFixed(3),sure:a.part.sure,raw:a.part.raw.map(x=>+x.toFixed(2))})))));if(i===2)await snap('mid',['tv','p1'])}
+await until(()=>tv(()=>__tv.S.screen==='carolover'),90000,'the end');console.log(T(),JSON.stringify(await tv(()=>__tv.S.res.R.map(x=>[x.n,x.s,x.st,x.pc]))),'room',await tv(()=>localStorage.getItem('demo:tv:pk_room')||JSON.stringify({...localStorage})));
