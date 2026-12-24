@@ -1,0 +1,4 @@
+// crazy golf: the close look at whoever's just holed it, from a few places on every hole, so nothing's ever in the way.  HOLE=2 for one.  LKROOT=/home/claude/try3d node g.mjs gs-golf-star.js
+await until(()=>ph(1,()=>__pad.S&&__pad.view==='lobby'),30000,'lobby 1');await tap(1,'[data-f=game][data-v=golf]');if(!await until(()=>tv(()=>!!__tv.E&&__tv.E.id==='golf'),120000,'golf opens'))return;await wait(500);await tap(1,'[data-a=start]');await until(()=>tv(()=>__tv.S.screen==='golf'),9000);
+for(const i of(process.env.HOLE||'0,1,2,3,4,5,6,7,8').split(',').map(Number)){await tv(i=>__tv.E.g._.jump(i),i);await until(()=>tv(()=>__tv.E.g._.phase==='aim'),90000,'aim '+i);const at=await tv(()=>{const h=__tv.E.g._.HOLES[__tv.E.g._.L[0]],c=h.cup;return[[c[0]+.5,c[1]+1.1],[c[0]-.6,c[1]+3.2],[c[0]-.4,c[1]-.5]]});
+let k=0;for(const[x,z]of at){k++;await tv(([x,z])=>__tv.E.g._.close(x,z),[x,z]);await wait(700);await snap(`star${i+1}-${k}`)}}
