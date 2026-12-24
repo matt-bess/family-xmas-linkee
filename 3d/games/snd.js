@@ -1,6 +1,6 @@
 /* snd.js: sounds. Short ones are loaded once and played through Web Audio, which a browser only allows after somebody has clicked or
    tapped the page. The umpire's words are little clips played one after another. */
-const VOL = { pock: .8, dink: .6, smash: 1, tok: .5, net: .7, clap: .55, cheer: .7, aww: .6, ooh: .6, whoosh: .5, glass: .8, toomp: .75, whistle: .5, fanfare: .7, join: .6, pop: .4, tick: .5, sparkle: .5, bark: .5, paw: .25, chomp: .5, boo: .5, music: .32, party: .4, crowd: .10, camera: .6 };
+const VOL = { pock: .8, dink: .6, smash: 1, tok: .5, net: .7, clap: .55, cheer: .7, aww: .6, ooh: .6, whoosh: .5, glass: .8, toomp: .75, whistle: .5, fanfare: .7, join: .6, pop: .4, tick: .5, sparkle: .5, bark: .5, paw: .25, chomp: .5, boo: .5, music: .32, party: .4, crowd: .10, camera: .6, howl: .5, chime: .45, leap: .4, land: .4 };
 export function sounds(names, words, base = { s: "sfx/", g: "gsfx/", w: "gsfx/ump/" }, v = "") {
   const V = v ? "?v=" + v : ""; let ac = null, buf = {}, ready, done, amb = null, last = 0; const S = { on: false, mute: false, ready: new Promise(r => { ready = r }) };
   const url = n => n[0] === "@" ? base.w + n.slice(1) + ".mp3" + V : (names.g.includes(n) ? base.g : base.s) + n + ".mp3" + V;

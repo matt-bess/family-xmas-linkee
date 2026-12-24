@@ -1,0 +1,23 @@
+/* band.js: the music for the carols. The recording is the accompaniment; the tune is played here, a note at a time, by whoever hits it:
+   piano, bells, strings and brass for up to four players. Everything is timed on the sound card's own clock. */
+export const INST = [["p", "Piano", 0, 1.0], ["b", "Bells", 0, .62], ["s", "Strings", .055, .85], ["h", "Brass", .022, .66]];
+const NOTES = [60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90];
+export function band(snd, base = "gsong/", v = "") {
+  const V = v ? "?v=" + v : "", buf = {}, off = {}, B = { ready: false, t0: 0, src: null, song: null }; let ld = null, est = null;
+  const ac = () => snd.ctx(), get = async n => { const r = await fetch(base + n + V); if (!r.ok) throw new Error("no " + n); return ac().decodeAudioData(await r.arrayBuffer()) };
+  /* where a recording really starts: the first moment it isn't silent */
+  const onset = (b, th) => { const d = b.getChannelData(0), n = Math.min(d.length, b.sampleRate * .4 | 0); let p = 0; for (let i = 0; i < n; i++) p = Math.max(p, Math.abs(d[i])); for (let i = 0; i < n; i++) if (Math.abs(d[i]) > p * th) return i / b.sampleRate; return 0 };
+  B.load = () => ld || (ld = Promise.all([...INST.flatMap(([k]) => NOTES.map(n => k + n)), "clunk"].map(async n => { try { buf[n] = await get("i/" + n + ".mp3"); off[n] = Math.max(0, onset(buf[n], n[0] === "s" ? .02 : .06) - .002) } catch (e) { console.warn(e.message) } })).then(() => { B.ready = true }));
+  B.get = async id => { const [j, b] = await Promise.all([fetch(base + id + ".json" + V).then(r => r.json()), get(id + ".mp3")]); j.buf = b; /* the click at the start says exactly where the recording begins */ const d = b.getChannelData(0), n = b.sampleRate * .3 | 0; let at = -1; for (let i = 0; i < n; i++) if (Math.abs(d[i]) > .12) { at = i; break } j.shift = at < 0 ? 0 : at / b.sampleRate - j.click; return j };
+  /* the sound card's clock, by the page's clock, allowing for the time sound takes to come out */
+  const map = () => { const c = ac(); let o = null; try { const s = c.getOutputTimestamp && c.getOutputTimestamp(); if (s && s.contextTime > 0 && s.performanceTime > 0) o = s.contextTime - s.performanceTime / 1000 } catch (e) { } if (o === null) o = c.currentTime - (c.outputLatency || c.baseLatency || .02) - performance.now() / 1000; if (est === null || Math.abs(o - est) > .12) est = o; else est += (o - est) * .06; return est };
+  B.start = (j, wait = .9) => { B.stop(); const c = ac(), s = c.createBufferSource(), g = c.createGain(); est = null; s.buffer = j.buf; s.connect(g).connect(snd.out); g.gain.value = .95; const w = c.currentTime + wait; s.start(w, j.shift + .2); B.t0 = w - .2; B.src = { s, g }; B.song = j; map() };
+  B.stop = (secs = .05) => { if (!B.src) return; const c = ac(), x = B.src; B.src = null; try { x.g.gain.setTargetAtTime(0, c.currentTime, secs / 3); x.s.stop(c.currentTime + secs * 2) } catch (e) { } };
+  /* where the song is, as heard in the room, at a moment on the page's clock (milliseconds) */
+  B.at = (p = performance.now()) => map() + p / 1000 - B.t0; B.t = () => B.at();
+  /* where the sound card has got to: anything before this can't be played on time */
+  B.head = () => ac().currentTime - B.t0;
+  B.note = (i, midi, t, dur, vel = .8) => { const [k, , lead, vol] = INST[i % 4]; if (snd.mute) return null; let n = NOTES[0]; for (const x of NOTES) if (Math.abs(x - midi) < Math.abs(n - midi)) n = x; const b = buf[k + n]; if (!b) return null; const c = ac(), s = c.createBufferSource(), g = c.createGain(), w = Math.max(c.currentTime + .002, B.t0 + t - lead), r = k === "p" ? .22 : k === "b" ? .5 : .12, end = w + Math.max(.16, dur) + lead; s.buffer = b; s.playbackRate.value = 2 ** ((midi - n) / 12); const V0 = vel * vol; g.gain.setValueAtTime(V0, w); g.gain.setValueAtTime(V0, end); g.gain.setTargetAtTime(0, end, r / 2.5); s.connect(g).connect(snd.out); s.start(w, off[k + n] || 0); s.stop(end + r * 2.4); return { s, g, w, end } };
+  B.choke = h => { if (!h) return; const c = ac(); try { h.g.gain.cancelScheduledValues(c.currentTime); if (h.w > c.currentTime) h.g.gain.setValueAtTime(0, c.currentTime); else { h.g.gain.setValueAtTime(h.g.gain.value, c.currentTime); h.g.gain.setTargetAtTime(0, c.currentTime, .025) } h.s.stop(Math.max(c.currentTime, h.w) + .2) } catch (e) { } };
+  B.clunk = (vel = .5) => { const b = buf.clunk; if (!b || snd.mute) return; const c = ac(), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = .9 + Math.random() * .25; g.gain.value = vel; s.connect(g).connect(snd.out); s.start(c.currentTime, off.clunk || 0) };
+  return B }
