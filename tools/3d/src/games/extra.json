@@ -3,5 +3,8 @@
    "kinds": [{"k": "solo", "n": "Singles", "sides": 2, "per": 1}, {"k": "team", "n": "Teams", "sides": 2, "per": 0}]},
 
   {"id": "golf", "on": true, "n": "Crazy golf", "s": "Nine holes in the garden", "pic": "golf", "ask": "Who's teeing off?", "css": true, "max": 4, "min": 1,
-   "kinds": [{"k": "single", "n": "Singles", "sides": 4, "per": 1}, {"k": "pairs", "n": "Foursomes", "sides": 2, "per": 2}]}
+   "kinds": [{"k": "single", "n": "Singles", "sides": 4, "per": 1}, {"k": "pairs", "n": "Foursomes", "sides": 2, "per": 2}]},
+
+  {"id": "shuffle", "on": false, "n": "Shuffleboard", "s": "Slide for the points", "pic": "shuffle", "ask": "Who's at the table?", "css": true, "max": 8, "min": 1,
+   "kinds": [{"k": "solo", "n": "Singles", "sides": 2, "per": 1}, {"k": "team", "n": "Teams", "sides": 2, "per": 0}]}
 ]

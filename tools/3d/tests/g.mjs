@@ -15,5 +15,6 @@ const flick=(k,{dx=0,up=.35,ms=90,back=0}={})=>ph(k,async o=>{const W=innerWidth
 await until(()=>tv(()=>!!window.__tv),90000,'the TV to open');console.log(T(),'TV open');await tv(()=>__tv.C.skip());
 const cbot=async(k,o={})=>{await PH(k).evaluate(fs.readFileSync('cbot.js','utf8'));await ph(k,o=>__cbot(o),o)};
 const bot=async(k,o={})=>{await PH(k).evaluate(fs.readFileSync('gbot.js','utf8'));await ph(k,o=>__bot(o),o)};
-const A=Object.getPrototypeOf(async function(){}).constructor;const r=await new A('TV','PH','tv','ph','until','snap','tap','flick','wait','T','pg','fr','cx','bot','cbot',js)(TV,PH,tv,ph,until,snap,tap,flick,wait,T,pg,fr,cx,bot,cbot).catch(e=>console.log('TEST ERROR',e.message.slice(0,600)));if(r!==undefined)console.log(JSON.stringify(r));
+const sbot=async(k,o={})=>{await PH(k).evaluate(fs.readFileSync('sbot.js','utf8'));await ph(k,o=>__sbot(o),o)};
+const A=Object.getPrototypeOf(async function(){}).constructor;const r=await new A('TV','PH','tv','ph','until','snap','tap','flick','wait','T','pg','fr','cx','bot','cbot','sbot','process',js)(TV,PH,tv,ph,until,snap,tap,flick,wait,T,pg,fr,cx,bot,cbot,sbot,process).catch(e=>console.log('TEST ERROR',e.message.slice(0,600)));if(r!==undefined)console.log(JSON.stringify(r));
 console.log(T(),errs.length?errs.length+' ERRORS':'no errors');await b.close();s.close();

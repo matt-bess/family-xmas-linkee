@@ -1,0 +1,12 @@
+// Marley sits for his portrait: draws him with the game's own dog, for the painting over the bar's fireplace. node portrait.mjs
+import{serve}from'../tests/rig.mjs';import{chromium}from'/home/claude/build/node_modules/playwright-core/index.mjs';import fs from'fs';
+const{port,s}=await serve();const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell',env:{...process.env,CHROMIUM_WEBGL_RENDERER:'lavapipe'},args:['--ignore-gpu-blocklist','--no-sandbox']});
+const pg=await b.newPage({viewport:{width:900,height:1100}});pg.on('console',m=>{const t=m.text();if(!/GPU stall|GL Driver|KHR_par/.test(t))console.log(t.slice(0,300))});pg.on('pageerror',e=>console.log('PE',e.message));
+await pg.route('**/portrait.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><body style="margin:0"><canvas id=c></canvas>'}));await pg.goto(`http://localhost:${port}/portrait.html`);
+const u=await pg.evaluate(async()=>{const T=await import('./lib/three-c.js'),P=(await import('./people.js')).default(T),D=(await import('./dog.js')).default(T,P.sculpt,{k:1,shells:14});
+ const c=document.getElementById('c'),r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setSize(900,1100,false);r.toneMapping=4;r.toneMappingExposure=1.25;const sc=new T.Scene();
+ const cv=document.createElement('canvas');cv.width=450;cv.height=550;const x=cv.getContext('2d'),g=x.createRadialGradient(270,210,20,225,275,420);g.addColorStop(0,'#7a6238');g.addColorStop(.45,'#4a3a22');g.addColorStop(1,'#17120b');x.fillStyle=g;x.fillRect(0,0,450,550);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;sc.background=t;
+ const d=new D.Dog();sc.add(d.g);d.snap('sit');d.g.rotation.y=.40;for(let i=0;i<90;i++){d.look(-.34,-.30,.07);d.step(1/60)}d.blink=9;d.step(1/60);
+ const U=d.U;U.uKd.value.set(-.6,.65,.6).normalize();U.uKc.value.set('#ffe2b8').multiplyScalar(1.35);U.uAu.value.set('#8a7a62');U.uAd.value.set('#4a3626');sc.add(new T.HemisphereLight('#8a7a62','#4a3626',2));const k=new T.DirectionalLight('#ffe2b8',4);k.position.set(-3,3,3);sc.add(k);
+ const cam=new T.PerspectiveCamera(24,900/1100,.05,20);cam.position.set(.03,.60,1.95);cam.lookAt(.03,.485,.08);r.render(sc,cam);return c.toDataURL('image/png')});
+fs.mkdirSync('out/tex',{recursive:true});fs.writeFileSync('out/marley-photo.png',Buffer.from(u.split(',')[1],'base64'));await b.close();s.close();

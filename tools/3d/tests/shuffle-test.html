@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;height:100%;overflow:hidden}#w{position:fixed;inset:0}canvas{width:100%;height:100%;display:block}
+@font-face{font-family:Oswald;font-weight:600;src:url(lib/oswald-latin-600-normal.woff2)}@font-face{font-family:Oswald;font-weight:700;src:url(lib/oswald-latin-700-normal.woff2)}</style><div id="w"><canvas id="c"></canvas></div>
+<script type="module">
+const [sc,ru,people,dog]=await Promise.all([import('./games/shuffle-scene.js?'+Math.random()),import('./games/shuffle-rules.js'),import('./people.js'),import('./dog.js')]);
+await document.fonts.load('600 40px Oswald');await document.fonts.load('700 40px Oswald');
+window.LOOK=[{s:1,h:1,hc:3,f:2,g:1,gc:4,m:1,j:1,z:2,w:1},{s:4,h:7,hc:0,e:0,l:1,m:1,j:4,z:1},{s:0,h:5,hc:7,l:1,x:4,j:2,z:0},{s:5,h:0,hc:0,f:3,m:0,j:3,z:2,w:2},{s:2,h:8,hc:8,g:3,j:6},{s:1,h:9,hc:5,t:1,j:0},{s:3,h:4,hc:10,j:5,z:1},{s:6,h:11,hc:0,j:7,z:2}];
+window.sfx=[];const P=window.P=await sc.createPub({canvas:document.getElementById('c'),root:document.getElementById('w'),people:people.default,dog:dog.default,w:innerWidth,h:innerHeight,sfx:n=>sfx.push(n)});P.manual(true);P.post.uFade.value=1;window.ru=ru;window.sc=sc;
+window.go=(ms,st=33)=>{P.advance(ms,st);P.draw()};window.ready=true;
+</script>

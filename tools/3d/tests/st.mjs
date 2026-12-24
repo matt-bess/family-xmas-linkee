@@ -1,0 +1,7 @@
+// look at the pub: node st.mjs out "js to run" [w h]   use shot(name) for pictures. P is the scene, ru the rules, go(ms) moves time on
+import{serve}from'./rig.mjs';import{chromium}from'/home/claude/build/node_modules/playwright-core/index.mjs';import fs from'fs';
+const[,,out,js,w='1280',h='720']=process.argv;const{port,s}=await serve();const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell',env:{...process.env,CHROMIUM_WEBGL_RENDERER:'lavapipe'},args:['--ignore-gpu-blocklist','--no-sandbox']});
+const pg=await b.newPage({viewport:{width:+w,height:+h}});const t0=Date.now();pg.on('console',m=>{const t=m.text();if(!/GPU stall|GL Driver|KHR_par/.test(t))console.log(m.type(),t.slice(0,900))});pg.on('pageerror',e=>console.log('PE',e.message,String(e.stack).split('\n').slice(0,4).join(' | ')));pg.on('response',r=>{if(r.status()>=400)console.log('MISSING',r.url())});
+await pg.exposeFunction('shot',async n=>{fs.writeFileSync(`out/${out}-${n}.jpg`,await pg.screenshot({type:'jpeg',quality:90}))});
+await pg.goto(`http://localhost:${port}/shuffle-test.html`);await pg.waitForFunction(()=>window.ready,null,{timeout:90000}).catch(e=>console.log('not ready'));console.log('open',((Date.now()-t0)/1000).toFixed(1)+'s');
+console.log(JSON.stringify(await pg.evaluate(async js=>{const f=new Function('return (async()=>{'+js+'})()');return await f()},js).catch(e=>e.message.slice(0,600)))??'');console.log(((Date.now()-t0)/1000).toFixed(1)+'s');await b.close();s.close();
