@@ -3,6 +3,8 @@
    A whole shot is worked out the moment it's let go and written down as a film (shoot()), so the TV knows what's coming: it can slow down
    for a near miss, pick a camera, or show it again. */
 export const B = { L: 5.2, W: .62, R: .036, Y0: .30, D3: .24, D2: .48, DF: 1.22 };             // D3, D2, DF: how far the lines are from the far end
+/* how deep each of the nine squares is in three in a row (all three rows fit in the scoring end) */
+export const GY = .36;
 export const Y3 = B.L - B.D3, Y2 = B.L - B.D2, YF = B.L - B.DF, XM = B.W / 2 - B.R - .008;
 export const K = { A: .62, E: .93, MU: .10, CURL: .058, W0: 4.6, DT: 1 / 240, FPS: 120 };           // A: how quickly they slow; CURL: how much spin bends them
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, R2 = B.R * 2;
@@ -22,7 +24,11 @@ export function curl(pts, help = "easy", own = 0) {
   /* x = c0 + c1 s + c2 s² */ const D = n * (S2 * S4 - S3 * S3) - S1 * (S1 * S4 - S3 * S2) + S2 * (S1 * S3 - S2 * S2); if (Math.abs(D) < 1e-9) return none;
   const c1 = (n * (X1 * S4 - S3 * X2) - X0 * (S1 * S4 - S3 * S2) + S2 * (S1 * X2 - X1 * S2)) / D, c2 = (n * (S2 * X2 - X1 * S3) - S1 * (S1 * X2 - X1 * S2) + X0 * (S1 * S3 - S2 * S2)) / D, turn = Math.atan2(c1 + 2 * c2, H) - Math.atan2(c1, H), d = turn - own, w = clamp((Math.abs(d) - h.dead) / .50), s = Math.sign(d) * w;
   return { s, turn, lean: none.lean - clamp(d, -.8, .8) / 2 * Math.min(1, w * 4) } }
-export const steady = (p, h) => { const q = p - GOOD, k = (HELP[h] || HELP.easy).p, w = clamp((Math.abs(q) - .20) / .16); return clamp(GOOD + q * (k + (1 - k) * w), 0, 1) };
+/* (goals: how hard a perfect one would be. There can be a few, like the rows of squares in three in a row; it's helped towards the nearest) */
+export const near = (p, goals) => goals && goals.length ? goals.reduce((a, b) => Math.abs(b - p) < Math.abs(a - p) ? b : a) : GOOD;
+export const steady = (p, h, goals) => { const g = near(p, goals), q = p - g, k = (HELP[h] || HELP.easy).p, w = clamp((Math.abs(q) - .20) / .16); return clamp(g + q * (k + (1 - k) * w), 0, 1) };
+/* how hard it has to be to stop at y */
+export const pTo = y => { let a = .02, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; B.Y0 + reach(m) < y ? a = m : b = m } return (a + b) / 2 };
 
 /* a stone. on: 1 on the board, 2 gone over the edge, 3 taken off because it fell short */
 export const stone = (side, who, x = 0, y = B.Y0) => ({ side, who, x, y, vx: 0, vy: 0, a: 0, w: 0, s: 0, on: 1 });
@@ -85,11 +91,15 @@ export class Game {
   get lastStone() { return this.thrown === this.all - 1 }
   /* who's after this one, for telling them to get ready */
   get after() { if (this.thrown + 1 >= this.all) return null; const k = (this.first + this.thrown + 1) % this.N, t = this.teams[k], g = this.go[k] + (k === this.side ? 1 : 0); return t[g % t.length] }
+  /* who starts this round; who'd score if it finished now; how hard a good one would be (null: as far as you dare) */
+  get lead() { return this.first }
+  tally() { return tally(this.S) }
+  get goals() { return null }
   get level() { const m = Math.max(...this.score); return this.score.filter(s => s === m).length > 1 }
   shoot(shot) { const side = this.side, r = shoot(this.S, { ...shot, side, who: this.player.id }); this.go[side]++; this.thrown++; return r }
   get done() { return this.thrown >= this.all }
   /* everything's been thrown: count up. The side that scored goes first next time, so the others have the last stone; if nobody did, it stays as it was */
-  count() { const r = tally(this.S); if (r.side >= 0) { this.score[r.side] += r.pts; this.first = r.side } this.log.push({ side: r.side, pts: r.pts }); const m = Math.max(...this.score), lead = this.score.indexOf(m), one = this.score.filter(s => s === m).length === 1; if (one && (this.len.to ? m >= this.len.to : this.round >= this.len.rounds)) { this.over = true; this.won = lead } return r }
+  count() { const r = this.tally(); if (r.side >= 0) { this.score[r.side] += r.pts; this.first = r.side } this.log.push({ side: r.side, pts: r.pts }); const m = Math.max(...this.score), lead = this.score.indexOf(m), one = this.score.filter(s => s === m).length === 1; if (one && (this.len.to ? m >= this.len.to : this.round >= this.len.rounds)) { this.over = true; this.won = lead } return r }
   next() { this.S = []; this.thrown = 0; this.round++ } }
 
 /* ---------- a computer player ---------- */
