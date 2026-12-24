@@ -15,19 +15,26 @@ def cut(a,b,new,keep_b=True):
 # ---- head
 r('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">\n','')
 r('<meta name="theme-color" content="#0c1b22">','<meta name="theme-color" content="#07151c">\n<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
-r('</style>\n</head><body>','</style>\n<style>\n'+rd('theme.css').replace("body:not([data-role=flat])","body").replace('body[data-role=board]{overflow:hidden;background:#000}','body.tv3d{overflow:hidden;background:#000}')+rd('theme2.css')+rd('cast.css')+'</style>\n</head><body>')
+r('</style>\n</head><body>','</style>\n<style>\n'+rd('theme.css').replace("body:not([data-role=flat])","body").replace('body[data-role=board]{overflow:hidden;background:#000}','body.tv3d{overflow:hidden;background:#000}')+rd('theme2.css')+rd('cast.css')+rd('mates.css')+rd('quick.css')+rd('steal.css')+'</style>\n</head><body>')
 snow=re.search(r'<div class="snow">(.*?)</div>',s).group(0)
 r('<div id="intro" aria-hidden="true">','<div id="sky" aria-hidden="true">'+snow+'</div>\n<div id="intro" aria-hidden="true">')
 r('try{skip=sessionStorage.getItem("lk_intro")==="1"||matchMedia','try{skip=/[?&]demo/.test(location.search)||/^demo/.test(window.name)||/"board"/.test(localStorage.getItem("lk_role")||"")||sessionStorage.getItem("lk_intro")==="1"||matchMedia')
 # ---- demo: a stand-in database when the page is opened inside demo.html
 r('<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>\n<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>\n<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>',
   '<script>window.DEMO=/^demo:/.test(window.name)&&parent!==window</script>\n'+"".join('<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-%s-compat.js"></script>\n'%m for m in ("app","auth","firestore"))+'<script>if(DEMO)document.write(\'<script src="demo-db.js"><\\/script>\')</script>')
-r('const BUILD="20261220-2";','const BUILD="'+BUILD+'";\n/* ENGINE is the live game\'s build this was made from. Saves keep that number, so screens on the original link are left alone\n   and either version can run the same game. NS keeps the demo\'s screens apart in one browser. */\nconst ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"../voices/";')
+r('const BUILD="20261220-2";','const BUILD="'+BUILD+'";\n/* ENGINE is the live game\'s build this was made from. Saves keep that number, so screens on the original link are left alone\n   and either version can run the same game. NS keeps the demo\'s screens apart in one browser. */\nconst ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";')
 r('(async()=>{try{\n  const t=await fetch(location.pathname+"?check="','(async()=>{if(window.DEMO)return;try{\n  const t=await fetch(location.pathname+"?check="')
 r('sessionStorage.getItem("lk_upd")','sessionStorage.getItem("lk_upd3")',2); r('sessionStorage.setItem("lk_upd",','sessionStorage.setItem("lk_upd3",',2)
 r('if(G?.build)followBuild(G.build);','if(G?.b3)followBuild(G.b3);'); r('G.v=(G.v|0)+1;G.build=BUILD;','G.v=(G.v|0)+1;G.build=ENGINE;G.b3=BUILD;')
 r('const LS={get(k,d){try{const v=localStorage.getItem(k);','const LS={get(k,d){try{const v=localStorage.getItem(NS+k);'); r('set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}','set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}')
-r('new Audio("voices/"+id+','new Audio((window.DEMO?VBASE:BASE+"voices/")+id+'); r('fetch("voices/"+id+','fetch((window.DEMO?VBASE:BASE+"voices/")+id+'); r('fetch("pics/"+id+".bin")','fetch(BASE+"pics/"+id+".bin")')
+r('new Audio("voices/"+id+','new Audio(VBASE+id+'); r('fetch("voices/"+id+','fetch(VBASE+id+');
+# this edition has its own, fuller shouts (3d/voices), and four more of them
+VO=[("classic","Classic","Three friends and a chime"),("santa","Santa","A big ho ho ho"),("elf","Overexcited elves","Very squeaky"),("robot","Robot","Beep boop"),("butler","Posh butler","Terribly proper"),("pirate","Pirate","And his parrot"),("opera","Opera singer","Breaks a glass"),("commentator","Commentator","The crowd goes wild"),("crowd","The whole pub","Everyone at once"),("choir","Carol singers","In four-part harmony"),("dame","Panto dame","Ooh, boys and girls"),("marley","Marley","Woof")]
+m=re.search(r'const VOICES=\[\n.*?\n\];',s,re.S); old={x:y for x,y in re.findall(r'\{id:"(\w+)".*?(,line:.*?)\}',m.group(0))}
+s=s.replace(m.group(0),'const VOICES=[\n'+",\n".join('  {id:"%s",name:"%s",tag:"%s"%s}'%(a,b,c,old.get(a,',line:"Linkee!",pitch:1,rate:1,fx:"chime"')) for a,b,c in VO)+'\n];'); n+=1
+r('const VOICEV="3";','const VOICEV="4";')
+r('<span>Take or choose a photo</span>','<span class="pict"><b class="p1">Add a photo</b><b class="p2">Change the photo</b><small>Take one now or pick one. It hangs in a gold frame on the TV.</small></span>')
+r('fetch("pics/"+id+".bin")','fetch(BASE+"pics/"+id+".bin")')
 # ---- colours: the accent light follows the team
 r('function setTint(hex){try{const r=document.documentElement.style;if(hex)r.setProperty("--bg",tint(hex));else r.removeProperty("--bg")}catch(e){}}','function setTint(hex){setAccent(hex)}')
 # ---- views
@@ -37,7 +44,7 @@ r('if(built!==key){built=key;padRound=null;tfRound=null;lastBackKey=lastFrontKey
   'if(key==="board"&&!FLAT&&!okShape())FLAT=true;const vk=key==="board"&&!FLAT?"board3":key;\n  if(built!==vk){if(SHOW&&vk!=="board3"){try{SHOW.dispose()}catch(e){}SHOW=null;showSt=""}built=vk;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;fitKey="";document.body.classList.toggle("tv3d",vk==="board3");document.body.classList.toggle("flatb",vk==="board");document.body.classList.remove("typing","judging");$("#you")?.remove();app.innerHTML=VIEWS[vk]();window.scrollTo(0,0);if(vk==="board3")startShow()}')
 r('$("#who").innerHTML=role&&key!=="gate"?','$("#who").innerHTML=role&&key!=="gate"&&vk!=="board3"?')
 r('  if($("#card"))updCard();','  if($("#card"))updCard();document.body.dataset.v=vk;if(vk==="join"||vk==="team")updPeople();if(vk==="join")updJoin();')
-r('if(key==="board"){const ab=$("#ansbar")','if(vk==="board"){const ab=$("#ansbar")')
+r('if(key==="board"){const ab=$("#ansbar")','flatX();if(vk==="board"){const ab=$("#ansbar")')
 r('  if(key==="board")fitTV();','  if(vk==="board")fitTV();if(vk==="board3"){fit3();syncShow()}keepAwake();')
 r('const fid=key!=="board"&&(G?.phase','const fid=vk!=="board"&&vk!=="board3"&&(G?.phase')
 r('if(key==="team")updTeam();','if(key==="team")updTeam();else{const y=$("#you");y&&y.remove();wasMine=false;if(hhk){hhStop();hhk="";$("#hh")?.remove()}}')
@@ -48,14 +55,16 @@ r('  const el=$("#card"),front=$("#cfront");if(role!=="board"||!el||!front)retur
 # the 3D card does its own dealing and turning, so skip the flat animation there; phones keep the answers up a bit longer
 r('if(!calm()){el.classList.remove("deal")','if(!calm()&&built!=="board3"){el.classList.remove("deal")')
 r('setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},4200);','setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},role==="team"?6600:4200);'); r('wonFx.stage=2;fly()}},5800)}','wonFx.stage=2;fly()}},8300)}')
+r('const fb=$("#finbox");if(fb){','ptSub();const fb=$("#finbox");if(fb){'); r(':"";if(fb.dataset.h!==fh)',':ptHTML();if(fb.dataset.h!==fh)')
+r('win!</h2><div class="dance" aria-hidden="true">','win!</h2><div id="winp"></div><div class="dance" aria-hidden="true">'); r('${role==="host"?B("start","Play again"):""}','${role==="host"?B("party","Winners\' party"):""}')
 # ---- rows on phones and the question master's screen use the light-up letters
 r('''  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}" data-id="${esc(id)}">${opt.bare?"":`<div class="tn" style="--c:${tcol(t)}"><i style="background:${tcol(t)}"></i>${t.hat?HATC:""}${avatar(id)}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${tiles}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;''',
 '''  return`<div class="trow${fz?" frozen":""}${(POP["f"+key]||0)>now?" fnew":""}${!opt.bare&&G&&id===G.buzzer&&live()?" ans":""}" data-id="${esc(id)}" style="--rcr:${rcr(t)}">${opt.bare?"":`<div class="tn">${faces(id)}${t.hat?HATC:""}<span class="tnm">${esc(t.name)}</span>${tags}</div>`}<div class="lt">${opt.adjust?tiles:`<div style="flex:1 1 220px;max-width:${opt.bare?"none":"330px"}">${signHTML(c,{pop,need:miss&&live()&&G.letter===miss?miss:null})}<div class="shelf"></div></div>`}<div class="sp${sp.length?"":" none"}">${sp.map(s=>`<span class="mini" style="--c:${COL[s]}">${s[0]}</span>`).join("")}<small>${sp.length} spare${sp.length===1?"":"s"}</small></div></div></div>`;''')
 # ---- the old team and question master updaters are replaced
-cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n'+rd('duel.js')+'\n'+rd('cast.js')+'\n')
+cut('/* team */\nfunction updTeam(){','function tradeHTML(){',rd('logic.js')+'\n'+rd('duel.js')+'\n'+rd('quick.js')+'\n'+rd('steal.js')+'\n'+rd('host.js')+'\n'+rd('party.js')+'\n'+rd('flat.js')+'\n'+rd('mates.js')+'\n'+rd('cast.js')+'\n'+rd('pad.js')+'\n'+rd('rec.js')+'\n')
 cut('/* host */\nfunction updHost(){','function listQ(k,i){','')
 # ---- moments: the 3D TV plays its own
-r('  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    overlay("tko"','  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    if(built==="board3"){SHOW?.fire("buzz",{id});marley("wake");tension(true);if(voiceHere())teamVoice(id);else fx("chime");return}\n    overlay("tko"')
+r('  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    overlay("tko"','  const go=()=>{if(!G||G.deal!==deal||!live()||(G.out||[]).includes(id)||(G.buzzer&&G.buzzer!==id))return;\n    if(built==="board3"){SHOW?.fire("buzz",{id,w:bzIdx(id)});marley("wake");tension(true);if(voiceHere())teamVoice(id);else fx("chime");return}\n    overlay("tko"')
 r('function runEv(e){','function runEv(e){if(built==="board3"&&tvEv(e))return;')
 r('function runRx(id,r){','function runRx(id,r){if(built==="board3"){tvRx(id,r);return}')
 r('if(mine)confetti(120,.5,.42,[tcol(t),...LCOL]);','if(mine){confetti(150,.5,.42,[tcol(t),...LCOL]);wonShow(e)}')
@@ -86,8 +95,8 @@ r('note("This phone is now playing for "+me.name+".");draw();return}','note("Thi
 r('voice=v;LS.set("lk_voice",voice);shout(v);vnote("");','voice=v;LS.set("lk_voice",voice);shout(v);if(built==="join")castDo("shout");vnote("");')
 r('  if(role==="board")subBuzzes();\n','  if(role==="board")subBuzzes();\n  if(window.DEMO)window.__game={get G(){return G},act:(k,v)=>H[k]&&H[k](v),draw,get SHOW(){return SHOW},x:c=>eval(c)};\n')
 # head to head: it can take the place of a deal, no trading during one, and it earns an award
-r('  deal(pick){const ids=Object.keys(cards);','  deal(pick){if(G?.duel){hhGive();G.duel=null}else if(!pick&&hhDue()){hhBegin();return}const ids=Object.keys(cards);')
-r('vtv:G?.vtv,phase:"lobby"','vtv:G?.vtv,...(G?.hh===false?{hh:false}:{}),...(G?.hhn?{hhn:G.hhn}:{}),phase:"lobby"')
+r('  deal(pick){const ids=Object.keys(cards);','  deal(pick){if(G?.duel||G?.steal){hhGive();stGive();G.duel=G.steal=null}else if(!pick&&hhDue()){hhBegin();return}else if(!pick&&stDue()){stBegin();return}const ids=Object.keys(cards);')
+r('vtv:G?.vtv,phase:"lobby"','vtv:G?.vtv,...(G?.hh===false?{hh:false}:{}),...(G?.hhn?{hhn:G.hhn}:{}),...(G?.qu?{qu:G.qu}:{}),...(G?.qst?{qst:G.qst}:{}),...(G?.qcn?{qcn:G.qcn}:{}),qm:String(G?.qm||LS.get("lk_qm","")||""),phase:"lobby"')
 r('if(G.buzzer||G.phase==="over"){news(t.name+": no trading while someone\'s answering.");return}','if(G.buzzer||G.phase==="over"||hhD()&&!G.duel.given){news(t.name+": no trading while someone\'s "+(G.buzzer?"answering":"competing")+".");return}')
 r('${busy?" No trading while someone\'s answering.":""}','${busy?" No trading while someone\'s "+(hhD()&&!G.duel.given?"competing":"answering")+".":""}')
 r('busy=!!G.buzzer||G.phase==="over",','busy=!!G.buzzer||G.phase==="over"||!!hhD()&&!G.duel.given,')
@@ -100,7 +109,7 @@ r('async function rest(path){','async function rest(path){if(window.DEMO)return 
 r('/* events */\n',r'''/* what each game event looks like in the 3D room. Returns true when it's been dealt with. */
 function tvEv(e){if(!SHOW)return true;if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.deal&&e.dk!==G.deal)return true;const t=teamOf(e.id),nm=t?.name||"A team";
   switch(e.k){
-    case"buzz":{if(earlyBz&&earlyBz.deal===(e.dk||G?.deal)&&earlyBz.id===e.id&&earlyBz.slot===(G?.out||[]).length)break;const go=()=>{SHOW?.fire("buzz",{id:e.id});marley("wake");tension(true);if(voiceHere())teamVoice(e.id);else fx("chime")},w=frzUntil-Date.now();if(w>0)setTimeout(()=>{if(G&&G.buzzer===e.id&&live())go()},w);else go();break}
+    case"buzz":{if(earlyBz&&earlyBz.deal===(e.dk||G?.deal)&&earlyBz.id===e.id&&earlyBz.slot===(G?.out||[]).length)break;const go=()=>{SHOW?.fire("buzz",{id:e.id,w:bzIdx(e.id)});marley("wake");tension(true);if(voiceHere())teamVoice(e.id);else fx("chime")},w=frzUntil-Date.now();if(w>0)setTimeout(()=>{if(G&&G.buzzer===e.id&&live())go()},w);else go();break}
     case"right":tension(false);SHOW.fire("right",{id:e.id,cr:e.cr});marley("wag");tvSfx("fanfare");if(e.cr){const k=dk(),j=JOKES[(e.j|0)%JOKES.length];syncShow.jk=k;syncShow.jt=Date.now()+11000;setTimeout(()=>{if(dk()===k)SHOW?.fire("cracker",{id:e.id,name:nm,q:j[0],a:j[1]})},1700)}break;
     case"wrong":tension(false);SHOW.fire("wrong",{id:e.id});frzUntil=Date.now()+2250;setTimeout(()=>fx("wah"),350);break;
     case"dead":{tension(false);const k=dk(),go=()=>{if(dk()===k)SHOW?.fire("dead",{cr:e.cr})},w=frzUntil-Date.now();if(w>0)setTimeout(go,w);else go();break}
@@ -108,7 +117,7 @@ function tvEv(e){if(!SHOW)return true;if(["buzz","right","wrong","dead"].include
       if(e.cr)setTimeout(()=>{if(dk()===k)SHOW?.fire("say",{t:"Cracker card!",sub:rk?rk.n+" · win it for the letter twice":"Win it and get the letter twice",c:"red",sfx:"pop"})},d);else if(rk)setTimeout(()=>{if(dk()===k)SHOW?.fire("say",{t:rk.n+"!",sub:rk.s,c:e.kd==="music"?"purple":"blue",sfx:rk.fx})},d);break}
     case"bin":{const vic=teamOf(e.to),l=lname(e.l).replace("the ","");SHOW.fire("bin",{id:e.id,to:e.to,l:e.l,txt:nm+" binned "+(vic?poss(vic.name):"their")+" "+l});break}
     case"swap":SHOW.fire("swap",{id:e.id});break}return true}
-function tvRx(id,r){if(!SHOW)return;const k=RX[r.k]?r.k:"cheer",from=teamOf(id),to=teamOf(r.to),fn=from?.name||"A team";if(k==="cheer"){SHOW.fire("cheer",{id});marley("wag");toast(fn+" are cheering!",1);return}if(!to)return;SHOW.fire("throw",{k,to:r.to,from:id});if(mar.c==="sleep")setTimeout(()=>marley("wake"),700);toast(`${fn} threw a ${RX[k].n} at ${to.name}!`,1)}
+function tvRx(id,r){if(!SHOW)return;if(PADK.has(r.k)){tvPad(id,r);return}if(r.k==="ch"){SHOW.fire("qsch",{p:r.p|0,n:r.n|0});return}const k=RX[r.k]?r.k:"cheer",from=teamOf(id),to=teamOf(r.to),fn=from?.name||"A team";if(k==="cheer"){SHOW.fire("cheer",{id});marley("wag");toast(fn+" are cheering!",1);return}if(!to)return;SHOW.fire("throw",{k,to:r.to,from:id});if(mar.c==="sleep")setTimeout(()=>marley("wake"),700);toast(`${fn} threw a ${RX[k].n} at ${to.name}!`,1)}
 function tvWin(t,k){if(!SHOW||!t||syncShow.fin===k)return;if(!(sawLive||Date.now()-(+G?.news?.at||0)<20*60000))return;syncShow.fin=k;const wait=G.cardWinner===G.winner&&sawLive?(G.cr?15200:6900):300;setTimeout(()=>{if(G?.phase!=="over"||syncShow.fin!==k||!SHOW)return;SHOW.fire("finale",{id:G.winner,name:t.name,awards:awards()});marley("wag");clearInterval(tvWin.t);tvWin.t=setInterval(()=>{if(G?.phase!=="over")clearInterval(tvWin.t);else if(mar.c==="sleep")marley("wag")},7000);if(voiceHere())setTimeout(()=>teamVoice(G.winner),2600)},wait)}
 /* events */
 ''')
@@ -117,5 +126,26 @@ r('fx(v==="cheer"?"pop":"whoosh");toast(v==="cheer"?"Cheer sent to the TV!":"Thr
 r('/* confetti and fireworks on one canvas over the page */',rd('sound.js')+'\n/* confetti and fireworks on one canvas over the page */')
 r('{curTint=TEAMCOL[+e.target.value]||null;setTint(curTint)}});','{curTint=TEAMCOL[+e.target.value]||null;setTint(curTint);updJoin()}});')
 r('try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();\n    if(ac.state','try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(built==="board3")loadSfx();\n    if(ac.state')
+# ---- several phones on one team, and the play pad (mates.js, pad.js)
+r('&&!(buzzes[id]&&buzzes[id].at===b.at))){buzzes=nb;onData();reconnect()}','&&!(bzRaw[id]&&bzRaw[id].at===b.at))){setBz(nb);onData();reconnect()}')
+r('b.deal===deal&&!(buzzes[id]&&buzzes[id].deal===deal&&buzzes[id].at===b.at));','b.deal===deal&&!(bzRaw[id]&&bzRaw[id].deal===deal&&bzRaw[id].at===b.at));')
+r('    buzzes={...buzzes,...nb};onData();','    setBz({...bzRaw,...nb});onData();')
+r('for(const[id,b]of Object.entries(buzzes))if(b&&b.deal===G.deal&&!(nb[id]&&nb[id].deal===G.deal))nb[id]=b;\n    buzzes=nb;onData()})}','for(const[id,b]of Object.entries(bzRaw))if(b&&b.deal===G.deal&&!(nb[id]&&nb[id].deal===G.deal))nb[id]=b;\n    setBz(nb);onData()})}')
+r('function onData(){','function onData(){buzzes=foldBz(bzRaw);syncMe();')
+r('function save(){G.v=(G.v|0)+1;','function save(){G.v=(G.v|0)+1;G.bw=G.buzzer&&Array.isArray(buzzes[G.buzzer]?.w)?buzzes[G.buzzer].w.slice(0,6):null;')
+r('const bd={round:G.round,deal:G.deal||null,at:Date.now()},path="buzzes/"+me.id;','const bd={round:G.round,deal:G.deal||null,at:Date.now(),w:mineP()},path=buzzPath();')
+r('case"leave":if(me)db.doc("teams/"+me.id).delete().catch(()=>{});me=null;LS.set("lk_team",null);break;','case"leave":leaveTeam();break;')
+r('case"rejoin":if(me){const now=Date.now();db.doc("teams/"+me.id).set({name:me.name,col:me.col|0,voice,vat:now,cat:now,at:now,...(Array.isArray(me.pl)?{pl:me.pl}:{})}).catch(()=>note("Couldn\'t rejoin."))}break;','case"rejoin":rejoinTeam()?.catch(()=>note("Couldn\'t rejoin."));break;')
+r('if(same){const[sid,st]=same;me={id:sid,name:clip(st.name),col:st.col|0,voice:st.voice||voice};voice=me.voice;LS.set("lk_voice",voice);LS.set("lk_team",me);\n      ownTried=false;loadOwn();note("This phone is now playing for "+me.name+".");jstep=0;draw();return}','if(same){joinMate(same[0]);return}')
+r('teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,...(jsel.size?{pl:[...jsel]}:{})};','const dv={[DK]:{p:[...jsel],at:now}};me.mine=[...jsel];teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,dv,...(jsel.size?{pl:[...jsel]}:{})};')
+r('await db.doc("teams/"+id).set({name,col,voice,vat:now,cat:now,at:now,...(pendingPicAt','await db.doc("teams/"+id).set({name,col,voice,vat:now,cat:now,at:now,dv,...(pendingPicAt')
+r('me.voice=v;LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:v,vat:Date.now()})','me.voice=v;if(teams[me.id])teams[me.id].voice=v;LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:v,vat:Date.now()})')
+r('el.oninput=()=>{tfSt.v[i-1]=el.value;LS.set("lk_pad",tfSt)}});','el.oninput=()=>{tfSt.v[i-1]=el.value;LS.set("lk_pad",tfSt);notePush()}});')
+r('${myLink?`<span class="yl">You said: ${esc(myLink)}</span>`:""}`}else lk.hidden=true;\n}','${myLink?`<span class="yl">You said: ${esc(myLink)}</span>`:""}`}else lk.hidden=true;\n  noteDraw()}')
+# ---- recording your own shout (rec.js) takes over from the file-only version
+cut('async function finishClip(mono,sr){','function shout(id){','')
+r('<label class="vc own pick" for="own-${sx}">Our own voice<small>Record or upload a clip</small></label>','<button type="button" class="vc own pick rc" data-act="recopen">Record your own<small>Everyone shout it into the phone</small></button>')
+r('For your own voice, film a quick video or record a voice memo of your team shouting "Linkee!". The first couple of seconds are used. <label class="linkb" for="own-${sx}">Record a new clip</label></p>','<button type="button" class="linkb" data-act="recopen">Record a new shout</button> · <label class="linkb" for="own-${sx}">Use a video or voice memo</label></p>')
 m=re.search(r'<div class="joinqr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37".*?</svg>',s,re.S); assert m; s=s.replace(m.group(0),'<div class="joinqr">${qrSVG()}'); n+=1
+r('ph!=="lobby"&&ph!=="over";hm.hidden=!isM;','ph!=="lobby"&&ph!=="over"&&!(G.duel&&!G.duel.given)&&!stD();hm.hidden=!isM;')
 open(OUT,'w',encoding='utf-8').write(s); print('ok',n,'changes',len(s)//1024,'KB')

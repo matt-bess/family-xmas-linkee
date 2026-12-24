@@ -42,7 +42,7 @@ export default function dog(T, K) {
     { f: tuftD, lo: [-.11, .575, .19], hi: [.11, .69, .40], h: .0105, skin: () => [[BI.head, 1]], col: (x, y, z) => mix(GING, C("#bb8351"), smooth(.64, .68, y) * .6), fur: (x, y, z) => z > .345 ? .015 : .023, flow: (x, y, z) => [Math.sin(z * 80 + x * 40) * .9 + x * 16, -.25, Math.cos(x * 95) * .8 + (z - .29) * 9] },
     { f: tailD, lo: [-.06, .31, -.42], hi: [.06, .58, -.20], h: .0115, skin: along(["t1", "t2", "t3"], [.39, .46, .53]), col: (x, y) => mix(CHOC, GING, smooth(.46, .56, y) * .55), fur: (x, y, z) => .030, flow: () => [0, -.35, -1] }];
 
-  const SH = 11;
+  const SH = 10;
   let GEO = null; const geo = () => GEO || (GEO = (() => { const P = [], N = [], CO = [], F = [], FL = [], SI = [], SW = [], S = [], I = [];
     PARTS.forEach(q => { const g = net(q.f, q.lo, q.hi, q.h), p = g.attributes.position.array, n = g.attributes.normal.array, ix = g.index.array, m = p.length / 3, meta = []; for (let i = 0; i < m; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], nn = [n[i * 3], n[i * 3 + 1], n[i * 3 + 2]], sk = q.skin(x, y, z).filter(w => w[1] > .001); while (sk.length < 4) sk.push([0, 0]); const fl = q.flow(x, y, z, nn), l = Math.hypot(...fl) || 1; meta.push({ c: q.col(x, y, z, nn), f: q.fur(x, y, z, nn), fl: fl.map(v => v / l), sk }) }
       for (let s = 0; s < SH; s++) { const o = P.length / 3; for (let i = 0; i < m; i++) { P.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); N.push(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]); const a = meta[i]; CO.push(...a.c); F.push(a.f); FL.push(...a.fl); a.sk.forEach(w => { SI.push(w[0]); SW.push(w[1]) }); S.push(s / (SH - 1)) } for (const k of ix) I.push(k + o) } g.dispose() });
@@ -51,15 +51,26 @@ export default function dog(T, K) {
   /* the strands, seen end on: dots of different heights, tapering */
   const strands = (() => { let t = null; return () => { if (t) return t; const n = 256, d = new Uint8Array(n * n * 4), h = new Float32Array(n * n), r = 4.6; for (let k = 0; k < 2300; k++) { const cx = Math.random() * n, cy = Math.random() * n, t2 = .45 + .55 * Math.random(); for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const x = Math.floor(cx) + i, y = Math.floor(cy) + j, e = Math.hypot(x - cx, y - cy) / r; if (e >= 1) continue; const q = ((y + n) % n) * n + (x + n) % n, v = t2 * (1 - e * e * .9); if (v > h[q]) h[q] = v } } for (let i = 0; i < n * n; i++) { d[i * 4] = h[i] * 255; d[i * 4 + 1] = Math.random() * 255; d[i * 4 + 3] = 255 } t = new T.DataTexture(d, n, n, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t } })();
 
-  function material(U) { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74, metalness: 0 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { tF: { value: strands() } });
-      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>
-        attribute float aFur,aS;attribute vec3 aFlow;varying vec3 vB,vNb;varying float vS,vF;`).replace("#include <begin_vertex>", `vec3 nn=normalize(normal);vec3 fl=aFlow-nn*dot(aFlow,nn)*.85;float ln=aFur*1.25;
-        vec3 transformed=position+nn*ln*aS*(1.-.42*aS)+fl*ln*aS*aS*.85;vB=position;vNb=nn;vS=aS;vF=aFur;`);
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
-        uniform sampler2D tF;uniform float uB;varying vec3 vB,vNb;varying float vS,vF;`).replace("#include <color_fragment>", `#include <color_fragment>
-        vec3 an=abs(vNb);vec2 fu=an.x>an.y&&an.x>an.z?vB.zy:an.y>an.z?vB.xz:vB.xy;fu*=vec2(1.,.50)*(vF<.0045?7.:4.6);vec4 ft=texture2D(tF,fu);
-        if(vS>0.&&ft.r<.10+.86*vS)discard;
-        diffuseColor.rgb*=mix(.50,1.20,vS)*(.86+.28*ft.g)*(.80+.34*ft.r)*uB;`).replace("#include <opaque_fragment>", `float rim=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*rim*.55*vS;\n#include <opaque_fragment>`) }; return m }
+  /* Fur is many layers deep, so it has its own very light shader: the lighting is worked out at each corner of the mesh, and each pixel only
+     asks "is there a strand here?". `lit` holds the lights: a key light and a second one (directions), the fire (a place), and what comes
+     from above and below. */
+  const lit = () => ({ uKd: { value: V3(-.45, .62, .64).normalize() }, uKc: { value: new T.Color("#ffd9ae").multiplyScalar(.95) }, uGd: { value: V3(.8, .4, .3).normalize() }, uGc: { value: new T.Color("#9fc4ff").multiplyScalar(.22) }, uFp: { value: V3(0, .4, .3) }, uFc: { value: new T.Color(0, 0, 0) }, uAu: { value: new T.Color("#8f8478") }, uAd: { value: new T.Color("#6a4a38") }, uIc: { value: 0 } });
+  function material(U) { return new T.ShaderMaterial({ vertexColors: true, uniforms: Object.assign(U, { tF: { value: strands() } }), vertexShader: `#include <common>
+      #include <skinning_pars_vertex>
+      attribute float aFur,aS;attribute vec3 aFlow;uniform vec3 uKd,uKc,uGd,uGc,uFp,uFc,uAu,uAd;uniform float uB,uIc;varying vec3 vB,vNb,vC;varying float vS,vF;
+      void main(){vec3 nn=normalize(normal),fl=aFlow-nn*dot(aFlow,nn)*.85;float ln=aFur*1.25;vec3 transformed=position+nn*ln*aS*(1.-.42*aS)+fl*ln*aS*aS*.85,objectNormal=normalize(nn+fl*.35*aS);
+        #include <skinbase_vertex>
+        #include <skinnormal_vertex>
+        #include <skinning_vertex>
+        vec4 wp=modelMatrix*vec4(transformed,1.);vec3 N=normalize(mat3(modelMatrix)*objectNormal),V=normalize(cameraPosition-wp.xyz),fd=uFp-wp.xyz;float d2=dot(fd,fd);
+        vec3 L=mix(uAd,uAu,N.y*.5+.5)+uKc*max(0.,dot(N,uKd)*.82+.18)+uGc*max(0.,dot(N,uGd)*.8+.2)+uFc*max(0.,dot(N,fd)/sqrt(d2)*.75+.25)/pow(max(d2,.04),.7);
+        float rim=pow(1.-clamp(dot(N,V),0.,1.),3.);vC=color*uB*L*(1.+rim*.75*aS);vC=mix(vC,vec3(.42,.78,1.12)*(dot(vC,vec3(.3,.6,.1))*1.2+.03),uIc*.6);
+        vB=position;vNb=nn;vS=aS;vF=aFur;gl_Position=projectionMatrix*viewMatrix*wp;}`, fragmentShader: `uniform sampler2D tF;varying vec3 vB,vNb,vC;varying float vS,vF;
+      void main(){vec3 an=abs(vNb);vec2 fu=an.x>an.y&&an.x>an.z?vB.zy:an.y>an.z?vB.xz:vB.xy;fu*=vec2(1.,.50)*(vF<.0045?7.:4.6);vec2 ft=texture2D(tF,fu).rg;if(vS>0.&&ft.r<.10+.86*vS)discard;
+        gl_FragColor=vec4(vC*(mix(.50,1.20,vS)*(.86+.28*ft.g)*(.80+.34*ft.r)),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` }) }
 
   /* ---------- poses ----------
      hy hip height, hz hips forward, hp body tipped up, sp and cp extra bend in the back and chest, nk neck (+ up and back), hd head (+ nose up),
@@ -88,7 +99,7 @@ export default function dog(T, K) {
   const bp = n => V3(B[BI[n]][2], B[BI[n]][3], B[BI[n]][4]);
 
   class Dog {
-    constructor() { this.g = new T.Group(); this.U = { uB: { value: 1 } }; const bones = this.b = {}, list = B.map((b, i) => { const o = new T.Bone(); o.name = b[0]; bones[b[0]] = o; if (b[1] >= 0) { const p = B[b[1]]; o.position.set(b[2] - p[2], b[3] - p[3], b[4] - p[4]) } return o }); B.forEach((b, i) => { if (b[1] >= 0) list[b[1]].add(list[i]) }); this.g.add(list[0]);
+    constructor() { this.g = new T.Group(); this.U = { uB: { value: 1 }, ...lit() }; const bones = this.b = {}, list = B.map((b, i) => { const o = new T.Bone(); o.name = b[0]; bones[b[0]] = o; if (b[1] >= 0) { const p = B[b[1]]; o.position.set(b[2] - p[2], b[3] - p[3], b[4] - p[4]) } return o }); B.forEach((b, i) => { if (b[1] >= 0) list[b[1]].add(list[i]) }); this.g.add(list[0]);
       this.mat = material(this.U); this.mesh = new T.SkinnedMesh(geo(), this.mat); this.mesh.frustumCulled = false; this.g.add(this.mesh); this.g.updateMatrixWorld(true); this.mesh.bind(new T.Skeleton(list)); this.mesh.castShadow = false;
       const S = shared(), add = (bone, g, m, x, y, z, s) => { const o = new T.Mesh(g, m), b = B[BI[bone]]; o.position.set(x - b[2], y - b[3], z - b[4]); if (s) typeof s === "number" ? o.scale.setScalar(s) : o.scale.set(...s); bones[bone].add(o); return o };
       this.eyes = both(s => { const e = add("head", S.ball, S.eye, s * .0445, .5555, .3745, .0272); e.rotation.set(-.04, s * .20, 0); const gl = add("head", S.ball, S.glint, s * .0445 + .0085, .5665, .3985, .0046), lid = add("head", S.lid_g, S.lid, s * .0445, .5555, .3745, .0292); return { e, gl, lid, s } });

@@ -89,7 +89,7 @@ export async function createShow(o) {
   const mDown = pass(`uniform sampler2D t;uniform vec2 px;void main(){vec3 s=texture2D(t,vUv).rgb*4.;s+=texture2D(t,vUv+px).rgb+texture2D(t,vUv-px).rgb+texture2D(t,vUv+vec2(px.x,-px.y)).rgb+texture2D(t,vUv+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(s/8.,1.);}`, { t: { value: null }, px: { value: new T.Vector2() } });
   const mUp = pass(`uniform sampler2D t,t2;uniform vec2 px;uniform float k;void main(){vec3 s=texture2D(t,vUv+vec2(-px.x*2.,0.)).rgb+texture2D(t,vUv+vec2(px.x*2.,0.)).rgb+texture2D(t,vUv+vec2(0.,px.y*2.)).rgb+texture2D(t,vUv+vec2(0.,-px.y*2.)).rgb;
     s+=(texture2D(t,vUv+vec2(-px.x,px.y)).rgb+texture2D(t,vUv+px).rgb+texture2D(t,vUv+vec2(px.x,-px.y)).rgb+texture2D(t,vUv-px).rgb)*2.;gl_FragColor=vec4(s/12.*k+texture2D(t2,vUv).rgb,1.);}`, { t: { value: null }, t2: { value: null }, px: { value: new T.Vector2() }, k: { value: 1 } });
-  const post = { uExp: { value: 1.45 }, uBloom: { value: .20 }, uVig: { value: .62 }, uFade: { value: 0 }, uFlash: { value: new T.Color(0, 0, 0) }, uT: { value: 0 }, tS: { value: null }, tB: { value: null }, uSat: { value: 1 }, uFrost: { value: 0 }, tF: { value: frostT }, uAsp: { value: 1.78 } };
+  const post = { uExp: { value: 1.45 }, uBloom: { value: .245 }, uVig: { value: .62 }, uFade: { value: 0 }, uFlash: { value: new T.Color(0, 0, 0) }, uT: { value: 0 }, tS: { value: null }, tB: { value: null }, uSat: { value: 1 }, uFrost: { value: 0 }, tF: { value: frostT }, uAsp: { value: 1.78 } };
   const mOut = pass(`uniform sampler2D tS,tB,tF;uniform float uExp,uBloom,uVig,uFade,uT,uSat,uFrost,uAsp;uniform vec3 uFlash;
     vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -105,16 +105,16 @@ export async function createShow(o) {
   function sizeRT() {
     const Q = QUAL[q.i], pr = prOf(q.i), w = Math.round(W * pr), h = Math.round(H * pr), ms = o.noMSAA ? 0 : Q.ms;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); canvas.style.width = "100%"; canvas.style.height = "100%";
-    RTs.main && RTs.main.dispose(); RTs.b.forEach(p => p.forEach(r => r.dispose())); RTs.main = mkRT(w, h, ms, true); RTs.b = []; let bw = w, bh = h;
-    for (let i = 0; i < 5; i++) { bw = bw / 2; bh = bh / 2; RTs.b.push([mkRT(bw, bh, 0, false), mkRT(bw, bh, 0, false)]) } RTs.w = w; RTs.h = h; RTs.pr = pr;
+    RTs.main && RTs.main.dispose(); RTs.b.forEach(p => p.forEach(r => r.dispose())); RTs.main = mkRT(w, h, ms, true); RTs.b = []; let bw = w / 2, bh = h / 2;
+    for (let i = 0; i < 4; i++) { bw = bw / 2; bh = bh / 2; RTs.b.push([mkRT(bw, bh, 0, false), mkRT(bw, bh, 0, false)]) } RTs.w = w; RTs.h = h; RTs.pr = pr;
     renderer.shadowMap.enabled = !!Q.sh; scene.traverse(m => { if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x.needsUpdate = true }) });
   }
   const blit = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(qScene, quadCam) };
   function render() {
     renderer.setRenderTarget(RTs.main); renderer.render(scene, cam);
     const B = RTs.b; mPre.uniforms.t.value = RTs.main.texture; mPre.uniforms.px.value.set(1 / RTs.w, 1 / RTs.h); blit(mPre, B[0][0]);
-    for (let i = 1; i < 5; i++) { mDown.uniforms.t.value = B[i - 1][0].texture; mDown.uniforms.px.value.set(.5 / B[i - 1][0].width, .5 / B[i - 1][0].height); blit(mDown, B[i][0]) }
-    let src = B[4][0]; for (let i = 3; i >= 0; i--) { mUp.uniforms.t.value = src.texture; mUp.uniforms.t2.value = B[i][0].texture; mUp.uniforms.px.value.set(.5 / src.width, .5 / src.height); mUp.uniforms.k.value = 1.05; blit(mUp, B[i][1]); src = B[i][1] }
+    for (let i = 1; i < 4; i++) { mDown.uniforms.t.value = B[i - 1][0].texture; mDown.uniforms.px.value.set(.5 / B[i - 1][0].width, .5 / B[i - 1][0].height); blit(mDown, B[i][0]) }
+    let src = B[3][0]; for (let i = 2; i >= 0; i--) { mUp.uniforms.t.value = src.texture; mUp.uniforms.t2.value = B[i][0].texture; mUp.uniforms.px.value.set(.5 / src.width, .5 / src.height); mUp.uniforms.k.value = 1.05; blit(mUp, B[i][1]); src = B[i][1] }
     post.tS.value = RTs.main.texture; post.tB.value = src.texture; post.uT.value = clock.t; blit(mOut, null); renderer.setRenderTarget(null);
   }
 

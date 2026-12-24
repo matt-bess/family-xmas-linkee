@@ -16,7 +16,7 @@ function updTeam(){
   if($("#bcap").dataset.h!==cap){$("#bcap").innerHTML=cap;$("#bcap").dataset.h=cap}
   const st=lv&&out?"ice":lv&&(mine||sent||qp>=0)?"held":b.disabled?"idle":"live";if(w.dataset.s!==st){w.dataset.s=st;w.classList.remove("ice","held","idle","live");w.classList.add(st)}
   const bl=mine?"You're up!":qp>=0&&lv?ord(qp+2)+" in line":"LINKEE!";if(b.textContent!==bl)b.textContent=bl;
-  youUp(mine);hhPhone();showNew();iceTick(out&&lv&&tab==="play");
+  youUp(mine);hhPhone();stPhone();padTick();noteSub();showNew();iceTick(out&&lv&&tab==="play");
   const won=(t?.won||[]).slice().reverse(),wb=$("#wbadge");
   wb.hidden=!won.length;wb.textContent=won.length;
   const mh=teamOf(me.id)?rowHTML(me.id,{bare:true}):`<p class="mute">Your letters appear once the question master adds you to the game.</p>`;if($("#mine").dataset.h!==mh){$("#mine").innerHTML=mh;$("#mine").dataset.h=mh}
@@ -27,7 +27,7 @@ function updTeam(){
 }
 function youUp(on){const y=$("#you");if(on!==wasMine){wasMine=on;if(on)buzzHap([90,50,90,50,220])}if(!on){y&&y.remove();return}if(y)return;
   const v=(tfSt?.v||[]).map(x=>String(x||"").trim()),l=v[4],qs=[0,1,2,3].filter(i=>v[i]),d=document.createElement("div");d.id="you";d.setAttribute("aria-live","assertive");
-  d.innerHTML=`<div><h2>You're up!</h2><p class="say">Say the link out loud</p></div><div class="who${l||qs.length?" has":""}">${faces(me.id,tcol(me))}${l||qs.length?`<div class="mine">${l?`<b>You wrote</b><div class="l">${esc(l)}</div>`:""}${qs.length?`<b>Your answers</b><ol>${[0,1,2,3].map(i=>`<li${v[i]?"":' style="opacity:.35"'}>${esc(v[i]||"–")}</li>`).join("")}</ol>`:""}</div>`:""}</div><p class="wait">The question master decides if you're right</p>`;document.body.appendChild(d);document.activeElement?.blur?.()}
+  d.innerHTML=`<div><h2>You're up!</h2><p class="say">${esc(youWho())}Say the link out loud</p></div><div class="who${l||qs.length||mateLinks()?" has":""}">${faces(me.id,tcol(me))}${l||qs.length?`<div class="mine">${l?`<b>You wrote</b><div class="l">${esc(l)}</div>`:""}${qs.length?`<b>Your answers</b><ol>${[0,1,2,3].map(i=>`<li${v[i]?"":' style="opacity:.35"'}>${esc(v[i]||"–")}</li>`).join("")}</ol>`:""}</div>`:""}${mateLinks()}</div><p class="wait">The question master decides if you're right</p>`;document.body.appendChild(d);document.activeElement?.blur?.()}
 /* frozen out: a sheet of ice over the card that you can rub off while everyone else plays on */
 function iceTick(on){const st=document.querySelector("#tplay .stage"),k=dk();let c=$("#ice");if(!on||iceGone===k){c&&c.remove();$(".icet")?.remove();return}if(c||!st)return;const wait=frzUntil-Date.now();if(wait>0){setTimeout(draw,wait+30);return}
   const r=st.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=r.width+8,H=r.height+8;c=document.createElement("canvas");c.id="ice";c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.scale(d,d);const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#bfe6f8");g.addColorStop(.5,"#7fbfdc");g.addColorStop(1,"#d9f3ff");x.fillStyle=g;x.globalAlpha=.94;x.fillRect(0,0,W,H);x.globalAlpha=1;
@@ -63,18 +63,19 @@ addEventListener("deviceorientation",e=>{if(built!=="team"||e.gamma==null||calm(
 
 /* ---------- question master ---------- */
 function updHost(){
+  qsBank();ptTick();
   const nT=Object.keys(G?.teams||{}).length,nC=Object.keys(cards).length;
   const q=G?.phase==="q"?(G.cr?"Cracker card! ":"")+(!G.shown?"The card's flipped and blank. Reveal question 1 when you're ready.":G.clue?"The clue's out. Wait for a LINKEE, or bin the card.":G.shown===4?"All four are up. Reveal the clue if they're stuck.":G.kind==="music"?"Clip "+G.shown+" is playing on the TV.":G.kind==="picture"?"Picture "+G.shown+" is up.":"Question "+G.shown+" is up. Read it out."):"";
   const bz=G?.buzzer&&G.teams[G.buzzer]&&live()?G.teams[G.buzzer]:null,c=G?.cardId&&G.phase!=="lobby"?cards[G.cardId]:null;
   $("#hstat").textContent=!gReady?"Connecting…":!G?"No game running. Start one, then each team joins.":G.phase==="lobby"?`${nT} team${nT===1?"":"s"} in · ${nC} cards in the box`:G.phase==="back"?"Face down on the TV, playing for "+lname(G.letter)+". Flip it when you're ready."+(G.cr?" It's a cracker card: the winner gets the letter twice.":""):q||statusText();
-  $("#hstat").hidden=!!bz;const hq=bz?null:hhHost();if(hq){$("#hstat").textContent=hq.hstat;if(!hhT)hhTick(200)}
+  $("#hstat").hidden=!!bz;const hq=bz?null:hhHost()||stHost();if(hq){$("#hstat").textContent=hq.hstat;if(!hhT)hhTick(200)}
   const K=(k)=>`<kbd>${k}</kbd>`;let b="";
   if(gReady&&!bz){if(!G)b=B("start","Start a new game");else switch(G.phase){
       case"lobby":b=B("deal","Deal the first card"+K("Space"),{dis:!nT||!cardsReady||!nC});break;
       case"back":b=B("flip","Flip the card"+K("Space"),{dis:!cards[G.cardId]});break;
       case"q":b=G.shown<4?B("next","Reveal question "+(G.shown+1)+K("Space")):!G.clue?B("clue","Reveal the clue"+K("Space")):B("dead","Nobody's got it"+K("Space"),{cls:"ghost"});break;
       case"won":case"dead":b=hq?hq.btn:B("deal","Deal the next card"+K("Space"))+(hhCan()&&!(G.duel&&!G.duel.given)?B("duel","Head to head",{cls:"ghost second"}):"");break;
-      case"over":b=B("start","Play again");break}}
+      case"over":b=G.party?B("start","New game",{cls:"ghost",arm:"Tap again: new game"}):B("party","Winners' party"+K("Space"))+B("start","New game",{cls:"ghost second",arm:"Tap again: new game"});break}}
   if($("#hbtns").dataset.h!==b){$("#hbtns").innerHTML=b;$("#hbtns").dataset.h=b}
   const jh=bz?`<section class="jdg" style="--rcr:${rcr(bz)}"><div class="hd">${faces(G.buzzer)}<div><h2>${esc(bz.name)}!</h2><p>The link is <b>${esc(c?.link||"?")}</b>${(G.queue||[]).length?`<br>Next in line: ${(G.queue||[]).map(id=>esc(G.teams[id]?.name||"?")).join(", then ")}`:""}</p></div></div><div class="qgo">${B("right","Right"+K("Y"),{cls:"green"})}${B("wrong","Wrong"+K("N"),{cls:"no"})}</div></section>`:"";
   if($("#judge").dataset.h!==jh){$("#judge").innerHTML=jh;$("#judge").dataset.h=jh}document.body.classList.toggle("judging",!!bz);
@@ -85,7 +86,7 @@ function updHost(){
   if($("#qbar").dataset.h!==qb){$("#qbar").innerHTML=qb;$("#qbar").dataset.h=qb}
   const kd=c?kindOf(c):"",qt=i=>kd==="music"?clipLabel(c.m?.[i]):(c.q?.[i]||"");
   const cue=hq?hq.cue:playing?`<div class="lnk"><small>${ph==="won"||ph==="dead"?"The link was":"The link"}</small><b>${esc(c.link)}</b></div><ol>${[0,1,2,3].map(i=>`<li class="${i<sh||ph==="won"||ph==="dead"?"":i===sh&&ph==="q"?"next":"todo"}" style="--q:${QCOL[i]}"><span class="n">${i+1}</span><div>${qt(i)?`<p>${esc(qt(i))}</p>`:""}${kd==="picture"?medHTML(mediaOf(c,i),i,"host"):""}<div class="a">${esc(c.a?.[i])}</div></div></li>`).join("")}</ol><div class="cl${G.clue?"":" todo"}"><b>Clue</b>${esc(c.clue||"none on this card")}</div>`
-    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" win! Another game?":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>`;
+    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" win! Another game?":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
   if($("#cue").dataset.h!==cue){$("#cue").innerHTML=cue;$("#cue").dataset.h=cue}
   fitCue();
   const nPlayed=Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length;
@@ -100,7 +101,7 @@ function updHost(){
     if(hm.dataset.h!==hh){hm.innerHTML=hh;hm.dataset.h=hh}}
   $("#herep").textContent=hostPlay?"Sound here: on":"Sound here: off";
   const vt=G?.vtv!==false,vh=G?`LINKEE voices play on <button class="chip ${vt?"on":""}" data-act="vtv" data-v="1">the TV</button> <button class="chip ${vt?"":"on"}" data-act="vtv" data-v="0">team phones</button>`:"";
-  const hv=G?`Head to heads <button class="chip ${G.hh!==false?"on":""}" data-act="hhset" data-v="1">now and then</button> <button class="chip ${G.hh===false?"on":""}" data-act="hhset" data-v="0">only when I say</button>`:"";if($("#hhvtv").dataset.h!==hv){$("#hhvtv").innerHTML=hv;$("#hhvtv").dataset.h=hv}if($("#hvtv").dataset.h!==vh){$("#hvtv").innerHTML=vh;$("#hvtv").dataset.h=vh}
+  const hv=G?`Surprises between cards <button class="chip ${G.hh!==false?"on":""}" data-act="hhset" data-v="1">now and then</button> <button class="chip ${G.hh===false?"on":""}" data-act="hhset" data-v="0">only when I say</button><br>Phones can play about between cards <button class="chip ${G.nopad!==true?"on":""}" data-act="padset" data-v="1">yes</button> <button class="chip ${G.nopad===true?"on":""}" data-act="padset" data-v="0">no</button><br>Play one now ${Object.entries(HHG).map(([k,g])=>`<button class="chip" data-act="duel" data-v="${k}" ${hhCan()&&!(G.duel&&!G.duel.given)&&!(G.steal&&!G.steal.given)?"":"disabled"}>${esc(g.n)}</button>`).join(" ")} <button class="chip" data-act="steal" ${stCan()?"":"disabled"}>Marley steals a letter</button>`:"";if($("#hhvtv").dataset.h!==hv){$("#hhvtv").innerHTML=hv;$("#hhvtv").dataset.h=hv}if($("#hvtv").dataset.h!==vh){$("#hvtv").innerHTML=vh;$("#hvtv").dataset.h=vh}
   $("#adjb").textContent=adjust?"Done fixing":"Fix letters";
   $("#tcount").textContent=nT?"("+nT+")":"";
   const thh=nT?Object.entries(G.teams).map(([id,t])=>`<div class="citem"><div style="display:flex;align-items:center;gap:10px;--f:36px">${faces(id)}${esc(t.name)}</div><button class="linkb" data-act="rm" data-v="${id}" data-arm="Tap again to remove">Remove</button></div>`).join(""):`<p class="mute">Nobody's joined yet.</p>`;if($("#hteams").dataset.h!==thh){$("#hteams").innerHTML=thh;$("#hteams").dataset.h=thh}
@@ -114,7 +115,7 @@ function updHost(){
   const cdh=cardsReady?`<p class="mute" style="margin:0 0 10px">${nPlayed} of ${nC} played. Cards don't come round again until every card has been played.${G&&nPlayed?` <button class="linkb" data-act="reshuffle" data-arm="Tap again: all ${nC} back in">Put every card back in the box</button>`:""}</p>`:"";
   if($("#cdeck").dataset.h!==cdh){$("#cdeck").innerHTML=cdh;$("#cdeck").dataset.h=cdh}
   const fl=pplIds.filter(i=>PPL[i]).map(i=>`<div>${faceOf(PPL[i],"#2a5a70")}<span>${esc(PPL[i].name)}</span><button class="linkb" data-act="pprm" data-v="${esc(i)}" data-arm="Tap again">Remove</button></div>`).join("");if($("#facel").dataset.h!==fl){$("#facel").innerHTML=fl;$("#facel").dataset.h=fl}$("#facec").textContent=pplIds.length?"("+pplIds.length+")":"(none yet)";
-  const cc=$("#codecur");if(cc)cc.textContent=joinCode?"("+joinCode+")":"(not set yet)";
+  {const h=qmSayHTML(),e=$("#qmsw");if(e&&e.dataset.h!==h&&document.activeElement?.id!=="qmt"){e.innerHTML=h;e.dataset.h=h}const p=G?qmPick():"",f=$("#qmp2");if(f&&f.dataset.h!==p){f.innerHTML=p;f.dataset.h=p}}const cc=$("#codecur");if(cc)cc.textContent=joinCode?"("+joinCode+")":"(not set yet)";
   const gu=$("#gameurl");if(gu&&!gu.textContent)gu.textContent=location.origin+location.pathname;
   mkInit();
 }
@@ -145,23 +146,23 @@ async function startShow(){if(showSt==="loading"||SHOW)return;showSt="loading";
   try{const m=await import("./show.js?v="+BUILD);if(built!=="board3"){showSt="";return}
     const seenIntro=(()=>{try{return sessionStorage.getItem(NS+"lk_intro3")==="1"}catch(e){return false}})();
     $("#gl").addEventListener("webglcontextlost",e=>{e.preventDefault();showWhy="";if(++glLost>3){showWhy="The 3D picture kept dropping out, so here's the simple scoreboard.";goFlat(false);return}setTimeout(()=>{try{SHOW?.dispose()}catch(e){}SHOW=null;showSt="";built=null;draw()},900)});
-    const[pm,dm]=await Promise.all(["people","dog"].map(n=>import("./"+n+".js?v="+BUILD).catch(()=>null)));SHOW=await m.createShow({people:pm&&pm.default,dog:dm&&dm.default,canvas:$("#gl"),root:$("#tv3"),cardEl:$("#cfront"),art:{icons:ICONS,others},qr:QRM,esc,v:BUILD,calm:calm(),sfx:tvSfx,wag:()=>marley("wag"),intro:!seenIntro,introRows:true,splat:Object.fromEntries(Object.entries(RX).filter(([,v])=>v.sp).map(([k,v])=>[k,v.sp.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')])),onSlow:f=>{showWhy="This screen only managed "+Math.round(f)+" pictures a second, so here's the simple scoreboard.";goFlat(true)},quality:LS.get("lk_q",null)||undefined});
+    const[pm,dm]=await Promise.all(["people","dog"].map(n=>import("./"+n+".js?v="+BUILD).catch(()=>null)));SHOW=await m.createShow({people:pm&&pm.default,dog:dm&&dm.default,canvas:$("#gl"),root:$("#tv3"),cardEl:$("#cfront"),art:{icons:ICONS,others},qr:QRM,esc,v:BUILD,calm:calm(),sfx:tvSfx,wag:()=>marley("wag"),intro:!seenIntro,introRows:true,splat:Object.fromEntries(Object.entries(RX).filter(([,v])=>v.sp).map(([k,v])=>[k,v.sp.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')])),onSnap:ptSnap,onSlow:f=>{showWhy="This screen only managed "+Math.round(f)+" pictures a second, so here's the simple scoreboard.";goFlat(true)},quality:LS.get("lk_q",null)||undefined});
     try{sessionStorage.setItem(NS+"lk_intro3","1")}catch(e){}showSt="on";window.SHOW=SHOW;$("#tv3l")?.remove();fitKey="";marley("sleep");hung().forEach((id,i)=>{getPic(id)});draw()}
   catch(e){showSt="failed";showWhy="This screen can't show the 3D room, so here's the simple scoreboard.";console.error(e);goFlat(false)}}
 function goFlat(auto){try{SHOW?.dispose()}catch(e){}SHOW=null;showSt="";FLAT=true;if(!auto)LS.set("lk_flat",false);built=null;draw();if(showWhy)note(showWhy)}
 /* pictures the 3D scene needs, decoded once */
 function imgFor(k,src){const e=IMG[k];if(e&&e.src===src)return e.ok?e.img:null;const n=IMG[k]={src,ok:false,img:new Image()};n.img.onload=()=>{n.ok=true;draw()};n.img.src=src;return null}
 function picsOf(id){const p=plOf(id);if(p.length){const l=p.map(x=>{const q=PPL[x];if(q.av)return{name:q.name,av:q.av,k:x+lookKey(q.av)};const im=imgFor("p:"+x,q.pic);if(!im)return null;if(!q.dep)return{name:q.name,img:im};if(!FIGS[x]||FIGS[x].src!==q.dep){try{const z=Float32Array.from(atob(q.dep),c=>c.charCodeAt(0)/255*.7);FIGS[x]={src:q.dep,geo:z.length>=q.g*q.g?SHOW.figure(z,q.g,q.g):null}}catch(e){FIGS[x]={src:q.dep,geo:null}}}return FIGS[x].geo?{name:q.name,img:im,fig:FIGS[x].geo}:{name:q.name,img:im}});return l.every(Boolean)?l:null}
-  if(PICS[id]){const im=imgFor("t:"+id,PICS[id]);return im?[{img:im}]:null}return[]}
-const picWas={};
+  if(PICS[id]){const im=imgFor("t:"+id,PICS[id]);return im?[{img:im,own:1}]:null}return[]}
+const picWas={},teamPh={};
 function tvTags(id){const t=teamOf(id),c=t.c,miss=G?.phase!=="over"&&filled(c)===5?SLOTS.find(s=>!(c[s]>0)):null,a=[];if(miss)a.push({t:"needs "+lname(miss),k:"need"});if(t.pending)a.push({t:"just joined",k:"new"});if(live()&&G.buzzer===id)a.push({t:"LINKEE!",k:"bz"});const qi=(G?.queue||[]).indexOf(id);if(live()&&qi>=0)a.push({t:ord(qi+2)+" in line",k:"q"});if(live()&&(G.out||[]).includes(id))a.push({t:"frozen out",k:"out"});return a.slice(-2)}
 function syncShow(){if(!SHOW||built!=="board3")return;const el=$("#card"),lv=G&&G.phase!=="lobby"&&G.cardId,ph=!G?"none":G.phase,fid=lv&&(ph==="won"||ph==="dead")&&/^[a-z0-9]{4,16}$/.test(String(G.reveal?.fin||""))?G.reveal.fin:"";
   const ids=teamIds();if(ph!=="q"&&ph!=="back"||!syncShow.o)ids.sort((a,b)=>{const x=teamOf(a).c,y=teamOf(b).c;return filled(y)-filled(x)||spares(y)-spares(x)||(+teams[a]?.at||0)-(+teams[b]?.at||0)});else ids.sort((a,b)=>(syncShow.o.indexOf(a)+1||99)-(syncShow.o.indexOf(b)+1||99));syncShow.o=ids;
   let turned=el._turned?(fid?"photo":"letter"):"";if(ph==="over"&&sawLive&&G.cardWinner){if(syncShow.ov!==dk()){syncShow.ov=dk();syncShow.ot=Date.now();setTimeout(draw,2850)}if(Date.now()-syncShow.ot>=2800)turned="letter"}if(turned&&G.cr&&syncShow.jk===dk()&&Date.now()<syncShow.jt){turned="";clearTimeout(syncShow.jw);syncShow.jw=setTimeout(draw,Math.max(60,syncShow.jt-Date.now()+30))}if(turned==="photo"&&!PIC[fid]){getPic(fid);if(!syncShow.w||syncShow.w.f!==fid)syncShow.w={f:fid,t:Date.now()};if(Date.now()-syncShow.w.t<3500){turned="";setTimeout(draw,400)}else turned=ph==="won"?"letter":""}
-  const ts=ids.map(id=>{const t=teamOf(id),c=t.c;let p=picsOf(id);if(p)picWas[id]=p;else p=picWas[id]||[];return{id,name:t.name,col:tcol(t)==="#232323"?"#59656f":tcol(t),c:{...c},spares:spareList(c),hat:!!t.hat,pics:p,tags:tvTags(id),need:filled(c)===5?SLOTS.find(s=>!(c[s]>0)):null}});
+  const ts=ids.map(id=>{const t=teamOf(id),c=t.c;let p=picsOf(id);if(p)picWas[id]=p;else p=picWas[id]||[];return{id,name:t.name,col:tcol(t)==="#232323"?"#59656f":tcol(t),c:{...c},spares:spareList(c),hat:!!t.hat,pics:p,photo:PICS[id]?(teamPh[id]=imgFor("t:"+id,PICS[id])||teamPh[id]||null):null,tags:tvTags(id),need:filled(c)===5?SLOTS.find(s=>!(c[s]>0)):null}});
   const w=G?.teams?.[G.cardWinner];
-  SHOW.sync({phase:lv||ph==="none"||ph==="lobby"?ph:"lobby",key:lv?dk():null,letter:G?.letter,round:G?.round|0,cr:!!G?.cr,kind:G?.kind||"",flipped:el.classList.contains("flipped")||(ph==="won"||ph==="dead"||ph==="over")&&!turned,turned,photo:fid?PIC[fid]:null,link:String(G?.reveal?.link||"").replace(/\s*\((accept|not)\b[^)]*\)/gi,""),who:ph==="won"&&w?w.name+" found the link":"The link was",winner:ph==="won"||ph==="over"?G.cardWinner:null,buzzer:live()?G.buzzer:null,out:live()?G.out||[]:[],need:lv?ids.filter(id=>{const c=teamOf(id).c;return filled(c)===5&&!(c[G.letter]>0)}):[],teams:ts});
-  SHOW.duel(hhView());if(turned==="photo")hangPhoto(fid);hangTick();
+  SHOW.sync({phase:lv||ph==="none"||ph==="lobby"?ph:"lobby",key:lv?dk():null,letter:G?.letter,round:G?.round|0,cr:!!G?.cr,kind:G?.kind||"",flipped:el.classList.contains("flipped")||(ph==="won"||ph==="dead"||ph==="over")&&!turned,turned,photo:fid?PIC[fid]:null,link:String(G?.reveal?.link||"").replace(/\s*\((accept|not)\b[^)]*\)/gi,""),who:ph==="won"&&w?w.name+" found the link":"The link was",winner:ph==="won"||ph==="over"?G.cardWinner:null,buzzer:live()?G.buzzer:null,out:live()?G.out||[]:[],need:lv?ids.filter(id=>{const c=teamOf(id).c;return filled(c)===5&&!(c[G.letter]>0)}):[],steal:stView(),qm:qmView(),teams:ts});qmTalk();
+  SHOW.duel(hhView());SHOW.steal(stView());SHOW.party(ptView());if(turned==="photo")hangPhoto(fid);hangTick();
   const tk=$("#tick"),bz=live()&&G?.buzzer&&teamOf(G.buzzer);if(tk){tk.classList.toggle("ans",!!bz);if(bz){tk.style.setProperty("--rcr",rcr(bz));const s="Over to "+bz.name+"…";if($("#news").textContent!==s)$("#news").textContent=s}}
   $("#qrs")?.classList.toggle("off",ph==="none"||ph==="lobby"||!!bz||ph==="over"||["finale","hh"].includes(SHOW.busy()));$("#tv3").classList.toggle("sing",musOn>=0);
   document.querySelectorAll("#tv3 .mus").forEach(m=>m.classList.toggle("on",musOn>=0&&m.textContent.includes("Clip "+(musOn+1))));

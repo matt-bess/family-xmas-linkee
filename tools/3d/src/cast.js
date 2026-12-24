@@ -32,8 +32,9 @@ let jstep=0,jact=0;
 function joinView(){return`<form id="joinf" class="join wiz" autocomplete="off" data-step="${jstep}"><div class="wtop"><button type="button" class="wback" data-act="jback" aria-label="Back">‹</button><div><h2 id="wh"></h2><p id="ws"></p></div><div class="wdots" aria-hidden="true"><i></i><i></i><i></i></div></div>
     <div class="wstage" id="jstage"><div class="jban" id="jprev"><span class="nm" id="jname"></span></div></div>
     <div class="wp" data-p="0"><div class="cast" id="jppl"></div></div>
-    <div class="wp" data-p="1"><div class="jstep"><label for="tname">Team name</label><div class="jnm"><input id="tname" maxlength="24" placeholder="The Sprockers" autocomplete="off"><button type="button" class="dice" data-act="jfun" aria-label="Give us a funny name">🎲</button></div><p class="mute" id="jteams" style="margin:8px 0 0" hidden></p></div>
-      <div class="jstep"><h3>Jumper colour</h3><div class="baubs" role="radiogroup" aria-label="Team colour">${TEAMCOL.map((c,i)=>`<label><input type="radio" name="tc" value="${i}" ${i?"":"checked"}><img src="ui/bauble-${i}.webp" alt="" width="200" height="230"><span>${COLN[i]}</span></label>`).join("")}</div><p class="mute" id="jcols" style="margin:8px 0 0" hidden></p></div></div>
+    <div class="wp" data-p="1"><div class="jstep" id="jmw" hidden><h3>Join a team that's here</h3><div class="jms" id="jmates"></div><p class="jor"><span>or start your own</span></p></div><div class="jstep"><label for="tname">Team name</label><div class="jnm"><input id="tname" maxlength="24" placeholder="The Sprockers" autocomplete="off"><button type="button" class="dice" data-act="jfun" aria-label="Give us a funny name">🎲</button></div><p class="mute" id="jteams" style="margin:8px 0 0" hidden></p></div>
+      <div class="jstep"><h3>Jumper colour</h3><div class="baubs" role="radiogroup" aria-label="Team colour">${TEAMCOL.map((c,i)=>`<label><input type="radio" name="tc" value="${i}" ${i?"":"checked"}><img src="ui/bauble-${i}.webp" alt="" width="200" height="230"><span>${COLN[i]}</span></label>`).join("")}</div><p class="mute" id="jcols" style="margin:8px 0 0" hidden></p></div>
+      <div class="jstep"><h3>Team photo</h3>${picBtn("join")}</div></div>
     <div class="wp" data-p="2"><div class="jstep">${voiceGrid("join")}</div></div>
     <div class="jgo"><button type="button" class="btn" id="jnext" data-act="jnext">Next</button><button type="button" class="linkb" id="jskip" data-act="jskip">Carry on without a character</button></div></form>`}
 /* who can be picked, as a line-up. The canvas sits behind these buttons */
@@ -48,6 +49,7 @@ function updJoin(){const f=$("#joinf");if(!f)return;f.dataset.step=jstep;const[h
   const g=$("#jppl"),mine=me?.id||pendingId,k=castHTML(jsel,mine);if(g.dataset.h!==k){const top=scrollY;g.querySelectorAll(".pc,.none").forEach(e=>e.remove());g.insertAdjacentHTML("beforeend",k);g.dataset.h=k;scrollTo(0,top)}
   const n=$("#tname"),nm=n.value.trim();set("#jname",nm||"Your team name");$("#jprev").style.setProperty("--n",nm.length>14?.8:1);
   const b=$("#jnext"),names=[...jsel].map(i=>PPL[i]?.name).filter(Boolean),t=jstep===0?names.length?"Next":"Who's playing?":jstep===1?"Next":"Join the game";set("#jnext",t);b.classList.toggle("off",jstep===0&&!names.length||jstep===1&&!nm);$("#jskip").hidden=jstep!==0||names.length>0;b.classList.toggle("go",jstep===2);
+  {const mh=jstep===1?matesHTML():"",mw=$("#jmw"),ml=$("#jmates");if(ml&&ml.dataset.h!==mh){ml.innerHTML=mh;ml.dataset.h=mh}mw.hidden=!mh;if(jstep===1&&mh){set("#wh","New team, or join one?");set("#ws","Play together on as many phones as you like.")}const jt=$("#jteams");if(jt)jt.hidden=true}
   const sig=[jstep,g.dataset.h.length,[...jsel].join(),jcol(),jact,innerWidth,Object.values(PPL).filter(p=>p.av).length,document.fonts?.status].join("|");if(f.dataset.sig!==sig||CAST.host?.isConnected!==true){f.dataset.sig=sig;requestAnimationFrame(castJoin)}}
 function jgoto(i){jstep=Math.max(0,Math.min(2,i));jact=Date.now();const n=$("#tname");if(jstep===1&&n&&!n.dataset.typed)autoName();scrollTo(0,0);draw();fx("pop")}
 function autoName(){const n=$("#tname");if(!n)return;const a=[...jsel].map(i=>PPL[i]?.name).filter(Boolean);n.value=a.length?(a.length>1?a.slice(0,-1).join(", ")+" & "+a.slice(-1):a[0]).slice(0,24):""}
@@ -67,7 +69,8 @@ function edDraw(act){const P=KIT.P,a=ED.av;$("#edt").innerHTML=EDT.map(([k,n])=>
 function edClose(){$("#ed")?.remove();document.body.classList.remove("editing");ED=null;castStop();const f=$("#joinf");if(f)f.dataset.sig="";draw()}
 
 /* buttons that belong to all this. Returns true when it's dealt with */
-function castClick(a,v){switch(a){
+function castClick(a,v){if(padClick(a,v)||recClick(a,v)||qsClick(a,v))return true;switch(a){
+  case"jmate":joinMate(v);return true;case"hhtake":hhl.take=hhD()?.id;hhk="";hhPhone();return true;
   case"jback":if(jstep)jgoto(jstep-1);else{role=null;LS.set("lk_role",null);jsel.clear();castStop();draw()}return true;
   case"jnext":if($("#jnext").classList.contains("off")){fx("wah");if(jstep===1)$("#tname").focus();return true}if(jstep<2)jgoto(jstep+1);else $("#joinf").requestSubmit();return true;
   case"jskip":jgoto(1);setTimeout(()=>$("#tname")?.focus(),60);return true;

@@ -9,7 +9,7 @@ Any screen can move between the two links in the middle of a game.
 
 ## How the page is made
 
-`3d/index.html` is generated. `tools/3d/src/build_page.py` takes the live game's `index.html` and applies about 60 exact, checked
+`3d/index.html` is generated. `tools/3d/src/build_page.py` takes the live game's `index.html` and applies about 100 exact, checked
 replacements, so the engine stays the live game's own code. If the live page changes and a replacement no longer matches, the build
 stops and says which one.
 
@@ -17,12 +17,21 @@ stops and says which one.
 
 | File in `tools/3d/src` | What it holds |
 |---|---|
-| `a-core.js`, `b-stage.js`, `c-play.js`, `c2-duel.js` (head to head), `d-show.js` | the TV scene, joined into `3d/show.js` |
+| `a-core.js`, `b-stage.js`, `b2-people.js`, `b3-marley.js`, `b4-play.js`, `b5-pics.js`, `b6-host.js`, `b7-party.js`, `c-play.js`, `c2-duel.js`, `c3-shot.js`, `d-show.js` | the TV scene, joined in that order into `3d/show.js` |
+| `people.js` | the cartoon people: every look is a handful of small numbers, plus the poses they can strike |
+| `dog.js` | Marley, in 3D |
+| `cast.js`, `mates.js`, `mates.css`, `rec.js` | joining: pick characters, team or teammate, record a shout; several phones on one team |
+| `pad.js` | the "Have a play" pad: phones make things happen on the TV between cards |
+| `quick.js`, `quick.css`, `quick.txt` | Quick Shot, the fourth head to head, and its questions |
+| `steal.js`, `steal.css` | Marley steals a spare letter |
+| `host.js` | the quiz master's own character on the TV |
+| `party.js` | the winners' party and the group photo |
+| `flat.js` | what the simple scoreboard shows during a head to head |
 | `theme.css`, `theme2.css` | styles for phones, then the question master and the TV's overlays |
 | `views.js` | page layouts and the players' faces |
 | `logic.js` | phone buzzer, throwing, ice, autocue, keys, and the link between the game and the TV scene |
 | `duel.js` | head to head: rules, question master controls and phone screens |
-| `sound.js` | plays `3d/sfx/*.mp3` (made by `art/sfx.py`) |
+| `sound.js` | plays `3d/sfx/*.mp3` (made by `art/sfx.py`, `sfx2.py` and `sfx3.py`) |
 | `qr.json` | the QR code for the `/3d/` address |
 
 Saves write `G.build` as the live page's build number (`ENGINE`) and `G.b3` as this edition's. Screens on the old link follow
@@ -30,7 +39,9 @@ Saves write `G.build` as the live page's build number (`ENGINE`) and `G.b3` as t
 
 ## Head to head
 
-Between cards, one player picked at random from each team competes in Stop the clock, Follow the lights or Quick draw. The winner
+Between cards, one player picked at random from each team competes in Stop the clock, Follow the lights or Quick draw. Quick Shot
+is for two players from two teams: the quiz master reads the question, first to shout it slides a coin away, and the last coin gone
+means playing for the shot (`G.duel.g === "shot"`, coins left in `c`, rock, paper, scissors in `ph: "rps"`). The winner
 gets a random letter for their team, but never the one that would finish LINKEE.
 
 - `duel.js` runs the round on the question master's page, in `G.duel`. `G.phase` stays `won` or `dead` the whole time, so screens on
@@ -40,10 +51,17 @@ gets a random letter for their team, but never the one that would finish LINKEE.
 - `G.hh === false` turns the random ones off, `G.hhn` counts how many goes each person has had, and `G.duel.by` is the question
   master screen in charge. If that screen goes quiet, another one takes over.
 
-## Faces
+## People
 
-Players' cut-out photos are never in this repo. They live in Firestore as `voices/a_<id>` with a list in `voices/a_index`, readable
-only by signed-in members, and are added on the question master's screen under Faces. A team's `pl` field lists who is on it.
+Players pick a cartoon person, made from the choices in `people.js` (`LIST` and the colour lists). Everybody's look and name lives in
+Firestore as `voices/a_<id>` with a list in `voices/a_index`, readable only by signed-in members. The question master can add a file of
+people under People, and anyone can make one up on their phone. No real names, photos or looks are in this repo.
+
+A team can play on several phones. `teams/<id>.dv` lists each phone with the people on it, `pl` is everyone on the team, buzzes go to
+`buzzes/<team>` with who pressed, and answers are shared through `voices/n_<team>`.
+
+Between cards the game keeps two more things in the game document: `G.steal` (Marley has run off with a letter; phones report a hit in
+`teams/<id>.sl`) and `G.party` (the winners' party; the photo goes to `voices/party`).
 
 ## Pictures
 
@@ -57,6 +75,8 @@ the TV mixes live.
 `rig-wall.html` has to sit beside `index.html` while testing. Don't publish it.
 `w20.mjs` also needs `old-test.html` there: the live page's `index.html` with its three Firebase script tags swapped for `demo-db.js`.
 It checks that old and new screens can share one game.
+`full.mjs` is the whole game played by real taps on five phones, the question master's screen and the TV, with every kind of round.
 Head to head: `w23` plays all three games on three phones, `w28` and `w29` try the awkward cases, reloads and stalled connections,
 `w26` steps the TV scene by hand, `w31` checks small and sideways phones, `w32` lets the demo play itself and `w33` watches memory.
 `w35` tries the automatic picture quality on made-up machines, including a laptop that is saving its battery.
+`w47` team photos, `w48` and `w49` Quick Shot, `w50` the steal, `w51` the quiz master, `w52` the party, `w53` a TV that reloads mid-card.

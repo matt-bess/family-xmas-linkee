@@ -20,13 +20,13 @@ Object.assign(VIEWS,{
   team:()=>`<div class="tm"><div class="thead"><span id="tfaces"></span><div class="nm">${esc(me?.name)}</div><button class="linkb" data-act="change">Change</button></div>
     <nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
-    <div id="tplay">${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck${dots}</p></div><div class="status" id="status"></div><div id="finbox"></div></div>
+    <div id="tplay"><button type="button" class="hap" id="hap" data-act="pad" hidden><img src="ui/m-face.webp" alt="" width="62" height="62"><div><b>Have a play</b><span>Dance, shout, call Marley over</span></div></button>${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck${dots}</p></div><div class="status" id="status"></div><div id="finbox"></div></div>
     <div id="tcards" hidden><section class="panel big1"><h3>Your sign</h3><div id="mine"></div></section>
       <section class="panel"><h3>Cards you've won <small id="wcount"></small></h3><div id="wonlist"></div></section>
       <section class="panel trade"><h3>Spare letters</h3><div id="trade"></div></section>
       <section class="panel" id="tpplw" hidden><h3>Who's playing? <small>tap to change</small></h3>${pplGrid("tppl")}</section>
       <section class="panel"><h3>Your LINKEE voice <small>tap one to hear it</small></h3>${voiceGrid("cards")}</section>
-      <section class="panel"><h3>Team photo <small>shows on the TV if nobody's picked above</small></h3>${picBtn("cards")}</section>
+      <section class="panel"><h3>Team photo <small>it hangs in a gold frame on the TV</small></h3>${picBtn("cards")}</section>
       <p style="text-align:center"><button class="linkb" data-act="leave" data-arm="Tap again to leave">Leave this team</button></p></div>
     <div id="tboard" hidden><section class="panel"><h3>Leaderboard</h3><div id="board"></div></section></div></div>
     <div class="dock" id="dock"><div class="dockin">${sideHTML(TREATS.slice(0,3))}<div class="bzw" id="bzw"><div class="cap" id="bcap" aria-live="polite"></div><div class="pic" aria-hidden="true"><img class="u" src="ui/buzz-${me?.col|0}-up.webp" alt=""><img class="o" src="ui/buzz-${me?.col|0}-on.webp" alt=""><img class="d" src="ui/buzz-${me?.col|0}-down.webp" alt=""></div><button id="buzz" data-act="buzz" aria-label="LINKEE!">LINKEE!</button></div>${sideHTML(TREATS.slice(3))}</div></div>`,
@@ -35,7 +35,7 @@ Object.assign(VIEWS,{
   host:()=>`<div class="qm"><div class="news" id="news"></div><div class="qbar" id="qbar"></div>
     <div class="qcols"><div><div class="cue" id="cue"></div><div id="finbox"></div></div>
       <div><section class="panel qteams"><h3>Teams <button class="linkb" data-act="adj" id="adjb">Fix letters</button></h3><div id="board"></div></section>
-        <section class="panel" style="margin-top:14px"><div id="hcard"></div><div id="hvtv" class="mute" style="margin-top:12px"></div><div id="hhvtv" class="mute" style="margin-top:10px"></div><div class="tools"><button class="btn ghost small" data-act="start" data-arm="Tap again: wipes scores">New game</button><button class="btn ghost small" data-act="herep" id="herep">Sound here: off</button></div></section></div></div>
+        <section class="panel" style="margin-top:14px"><div id="hcard"></div><div id="hvtv" class="mute" style="margin-top:12px"></div><div id="hhvtv" class="mute" style="margin-top:10px"></div><div id="qmsw" style="margin-top:12px"></div><div class="tools"><button class="btn ghost small" data-act="start" data-arm="Tap again: wipes scores">New game</button><button class="btn ghost small" data-act="herep" id="herep">Sound here: off</button></div></section></div></div>
     <div class="qmore">
     <details class="panel" id="mkp"><summary>Make a card <small>a new link, any time</small></summary>
       <form id="mkf" class="cform" autocomplete="off">
@@ -44,7 +44,7 @@ Object.assign(VIEWS,{
         <div class="btns"><button class="btn" id="mkgo">Write the card</button></div>
       </form><p class="mute" id="mkmsg" aria-live="polite" style="margin:10px 0 0"></p><div id="mkout" class="mkout"></div></details>
     <details class="panel"><summary>Cards <small id="ccount"></small></summary><div id="cdeck"></div><div id="clist"></div></details>
-    <details class="panel" id="facep"><summary>People <small id="facec"></small></summary><p class="mute" style="margin:0 0 12px">These are the characters teams can pick from. Anyone can add one, or change how theirs looks, on their own phone. Only phones with the family code can see them.</p><div class="facel" id="facel"></div>
+    <details class="panel" id="facep"><summary>People <small id="facec"></small></summary><p class="mute" style="margin:0 0 12px">These are the characters teams can pick from. Anyone can add one, or change how theirs looks, on their own phone. Only phones with the family code can see them.</p><div id="qmp2"></div><div class="facel" id="facel"></div>
       <div class="btns"><label class="btn small" for="facef" style="display:grid;place-items:center">Add the people file</label><label class="btn small ghost" for="facep1" style="display:grid;place-items:center">Add someone from a photo</label></div><input type="file" id="facef" class="vh" accept=".json,application/json" tabindex="-1"><input type="file" id="facep1" class="vh" accept="image/*" tabindex="-1"><p class="mute" id="facem" aria-live="polite" style="margin:10px 0 0"></p></details>
     <details class="panel"><summary>Remove a team <small id="tcount"></small></summary><div id="hteams"></div></details>
     <details class="panel" id="codep"><summary>Family code <small id="codecur"></small></summary>
@@ -69,7 +69,7 @@ const okPic=p=>typeof p==="string"&&p.length<420000&&/^data:image\/(webp|jpeg|pn
 let pplVer={};
 function loadPeople(){if(!db)return;listen(db.doc("voices/a_index"),s=>{const ids=(s.exists&&Array.isArray(s.data()?.ids)?s.data().ids:[]).map(String).filter(okId).slice(0,40);pplIds=ids;const ver=s.exists&&s.data()?.ver||{};ids.forEach(i=>getPerson(i,PPLQ[i]&&(+ver[i]||0)>(+pplVer[i]||0)));pplVer=ver;draw()})}
 function getPerson(id,again){if(PPLQ[id]&&!again)return;PPLQ[id]=1;db.doc("voices/a_"+id).get().then(s=>{const d=s.exists?s.data():null;if(d&&okAv(d.av)){PPL[id]={name:clip(d.name),av:d.av,pic:"",dep:"",g:0};portrait(id);draw()}else if(d&&okPic(d.pic)){PPL[id]={name:clip(d.name),pic:d.pic,dep:typeof d.dep==="string"&&/^[A-Za-z0-9+/=]+$/.test(d.dep)?d.dep:"",g:(d.g|0)||48};draw()}}).catch(()=>{delete PPLQ[id]})}
-const plOf=id=>{const a=teams[id]?.pl;return Array.isArray(a)?a.map(String).filter(x=>PPL[x]).slice(0,4):[]};
+const plOf=id=>{const a=teams[id]?.pl;return Array.isArray(a)?a.map(String).filter(x=>PPL[x]).slice(0,6):[]};
 const faceOf=(p,c)=>p.av&&!p.pic?`<span class="fc sq" style="--c:${c}"><b>${esc((p.name[0]||"?").toUpperCase())}</b></span>`:`<span class="fc${p.dep?"":" sq"}" style="--c:${c}"><img src="${p.pic}" alt=""></span>`;
 function faces(id,col){const t=teamOf(id),c=col||tcol(t),p=plOf(id);if(p.length)return`<span class="fcs">${p.map(x=>faceOf(PPL[x],c)).join("")}</span>`;
   return`<span class="fcs"><span class="fc sq" style="--c:${c}">${PICS[id]?`<img src="${PICS[id]}" alt="">`:`<b>${esc((String(t?.name||me?.name||"?").trim()[0]||"?").toUpperCase())}</b>`}</span></span>`}
@@ -87,4 +87,5 @@ async function addPerson(f,forTeam){if(!f)return;const say=t=>{const m=$("#facem
 /* a small question box, since pages can't always use the browser's own */
 function askText(title,ph){return new Promise(res=>{const d=document.createElement("div");d.className="fxo crx tap";d.style.zIndex=70;d.innerHTML=`<form class="panel" style="width:min(92vw,420px);text-align:left"><h2>${esc(title)}</h2><input maxlength="24" placeholder="${esc(ph)}" style="margin:14px 0"><div class="btns"><button class="btn">Add</button><button type="button" class="btn ghost">Cancel</button></div></form>`;document.body.appendChild(d);const i=d.querySelector("input"),end=v=>{d.remove();res(v)};d.querySelector("form").onsubmit=e=>{e.preventDefault();e.stopPropagation();end(i.value)};d.querySelector(".ghost").onclick=()=>end("");setTimeout(()=>i.focus(),60)})}
 function pickPerson(v){if(built==="join"){if(jsel.has(v))jsel.delete(v);else if(jsel.size<4){jsel.add(v);const e=document.querySelector(`.pc[data-k="${v}"]`);if(e)e.dataset.at=Date.now();fx("pop")}else{fx("wah");return}if($("#tname")&&!$("#tname").dataset.typed)autoName();draw();return}
-  if(!me)return;const s=new Set(plOf(me.id));s.has(v)?s.delete(v):s.size<4&&s.add(v);const pl=[...s];me.pl=pl;LS.set("lk_team",me);if(teams[me.id])teams[me.id].pl=pl;db.doc("teams/"+me.id).update({pl}).catch(()=>{});draw()}
+  if(!me)return;const s=new Set(plOf(me.id)),F=FVAL(),had=s.has(v);if(!had&&s.size>=TEAMMAX){toast("Six people at most on one team.",1);return}had?s.delete(v):s.add(v);const pl=[...s],t=teams[me.id];me.pl=pl;const mn=new Set(t?.dv?.[DK]?dvP(t.dv[DK]):me.mine||plOf(me.id));had?mn.delete(v):mn.add(v);me.mine=[...mn];LS.set("lk_team",me);const dev={p:[...mn],at:Date.now()};if(t){t.pl=pl;t.dv={...dvOf(me.id),[DK]:dev};if(had)for(const k in t.dv)if(k!==DK)t.dv[k]={...t.dv[k],p:dvP(t.dv[k]).filter(x=>x!==v)}}
+  const u={pl:F?.arrayUnion?had?F.arrayRemove(v):F.arrayUnion(v):pl,["dv."+DK]:dev};if(had&&F)for(const[k,d]of Object.entries(dvOf(me.id)))if(k!==DK&&dvP(d).length)u["dv."+k+".p"]=dvP(d);db.doc("teams/"+me.id).update(u).catch(()=>{});draw()}
