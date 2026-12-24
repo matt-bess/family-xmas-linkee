@@ -1311,7 +1311,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-26";
+const BUILD="20261224-99";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -1907,7 +1907,7 @@ Object.assign(VIEWS,{
   host:()=>`<div class="qm"><div class="news" id="news"></div><div class="qbar" id="qbar"></div>
     <div id="rvh"></div><div id="hbh"></div><div class="qcols"><div><div class="cue" id="cue"></div><div id="finbox"></div><div id="sgrh"></div></div>
       <div><section class="panel qteams"><h3>Teams <button class="linkb" data-act="adj" id="adjb">Fix letters</button></h3><div id="board"></div></section>
-        <section class="panel" style="margin-top:14px"><div id="hcard"></div><div id="hvtv" class="mute" style="margin-top:12px"></div><div id="hhvtv" class="mute" style="margin-top:10px"></div><div id="qmsw" style="margin-top:12px"></div><div class="tools"><button class="btn ghost small" data-act="start" data-arm="Tap again: wipes scores">New game</button><button class="btn ghost small" data-act="rvall" data-arm="Tap again: clears everything">Full reset</button><button class="btn ghost small" data-act="hbopen">Choose a game</button><button class="btn ghost small" data-act="herep" id="herep">Sound here: off</button></div></section></div></div>
+        <section class="panel" style="margin-top:14px"><div id="hcard"></div><div id="hvtv" class="mute" style="margin-top:12px"></div><div id="hhvtv" class="mute" style="margin-top:10px"></div><div id="qmsw" style="margin-top:12px"></div><div class="tools"><button class="btn ghost small" data-act="start" data-arm="Tap again: wipes scores">New game</button><button class="btn ghost small" data-act="rvall" data-arm="Tap again: clears everything">Full reset</button><button class="btn ghost small" data-act="sgwipe" data-arm="Tap again: all gone">Wipe side game scores</button><button class="btn ghost small" data-act="hbopen">Choose a game</button><button class="btn ghost small" data-act="herep" id="herep">Sound here: off</button></div></section></div></div>
     <div class="qmore">
     <details class="panel" id="mkp"><summary>Make a card <small>a new link, any time</small></summary>
       <form id="mkf" class="cform" autocomplete="off">
@@ -2663,8 +2663,9 @@ async function ckSync(){if(window.DEMO||!db||CK.busy||document.hidden||CK.ok&&Da
 const srvNow=()=>Date.now()+CK.off,HHLEAD=1100;
 /* how long until this round starts. A device that hasn't managed to compare clocks guesses at how long the news took to get here */
 const hhWait=D=>!D.T0?0:CK.ok?Math.max(0,Math.min(2600,D.T0-srvNow())):HHLEAD-350;
-/* tellies show things a little late. If the side games have measured how late this one is, the TV starts that much early */
-const tvLate=()=>{const r=LS.get("pk_room",null),v=r&&(r.b??r.c);return typeof v==="number"&&Date.now()-(r.at||0)<864e5?Math.max(0,Math.min(180,v*1000-25)):45};
+/* tellies show things a little late. If the side games have measured how late this one is, the TV starts that much early. What they measure has
+   people's own fingers in it too, so not by all of it: a TV that's ahead of the phones has quick people going "too soon" (Matt 2, 24 Dec) */
+const tvLate=()=>{const r=LS.get("pk_room",null),v=r&&(r.b??r.c);return typeof v==="number"&&Date.now()-(r.at||0)<864e5?Math.max(0,Math.min(110,v*1000-60)):45};
 setTimeout(()=>{ckSync();setInterval(ckSync,60000)},7000);
 /* copy the lights: four letters, then five, then six. The first round leaves time to read what to do */
 const hhLen=r=>r>3?5:r+3,hhStepMs=r=>Math.max(440,690-r*60),hhLead=r=>r>3?3400:r>1?1700:3000,hhShowMs=r=>hhLead(r)+hhLen(r)*hhStepMs(r)+350,hhLimit=r=>4000+hhLen(r)*1000,HHROUNDS=3;
@@ -2800,7 +2801,10 @@ function hhLights(b,D){const w0=hhWait(D),n=hhLen(D.r),sq=hhSeq(D).slice(0,n);b.
 /* 3. quick draw */
 function hhDraw(b,D){const w0=hhWait(D),it=hhItem(D),nm=HHTHROW[it][0];b.innerHTML=`<p class="hht">Quick draw · ${hhRnd(D).toLowerCase()}</p><h2>Wait for it…</h2><div class="hhball" tabindex="0" role="button" aria-label="Throw the ${nm}"><img src="ui/t-${it}.webp" alt=""></div><p class="hhn">Finger on the ${nm}. Flick it when it says NOW.</p>`;const h=b.querySelector("h2"),ball=b.querySelector(".hhball"),n=b.querySelector(".hhn");let t0=0,done=false,dn=null;
   const fin=(v,t,s)=>{if(done)return;done=true;hhSend({v});h.textContent=t;n.textContent=s;b.classList.remove("h-now");if(v==="early"){b.classList.add("h-iced");buzzHap([200,60,200]);hhBeep(140,.35,.3)}};
-  const go=at=>{if(done)return;const ms=t0?Math.round(at-t0):-1,early=ms<80;if(!calm())ball.animate([{transform:"translateY(0) scale(1)"},{transform:"translateY(-130vh) scale(.35) rotate(500deg)"}],{duration:430,easing:"cubic-bezier(.3,.2,.7,1)",fill:"forwards"});if(early)fin("early","Too soon!","You miss this round.");else{fin(ms,(ms/1000).toFixed(2)+"s","Eyes on the TV…");hhBeep(990,.12);buzzHap(50)}};
+  /* too soon? Only if it was before NOW could have been seen on ANY screen. The TV can be a touch ahead of this phone, and a busy phone can be late
+     with its own NOW, so somebody quick who was watching the TV gets their round, with a very quick time */
+  const due=performance.now()+w0+700+D.dl[D.r-1],slack=CK.ok?170:650;
+  const go=at=>{if(done)return;const e=at-due,ms=t0&&at-t0>=80?Math.round(at-t0):e<-slack?-1:Math.round(e>=80?e:60+20*(e+slack)/(slack+80)),early=ms<0;if(!calm())ball.animate([{transform:"translateY(0) scale(1)"},{transform:"translateY(-130vh) scale(.35) rotate(500deg)"}],{duration:430,easing:"cubic-bezier(.3,.2,.7,1)",fill:"forwards"});if(early)fin("early","Too soon!","You miss this round.");else{fin(ms,(ms/1000).toFixed(2)+"s","Eyes on the TV…");hhBeep(990,.12);buzzHap(50)}};
   hhAt(w0+700+D.dl[D.r-1],()=>{if(done)return;b.classList.add("h-now");h.textContent="NOW!";n.textContent="Throw!";requestAnimationFrame(()=>{t0=performance.now();hhBeep(1320,.18,.35);buzzHap(70)})});
   hhAt(w0+700+D.dl[D.r-1]+2500,()=>fin(null,"Too slow!","Quicker next time."));
   b.onpointerdown=e=>{if(done||e.target.closest("[data-act]"))return;e.preventDefault();dn={y:e.clientY,t:performance.now(),now:!!t0};ball.classList.add("h-held")};
@@ -3104,7 +3108,7 @@ let jstep=0,jact=0;
 function joinView(){const E=hbEd(),c0=E?me.col|0:0;if(E&&!jstep)jstep=1;return`<form id="joinf" class="join wiz${E?" ed":""}" autocomplete="off" data-step="${jstep}"><div class="wtop"><button type="button" class="wback" data-act="jback" aria-label="Back">‹</button><div><h2 id="wh"></h2><p id="ws"></p></div><div class="wdots" aria-hidden="true"><i></i><i></i><i></i></div></div>
     <div class="wstage" id="jstage"><div class="jban" id="jprev"><span class="nm" id="jname"></span></div></div>
     <div class="wp" data-p="0"><div class="cast" id="jppl"></div></div>
-    <div class="wp" data-p="1"><div class="jstep" id="jmw" hidden><h3>Join a team that's here</h3><div class="jms" id="jmates"></div><p class="jor"><span>or start your own</span></p></div><div class="jstep"><label for="tname">Team name</label><div class="jnm"><input id="tname" maxlength="24" placeholder="The Sprockers" autocomplete="off"${E?` value="${esc(me.name)}" data-typed="1" data-base="${esc(me.name)}"`:""}><button type="button" class="dice" data-act="jfun" aria-label="Give us a funny name">🎲</button></div><p class="mute" id="jteams" style="margin:8px 0 0" hidden></p></div>
+    <div class="wp" data-p="1"><div class="jstep" id="jmw" hidden><h3>Join a team that's here</h3><div class="jms" id="jmates"></div><p class="jor"><span>or start your own</span></p></div><div class="jstep"><label for="tname">Team name</label><div class="jnm"><input id="tname" maxlength="24" placeholder="The Sprockers" autocomplete="off" enterkeyhint="next"${E?` value="${esc(me.name)}" data-typed="1" data-base="${esc(me.name)}"`:""}><button type="button" class="dice" data-act="jfun" aria-label="Give us a funny name">🎲</button></div><p class="mute" id="jteams" style="margin:8px 0 0" hidden></p></div>
       <div class="jstep"><h3>Jumper colour</h3><div class="baubs" role="radiogroup" aria-label="Team colour">${TEAMCOL.map((c,i)=>`<label><input type="radio" name="tc" value="${i}" ${i===c0?"checked":""}><img src="ui/bauble-${i}.webp" alt="" width="200" height="230"><span>${COLN[i]}</span></label>`).join("")}</div><p class="mute" id="jcols" style="margin:8px 0 0" hidden></p></div>
       <div class="jstep"><h3>Team photo</h3>${picBtn("join")}</div></div>
     <div class="wp" data-p="2"><div class="jstep">${voiceGrid("join")}</div></div>
@@ -3472,6 +3476,8 @@ function rvHost(){const e=$("#rvh");if(!e)return;const ph=rvPh(),n=rvN(),done=RV
   if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}
 function rvClick(a){switch(a){
   case"rvgo":case"rvall":{if(sgOn())sgPut({show:"linkee"});RVM.n=0;hbClear(a==="rvall");rvPut({id:"r"+Date.now().toString(36),ph:"scan",c:joinCode||"",tag:rvTag()});if(a==="rvall"){toast("All clear. The TV's back at the very start.");scrollTo({top:0,behavior:"smooth"})}return true}
+  /* Full reset leaves these alone: they're people's points and records. A new game with a best-scores note of its own needs adding here */
+  case"sgwipe":Promise.all(["xp","hi","car","golf"].map(k=>db.doc("voices/pk_"+k).delete())).then(()=>toast("Side game points and best scores are wiped. Everybody starts level.")).catch(()=>toast("That didn't save. Try again."));return true;
   case"rvpick":role=null;LS.set("lk_role",null);RV.skip=true;draw();return true;
   case"rvgift":rvPut({ph:"gift"});scrollTo({top:0,behavior:"smooth"});return true;case"rvopen":rvPut({ph:"open"});return true;case"rvoff":rvPut({ph:"off",once:true});return true;
   case"rvme":rvMotion().then(()=>{RVM.id=RV.d?.id;if(!RVM.on)toast("This phone won't share its movement.");draw()});return true;
@@ -3781,7 +3787,7 @@ app.addEventListener("submit",async e=>{
   if(e.target.id==="mkf"){mkGo();return}
   if(e.target.id==="gatef"){enterCode($("#gcode").value);return}
   if(e.target.id==="codef"){saveCode();return}
-  if(e.target.id==="joinf"){if(hbEd()){hbEdNext();return}
+  if(e.target.id==="joinf"){if(hbEd()){hbEdNext();return}/* Go on the keyboard once the name is typed: on to the shout, not straight into the game */if(jstep<2){$("#tname")?.blur();$("#jnext").click();return}
     const name=clip($("#tname").value.trim()),col=+(document.querySelector("input[name=tc]:checked")?.value||0);
     if(!name.trim())return;
     /* the same team name on another phone or browser carries on as that team, letters, voice and all */

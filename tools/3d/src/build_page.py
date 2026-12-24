@@ -223,7 +223,7 @@ r("""      if(!live())return;
 ""","")
 r('||document.hidden||!auth?.currentUser)return;\n  bzChecking=true;','||document.hidden||!auth?.currentUser||role==="board"&&Date.now()-(checkBuzzes.at||0)<11000)return;\n  bzChecking=true;checkBuzzes.at=Date.now();')
 # the captain changing a team that's already there uses the same screens as starting one
-r('if(e.target.id==="joinf"){','if(e.target.id==="joinf"){if(hbEd()){hbEdNext();return}')
+r('if(e.target.id==="joinf"){','if(e.target.id==="joinf"){if(hbEd()){hbEdNext();return}/* Go on the keyboard once the name is typed: on to the shout, not straight into the game */if(jstep<2){$("#tname")?.blur();$("#jnext").click();return}')
 r('if(me&&built==="team")db.doc("teams/"+me.id).update({picAt:at})','if(me&&(built==="team"||hbEd()))db.doc("teams/"+me.id).update({picAt:at})')
 r('if(me&&built==="team"){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"})','if(me&&(built==="team"||hbEd())){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"})')
 r('if(me&&built==="team"){me.voice=v;','if(me&&(built==="team"||hbEd())){me.voice=v;')

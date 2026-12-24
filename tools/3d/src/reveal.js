@@ -105,6 +105,8 @@ function rvHost(){const e=$("#rvh");if(!e)return;const ph=rvPh(),n=rvN(),done=RV
   if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}
 function rvClick(a){switch(a){
   case"rvgo":case"rvall":{if(sgOn())sgPut({show:"linkee"});RVM.n=0;hbClear(a==="rvall");rvPut({id:"r"+Date.now().toString(36),ph:"scan",c:joinCode||"",tag:rvTag()});if(a==="rvall"){toast("All clear. The TV's back at the very start.");scrollTo({top:0,behavior:"smooth"})}return true}
+  /* Full reset leaves these alone: they're people's points and records. A new game with a best-scores note of its own needs adding here */
+  case"sgwipe":Promise.all(["xp","hi","car","golf"].map(k=>db.doc("voices/pk_"+k).delete())).then(()=>toast("Side game points and best scores are wiped. Everybody starts level.")).catch(()=>toast("That didn't save. Try again."));return true;
   case"rvpick":role=null;LS.set("lk_role",null);RV.skip=true;draw();return true;
   case"rvgift":rvPut({ph:"gift"});scrollTo({top:0,behavior:"smooth"});return true;case"rvopen":rvPut({ph:"open"});return true;case"rvoff":rvPut({ph:"off",once:true});return true;
   case"rvme":rvMotion().then(()=>{RVM.id=RV.d?.id;if(!RVM.on)toast("This phone won't share its movement.");draw()});return true;

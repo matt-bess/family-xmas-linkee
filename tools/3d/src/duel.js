@@ -19,8 +19,9 @@ async function ckSync(){if(window.DEMO||!db||CK.busy||document.hidden||CK.ok&&Da
 const srvNow=()=>Date.now()+CK.off,HHLEAD=1100;
 /* how long until this round starts. A device that hasn't managed to compare clocks guesses at how long the news took to get here */
 const hhWait=D=>!D.T0?0:CK.ok?Math.max(0,Math.min(2600,D.T0-srvNow())):HHLEAD-350;
-/* tellies show things a little late. If the side games have measured how late this one is, the TV starts that much early */
-const tvLate=()=>{const r=LS.get("pk_room",null),v=r&&(r.b??r.c);return typeof v==="number"&&Date.now()-(r.at||0)<864e5?Math.max(0,Math.min(180,v*1000-25)):45};
+/* tellies show things a little late. If the side games have measured how late this one is, the TV starts that much early. What they measure has
+   people's own fingers in it too, so not by all of it: a TV that's ahead of the phones has quick people going "too soon" (Matt 2, 24 Dec) */
+const tvLate=()=>{const r=LS.get("pk_room",null),v=r&&(r.b??r.c);return typeof v==="number"&&Date.now()-(r.at||0)<864e5?Math.max(0,Math.min(110,v*1000-60)):45};
 setTimeout(()=>{ckSync();setInterval(ckSync,60000)},7000);
 /* copy the lights: four letters, then five, then six. The first round leaves time to read what to do */
 const hhLen=r=>r>3?5:r+3,hhStepMs=r=>Math.max(440,690-r*60),hhLead=r=>r>3?3400:r>1?1700:3000,hhShowMs=r=>hhLead(r)+hhLen(r)*hhStepMs(r)+350,hhLimit=r=>4000+hhLen(r)*1000,HHROUNDS=3;
@@ -156,7 +157,10 @@ function hhLights(b,D){const w0=hhWait(D),n=hhLen(D.r),sq=hhSeq(D).slice(0,n);b.
 /* 3. quick draw */
 function hhDraw(b,D){const w0=hhWait(D),it=hhItem(D),nm=HHTHROW[it][0];b.innerHTML=`<p class="hht">Quick draw · ${hhRnd(D).toLowerCase()}</p><h2>Wait for it…</h2><div class="hhball" tabindex="0" role="button" aria-label="Throw the ${nm}"><img src="ui/t-${it}.webp" alt=""></div><p class="hhn">Finger on the ${nm}. Flick it when it says NOW.</p>`;const h=b.querySelector("h2"),ball=b.querySelector(".hhball"),n=b.querySelector(".hhn");let t0=0,done=false,dn=null;
   const fin=(v,t,s)=>{if(done)return;done=true;hhSend({v});h.textContent=t;n.textContent=s;b.classList.remove("h-now");if(v==="early"){b.classList.add("h-iced");buzzHap([200,60,200]);hhBeep(140,.35,.3)}};
-  const go=at=>{if(done)return;const ms=t0?Math.round(at-t0):-1,early=ms<80;if(!calm())ball.animate([{transform:"translateY(0) scale(1)"},{transform:"translateY(-130vh) scale(.35) rotate(500deg)"}],{duration:430,easing:"cubic-bezier(.3,.2,.7,1)",fill:"forwards"});if(early)fin("early","Too soon!","You miss this round.");else{fin(ms,(ms/1000).toFixed(2)+"s","Eyes on the TV…");hhBeep(990,.12);buzzHap(50)}};
+  /* too soon? Only if it was before NOW could have been seen on ANY screen. The TV can be a touch ahead of this phone, and a busy phone can be late
+     with its own NOW, so somebody quick who was watching the TV gets their round, with a very quick time */
+  const due=performance.now()+w0+700+D.dl[D.r-1],slack=CK.ok?170:650;
+  const go=at=>{if(done)return;const e=at-due,ms=t0&&at-t0>=80?Math.round(at-t0):e<-slack?-1:Math.round(e>=80?e:60+20*(e+slack)/(slack+80)),early=ms<0;if(!calm())ball.animate([{transform:"translateY(0) scale(1)"},{transform:"translateY(-130vh) scale(.35) rotate(500deg)"}],{duration:430,easing:"cubic-bezier(.3,.2,.7,1)",fill:"forwards"});if(early)fin("early","Too soon!","You miss this round.");else{fin(ms,(ms/1000).toFixed(2)+"s","Eyes on the TV…");hhBeep(990,.12);buzzHap(50)}};
   hhAt(w0+700+D.dl[D.r-1],()=>{if(done)return;b.classList.add("h-now");h.textContent="NOW!";n.textContent="Throw!";requestAnimationFrame(()=>{t0=performance.now();hhBeep(1320,.18,.35);buzzHap(70)})});
   hhAt(w0+700+D.dl[D.r-1]+2500,()=>fin(null,"Too slow!","Quicker next time."));
   b.onpointerdown=e=>{if(done||e.target.closest("[data-act]"))return;e.preventDefault();dn={y:e.clientY,t:performance.now(),now:!!t0};ball.classList.add("h-held")};
