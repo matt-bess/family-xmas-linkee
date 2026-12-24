@@ -22,13 +22,14 @@ Object.assign(VIEWS,{
   team:()=>`<div class="tm"><div class="thead"><span id="tfaces"></span><div class="nm">${esc(me?.name)}</div>${FSOK?`<button class="linkb" id="fsb" data-act="tvfull">Full screen</button>`:""}<button class="linkb" data-act="change">Change</button></div>
     <nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
-    <div id="tplay"><button type="button" class="hap" id="hap" data-act="pad" hidden><img src="ui/m-face.webp" alt="" width="62" height="62"><div><b>Have a play</b><span>Dance, shout, call Marley over</span></div></button><div id="sgr"></div>${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck${dots}</p></div><div class="status" id="status"></div><div id="finbox"></div></div>
+    <div id="tplay"><button type="button" class="hap" id="hap" data-act="pad" hidden><img src="ui/m-face.webp" alt="" width="62" height="62"><div><b>Have a play</b><span>Dance, shout, call Marley over</span></div></button><div id="tcapl" class="capl"></div><div id="sgr"></div>${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck${dots}</p></div><div class="status" id="status"></div><div id="finbox"></div></div>
     <div id="tcards" hidden><section class="panel big1"><h3>Your sign</h3><div id="mine"></div></section>
       <section class="panel"><h3>Cards you've won <small id="wcount"></small></h3><div id="wonlist"></div></section>
       <section class="panel trade"><h3>Spare letters</h3><div id="trade"></div></section>
       <section class="panel" id="tpplw" hidden><h3>Who's playing? <small>tap to change</small></h3>${pplGrid("tppl")}</section>
-      <section class="panel"><h3>Your LINKEE voice <small>tap one to hear it</small></h3>${voiceGrid("cards")}</section>
-      <section class="panel"><h3>Team photo <small>it hangs in a gold frame on the TV</small></h3>${picBtn("cards")}</section>
+      <section class="panel"><h3>Your team</h3><div id="tcap"></div></section>
+      <section class="panel" id="tvoicew"><h3>Your LINKEE voice <small>tap one to hear it</small></h3>${voiceGrid("cards")}</section>
+      <section class="panel" id="tpicw"><h3>Team photo <small>it hangs in a gold frame on the TV</small></h3>${picBtn("cards")}</section>
       <p style="text-align:center"><button class="linkb" data-act="leave" data-arm="Tap again to leave">Leave this team</button></p></div>
     <div id="tboard" hidden><section class="panel"><h3>Leaderboard</h3><div id="board"></div></section></div></div>
     <div class="dock" id="dock"><div class="dockin">${sideHTML(TREATS.slice(0,3))}<div class="bzw" id="bzw"><div class="cap" id="bcap" aria-live="polite"></div><div class="pic" aria-hidden="true"><img class="u" src="ui/buzz-${me?.col|0}-up.webp" alt=""><img class="o" src="ui/buzz-${me?.col|0}-on.webp" alt=""><img class="d" src="ui/buzz-${me?.col|0}-down.webp" alt=""></div><button id="buzz" data-act="buzz" aria-label="LINKEE!">LINKEE!</button></div>${sideHTML(TREATS.slice(3))}</div></div>`,

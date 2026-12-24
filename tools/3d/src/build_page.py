@@ -46,7 +46,7 @@ r('function setTint(hex){try{const r=document.documentElement.style;if(hex)r.set
 cut('const VIEWS={','function draw(){','const VIEWS={\n  board:'+re.search(r'\n  board:(\(\)=>`<div class="game tv">.*?`),\n  host:',s,re.S).group(1)+'\n};\n'+rd('views.js').replace('/*QR*/[]',json.dumps(json.load(open(D+'qr.json')),separators=(',',':')))+'\n')
 # the flat scoreboard keeps its own QR, but it should open this version
 r('if(built!==key){built=key;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;app.innerHTML=VIEWS[key]()}',
-  'if(key==="board"&&!FLAT&&!okShape())FLAT=true;const vk=key==="board"&&!FLAT?"board3":key;\n  if(built!==vk){if(SHOW&&vk!=="board3"){try{SHOW.dispose()}catch(e){}SHOW=null;showSt=""}built=vk;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;fitKey="";document.body.classList.toggle("tv3d",vk==="board3");document.body.classList.toggle("flatb",vk==="board");document.body.classList.remove("typing","judging");$("#you")?.remove();app.innerHTML=VIEWS[vk]();window.scrollTo(0,0);if(vk==="board3")startShow()}')
+  'if(key==="board"&&!FLAT&&!okShape())FLAT=true;const vk=key==="board"&&!FLAT?"board3":key;\n  if(built!==vk){if(SHOW&&vk!=="board3"){try{SHOW.dispose()}catch(e){}SHOW=null;showSt=""}built=vk;padRound=null;tfRound=null;lastBackKey=lastFrontKey=lastCl="";cardRound=null;fitKey="";document.body.classList.toggle("tv3d",vk==="board3");document.body.classList.toggle("flatb",vk==="board");document.body.classList.remove("typing","judging","qspop");$("#you")?.remove();app.innerHTML=VIEWS[vk]();window.scrollTo(0,0);if(vk==="board3")startShow()}')
 r('$("#who").innerHTML=role&&key!=="gate"?','$("#who").innerHTML=role&&key!=="gate"&&vk!=="board3"?')
 r('  if($("#card"))updCard();','  if($("#card"))updCard();document.body.dataset.v=vk;if(vk==="join"||vk==="team")updPeople();if(vk==="join")updJoin();')
 r('if(key==="board"){const ab=$("#ansbar")','flatX();if(vk==="board"){const ab=$("#ansbar")')
@@ -108,7 +108,7 @@ r('.set({name:me.name,col:me.col|0,voice,vat:now,at:now})','.set({name:me.name,c
 r('gRef=db.doc("game/state");loadOwn();','gRef=db.doc("game/state");loadOwn();loadPeople();sgSub();qvSub();rvSub();hbSub();')
 r('    if(member)start();else{gate=true;draw()}','    if(member)start();else if(window.INCODE&&!INCODE.used){INCODE.used=1;enterCode(window.INCODE).then(()=>{if(!started){try{sessionStorage.removeItem("lk_in")}catch(e){}$("#rvp0")?.remove();gate=true;draw()}})}else{gate=true;draw()}')
 r('  updWin();\n  updPicBtns();\n  fxTick();\n}','  updWin();\n  updPicBtns();\n  fxTick();\n  rvTick();\n  hbTick();\n}')
-r('role==="team"?(me?"team":"join"):(role||"pick")','role==="team"?(me?"team":hbWait()?"hubw":"join"):(role||"pick")')
+r('role==="team"?(me?"team":"join"):(role||"pick")','role==="team"?(me?hbEd()?"join":"team":hbWait()?"hubw":"join"):(role||"pick")')
 r('    case"buzz":if(!G||!me)return;','''    case"ppl":pickPerson(v);return;
     case"ppladd":{const f=b.closest(".jstep,section")?.querySelector(".pplfile");f&&f.click();return}
     case"pprm":pplIds=pplIds.filter(x=>x!==v);db.doc("voices/a_index").set({ids:pplIds,at:Date.now()}).catch(()=>{});db.doc("voices/a_"+v).delete().catch(()=>{});break;
@@ -211,4 +211,23 @@ r('    case"swap":SHOW.fire("swap",{id:e.id});break}return true}','    case"boos
 # the newer side games: games/extra.json says which are ready ("on"). TRY=id puts one in for testing
 xg=[{k:v for k,v in e.items() if k!='on'} for e in json.load(open(D+'games/extra.json',encoding='utf-8')) if e.get('on') or e['id'] in os.environ.get('TRY','').split(',')]
 r('/*XG*/[]',json.dumps(xg,ensure_ascii=False,separators=(',',':')))
+# whoever starts a team is its captain
+r('teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,dv,...(jsel.size?{pl:[...jsel]}:{})}','teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,dv,...(jsel.size?{pl:[...jsel],cap:[...jsel][0]}:{})}')
+r('{picAt:pendingPicAt}:{}),...(jsel.size?{pl:[...jsel]}:{})})}','{picAt:pendingPicAt}:{}),...(jsel.size?{pl:[...jsel],cap:[...jsel][0]}:{})})}')
+# The database is free up to 50,000 reads a day, and every direct look counts (24 Dec). So: less often when nothing's live, and the question master
+# doesn't fetch every old buzz there's ever been, because checkBuzzes() already asks for this card's
+r('role==="board"&&live()?6000:15000;','live()?role==="board"?8000:15000:rvPh()?90000:45000;')
+r("""      if(!live())return;
+      const j=await rest("buzzes");if(!j)return;const nb={};(j.documents||[]).forEach(x=>{nb[x.name.split("/").pop()]=fsm(x.fields)});
+      if(Object.entries(nb).some(([id,b])=>b.round===G.round&&(!G.deal||b.deal===G.deal)&&!(bzRaw[id]&&bzRaw[id].at===b.at))){setBz(nb);onData();reconnect()}
+""","")
+r('||document.hidden||!auth?.currentUser)return;\n  bzChecking=true;','||document.hidden||!auth?.currentUser||role==="board"&&Date.now()-(checkBuzzes.at||0)<11000)return;\n  bzChecking=true;checkBuzzes.at=Date.now();')
+# the captain changing a team that's already there uses the same screens as starting one
+r('if(e.target.id==="joinf"){','if(e.target.id==="joinf"){if(hbEd()){hbEdNext();return}')
+r('if(me&&built==="team")db.doc("teams/"+me.id).update({picAt:at})','if(me&&(built==="team"||hbEd()))db.doc("teams/"+me.id).update({picAt:at})')
+r('if(me&&built==="team"){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"})','if(me&&(built==="team"||hbEd())){me.voice="own";LS.set("lk_team",me);db.doc("teams/"+me.id).update({voice:"own"})')
+r('if(me&&built==="team"){me.voice=v;','if(me&&(built==="team"||hbEd())){me.voice=v;')
+r('app.addEventListener("change",e=>{if(e.target.name==="tc"){','app.addEventListener("change",e=>{if(e.target.name==="tc"){if(hbEd())hbEdCol(+e.target.value);')
+# a new name goes along the bottom of the TV
+r('||g.col!==(t.col|0)){g.name=clip(t.name);','||g.col!==(t.col|0)){if(g.name!==clip(t.name)&&G.phase==="lobby")news(g.name+" "+vb(id,"are")+" now "+clip(t.name)+"!");g.name=clip(t.name);')
 open(OUT,'w',encoding='utf-8').write(s); print('ok',n,'changes',len(s)//1024,'KB')

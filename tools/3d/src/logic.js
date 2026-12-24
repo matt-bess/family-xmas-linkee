@@ -91,6 +91,7 @@ function updHost(){
   const cue=hq?hq.cue:playing?`<div class="lnk"><small>${ph==="won"||ph==="dead"?"The link was":"The link"}</small><b>${esc(c.link)}</b></div><ol>${[0,1,2,3].map(i=>`<li class="${i<sh||ph==="won"||ph==="dead"?"":i===sh&&ph==="q"?"next":"todo"}" style="--q:${QCOL[i]}"><span class="n">${i+1}</span><div>${qt(i)?`<p>${esc(qt(i))}</p>`:""}${kd==="picture"?medHTML(mediaOf(c,i),i,"host"):""}<div class="a">${esc(c.a?.[i])}</div></div></li>`).join("")}</ol><div class="cl${G.clue?"":" todo"}"><b>Clue</b>${esc(c.clue||"none on this card")}</div>`
     :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" "+vb(G.winner,"win")+"! Another game?":ph!=="lobby"&&!hq?"Getting the cards…":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
   if($("#cue").dataset.h!==cue){$("#cue").innerHTML=cue;$("#cue").dataset.h=cue}
+  /* a Quick Shot question fills his phone from top to bottom, whatever he'd scrolled to (Matt, 24 Dec: "doesn't pop up") */document.body.classList.toggle("qspop",!!hq?.pop);
   fitCue();
   const nPlayed=Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length,nB=Object.values(cards).filter(k=>k.pack).length,pB=nB?Object.entries(cards).filter(([id,k])=>k.pack&&(G?.deckUsed||G?.used||[]).includes(id)).length:0;
   const backB=G&&nPlayed?` <button class="linkb" data-act="reshuffle" data-arm="Tap again: all ${nC} back in">Put them all back</button>`:"";
@@ -125,9 +126,11 @@ function updHost(){
 /* the autocue shrinks its writing until the whole card fits above the big button; if it still can't, the question being asked is kept in view */
 let cueKey="",cueWas="";
 function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount].join("|");if(key===cueKey)return;const was=cueWas!==c.dataset.h;cueKey=key;cueWas=c.dataset.h;if($("#judge").childElementCount)return;
+  if(getComputedStyle(c).position==="fixed"){c.style.setProperty("--dock",d.offsetHeight+"px");let k=1;c.style.setProperty("--cf","1");for(let i=0;i<14&&c.scrollHeight>c.clientHeight+1&&k>.55;i++){k*=.94;c.style.setProperty("--cf",k.toFixed(3))}return}
   const top=c.getBoundingClientRect().top+scrollY,av=innerHeight-top-d.offsetHeight-2;let k=1;c.style.setProperty("--cf","1");for(let i=0;i<12&&c.offsetHeight>av&&k>.68;i++){k=Math.max(.68,k*Math.max(.88,Math.min(.985,Math.sqrt(av/c.offsetHeight))));c.style.setProperty("--cf",k.toFixed(3))}
   c.querySelectorAll("img").forEach(i=>{if(!i.complete)i.onload=()=>{cueKey=cueWas="";fitCue()}});
   /* a Quick Shot question is always brought into view: he might have started it from further down the page */
+  /* the start of any head to head as well */const hl=was&&c.querySelector(".hhl");if(hl&&c.getBoundingClientRect().top<-20){window.scrollTo({top:0,behavior:"smooth"});return}
   const sq=was&&c.querySelector(".qsq");if(sq){const r=sq.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-d.offsetHeight)window.scrollTo({top:0,behavior:"smooth"});return}
   if(was&&c.offsetHeight>av){const n=G?.phase==="q"?c.querySelectorAll("li")[Math.max(0,(G.shown|0)-1)]:null,b=(G?.clue?c.querySelector(".cl"):n)?.getBoundingClientRect();if(b){const lim=innerHeight-d.offsetHeight-6;if(b.bottom>lim)window.scrollBy({top:b.bottom-lim,behavior:"smooth"});else if(b.top<0)window.scrollBy({top:b.top-10,behavior:"smooth"})}else window.scrollTo({top:0,behavior:"smooth"})}}
 /* (an iPhone's address bar coming and going counts as a resize too: that must never move the page) */

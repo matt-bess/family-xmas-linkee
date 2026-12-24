@@ -124,6 +124,9 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 .hh .hhm.m-big{top:24vh;font-size:44vh;line-height:1;color:#fff;text-shadow:0 1.6vh 0 #0007,0 3vh 8vh #000;z-index:3}
 .hh .hhm.m-now{top:27vh;font-size:36vh;line-height:1;color:#fff;text-shadow:0 1.6vh 0 #0b5a24,0 3vh 8vh #000;z-index:3;animation:tkpop .3s cubic-bezier(.3,1.9,.5,1) both,fxout .4s .9s forwards}
 .hh[data-g=lights] h1,.hh.h-up h1{top:1.1vh;font-size:5.4vh}.hh[data-g=lights] .hhk,.hh.h-up .hhk{opacity:0}.hh[data-g=lights] .hhs,.hh.h-up .hhs{top:7vh;font-size:3vh}.hh[data-g=lights] .hhm{top:29.4vh}
+/* while there's a pattern to watch, the sign fills the middle. Then how long they've got to copy it */
+.hh[data-g=lights].h-eyes .hhm{top:12vh;font-size:4.6vh;color:#fff}.hh.h-eyes .hhp span{display:none}
+.hh .hhbar{left:50%;right:auto;top:35.4vh;width:44vw;margin-left:-22vw;height:1.5vh;border-radius:99px;background:#0008;box-shadow:inset 0 0 0 .2vh #ffffff40;overflow:hidden}.hhbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff5a2c,#ffcb62 55%,#8dff9a);transform-origin:0 50%;animation:hhbar 10s linear forwards}@keyframes hhbar{to{transform:scaleX(0)}}
 .hh.h-up h1{font-size:7vh;top:1.6vh}
 .hh.h-dark h1,.hh.h-dark .hhs,.hh.h-dark .hhk{opacity:.22}
 .hh .hhp{right:auto;transform:translateX(-50%);display:grid;gap:.5vh;justify-items:center}.hh .hhp.bye{opacity:0}

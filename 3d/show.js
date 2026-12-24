@@ -256,17 +256,17 @@ export async function createShow(o) {
   const slotCols = SLOTS.map(s => new T.Color(COL[s])), slotRim = slotCols.map((c, i) => i === 3 ? new T.Color("#cfd6dd") : c.clone().lerp(new T.Color("#ffffff"), .16));
   function signMat(kind, u) { const m = std({ roughness: kind === "rim" ? .28 : .5, metalness: kind === "rim" ? .55 : .1 });
     m.customProgramCacheKey = () => "sign-" + kind;
-    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u, { uC: { value: slotCols }, uR: { value: slotRim } }); sh.vertexShader = "attribute float slot;varying float vS;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvS=slot;");
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uC: { value: slotCols }, uR: { value: slotRim } }, u); sh.vertexShader = "attribute float slot;varying float vS;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvS=slot;");
       sh.fragmentShader = "uniform float uLit[6];uniform vec3 uC[6];uniform vec3 uR[6];uniform float uIce,uDim;varying float vS;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         int si=int(vS+.5);float Lt=uLit[si];vec3 Cc=${kind === "rim" ? "uR[si]" : "uC[si]"};diffuseColor.rgb=mix(Cc*.10+vec3(.028,.032,.038),Cc,clamp(Lt,0.,1.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.8,.95),uIce*.6);`)
         .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uC[si]*Lt*${kind === "rim" ? ".12" : ".55"}*uDim*(1.-uIce*.75);`) }; return m }
   const bulbVS = `attribute float slot;uniform float on[${SIGN.n}];varying float vOn;varying vec3 vN,vV;void main(){vOn=on[int(slot+.5)];vec4 p=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`;
-  const bulbFS = `uniform float uIce,uDim;varying float vOn;varying vec3 vN,vV;void main(){float f=max(dot(normalize(vN),normalize(vV)),0.);vec3 off=vec3(.16,.145,.13)*(.25+.75*f)+vec3(.5)*pow(1.-f,3.)*.35+vec3(.9)*pow(max(dot(normalize(vN),normalize(vec3(-.4,.7,.6))),0.),40.);vec3 hot=mix(vec3(1.,.50,.15),vec3(1.,.84,.52),f*f);vec3 c=mix(off,hot*(.62+.95*vOn),clamp(vOn*1.4,0.,1.));c=mix(c,vec3(.45,.78,1.)*(.25+vOn*.7),uIce);gl_FragColor=vec4(c*mix(1.,uDim,.8),1.);}`;
+  const bulbFS = `uniform float uIce,uDim,uOff;varying float vOn;varying vec3 vN,vV;void main(){float f=max(dot(normalize(vN),normalize(vV)),0.);vec3 off=vec3(.16,.145,.13)*(.25+.75*f)+vec3(.5)*pow(1.-f,3.)*.35+vec3(.9)*pow(max(dot(normalize(vN),normalize(vec3(-.4,.7,.6))),0.),40.);vec3 hot=mix(vec3(1.,.50,.15),vec3(1.,.84,.52),f*f);vec3 c=mix(off,hot*(.62+.95*vOn),clamp(vOn*1.4,0.,1.));c=mix(c,vec3(.45,.78,1.)*(.25+vOn*.7),uIce);gl_FragColor=vec4(c*mix(1.,uDim,.8)*mix(uOff,1.,clamp(vOn*1.6,0.,1.)),1.);}`;
   const haloVS = `attribute float slot;uniform float on[${SIGN.n}],uSz;varying float vOn;void main(){vOn=on[int(slot+.5)];vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=vOn<.02?0.:uSz*${D0.toFixed(2)}/-p.z;}`;
   const haloFS = `uniform float uIce,uDim;varying float vOn;void main(){float d=length(gl_PointCoord-.5)*2.;vec3 c=mix(vec3(1.,.55,.2),vec3(.4,.75,1.),uIce);gl_FragColor=vec4(c*exp(-d*d*4.6)*.085*vOn*uDim*smoothstep(1.,.75,d),1.);}`;
   const signs = new Set();
   class Sign { constructor(cap, only) { this.cap = cap; this.g = new T.Group(); this.lit = new Array(6).fill(0); this.want = new Array(6).fill(0); this.on = new Array(SIGN.n).fill(0); this.t0 = new Array(6).fill(-9); this.mode = "still"; this.only = only;
-      const u = this.u = { uLit: { value: this.lit }, on: { value: this.on }, uIce: { value: 0 }, uDim: { value: 1 }, uSz: { value: 10 } };
+      const u = this.u = { uLit: { value: this.lit }, on: { value: this.on }, uIce: { value: 0 }, uDim: { value: 1 }, uOff: { value: 1 }, uSz: { value: 10 } };
       this.m = new T.Group(); this.m.scale.setScalar(cap); this.g.add(this.m);
       const rim = new T.Mesh(SIGN.rim, signMat("rim", u)), face = new T.Mesh(SIGN.face, signMat("face", u)); rim.castShadow = true; rim.receiveShadow = face.receiveShadow = true;
       const bulbs = new T.Mesh(SIGN.bulbs, new T.ShaderMaterial({ vertexShader: bulbVS, fragmentShader: bulbFS, uniforms: u })), halo = new T.Points(SIGN.halo, new T.ShaderMaterial({ vertexShader: haloVS, fragmentShader: haloFS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); halo.renderOrder = 6;
@@ -276,11 +276,11 @@ export async function createShow(o) {
     slotPos(i, out) { return out.set(SIGN.cx[i], .5, .12).applyMatrix4(this.m.matrixWorld) }
     step(dt, scale) { this.u.uSz.value = this.cap * scale * .46 * (RTs.pr || 1);
       for (let b = 0; b < SIGN.n; b++) { const s = SIGN.bslot[b], j = b - SIGN.first[s], n = SIGN.count[s]; let v = 0;
-        if (this.want[s]) { const a = clock.t - this.t0[s] - j * .06; v = a < 0 ? 0 : a < .35 ? 1 + 1.6 * (1 - a / .35) : 1;
+        if (this.want[s]) { const a = clock.t - this.t0[s] - j * (this.snap ? .004 : .06); v = a < 0 ? 0 : a < .35 ? 1 + 1.6 * (1 - a / .35) : 1;
           if (this.mode === "chase") v = .25 + 1.15 * (((b * 3 + Math.floor(clock.t * 11)) % 6) < 3 ? 1 : 0); else if (this.mode === "pulse") v *= .75 + .55 * Math.sin(clock.t * 5 - s * .7) }
         else if (this.mode === "tease" && this.teaseSlot === s) v = .5 + .5 * Math.sin(clock.t * 7 - j * .5);
         this.on[b] += (v - this.on[b]) * Math.min(1, dt * (v > this.on[b] ? 26 : 9)) }
-      for (let i = 0; i < 6; i++) { const a = clock.t - this.t0[i], tv = this.want[i] ? (a < 9 ? smooth(.1, .6, a) * (1 + .9 * Math.exp(-a * 3)) : 1) : (this.mode === "tease" && this.teaseSlot === i ? .3 + .25 * Math.sin(clock.t * 7) : 0); this.lit[i] += (tv - this.lit[i]) * Math.min(1, dt * 12) } }
+      for (let i = 0; i < 6; i++) { const a = clock.t - this.t0[i], tv = this.want[i] ? (this.snap ? 1 + .45 * Math.exp(-Math.max(0, a) * 5) : a < 9 ? smooth(.1, .6, a) * (1 + .9 * Math.exp(-a * 3)) : 1) : (this.mode === "tease" && this.teaseSlot === i ? .3 + .25 * Math.sin(clock.t * 7) : 0); this.lit[i] += (tv - this.lit[i]) * Math.min(1, dt * (this.snap ? 32 : 12)); const m = this.glow && this.glow[i]; if (m) { const g = Math.min(1.25, this.lit[i]); m.visible = g > .02; m.material.opacity = g * .8 } } }
     dispose() { signs.delete(this); this.parts.forEach(p => p.material.dispose()) } }
 
   /* ---------- big 3D words ---------- */
@@ -797,9 +797,17 @@ export async function createShow(o) {
   const hhMsg = (t, cls = "") => { if (!hh.el) return; const m = hh.el.querySelector(".hhm"); m.className = "hhm " + cls; m.innerHTML = t; m.style.animation = "none"; void m.offsetWidth; m.style.animation = "" };
   const hhHead = (a, b) => { if (!hh.el) return; if (a !== undefined) hh.el.querySelector("h1").innerHTML = a; if (b !== undefined) hh.el.querySelector(".hhs").innerHTML = b };
   /* everyone in a row across the middle; the game with the big sign sits a little lower */
-  function hhArena(ms = 760) { const n = hh.ps.length, low = hh.D.g === "lights", how = hh.D.ph === "pick", R = Math.min(H * (low ? .122 : how ? .134 : .165), W * .86 / (n * 2.3)), y = H * (low ? -.010 : how ? .042 : .005);
+  function hhArena(ms = 760) { const n = hh.ps.length, low = hh.D.g === "lights", eyes = low && hh.eyes, how = hh.D.ph === "pick", R = Math.min(H * (eyes ? .072 : low ? .122 : how ? .134 : .165), W * .86 / (n * 2.3)), y = H * (eyes ? -.218 : low ? -.010 : how ? .042 : .005);
     /* (while they're reading how to play, everyone's a bit smaller and higher up, to leave room for it along the bottom) */ const z = 300 * PX.v, pz = persp(z);
     hh.ps.forEach((p, i) => { const g = p.g, x = (i - (n - 1) / 2) * R * 2.3; p.r.hero = true; p.r.homing = false; p.r.hk = (p.r.hk | 0) + 1; g.hero = [x * pz, (y - R * 1.36) * pz, z, R * (g.kind === "fig" ? .91 : 1) * pz]; stop(g.htw); const h0 = g.h; g.htw = tween(ms, e => { g.h = lerp(h0, 1, e) }, { ease: EASE.back, delay: i * 90 }); g.swirl(1.2); hhGlow(g, 1.2); p.x = x; if (p.el) { p.el.style.left = (W / 2 + x * 1.04) + "px"; p.el.style.top = (H / 2 - (y - R * 1.36) * 1.04 + H * .034) + "px"; p.el.style.width = R * 2.2 + "px" } }) }
+  /* the sign to copy: as big as the telly allows and properly lit up while the pattern's showing, then small again at the top (Matt, 24 Dec:
+     "bigger and brighter"). Behind each letter there's a glow in its own colour */
+  const hhGlowG = new T.PlaneGeometry(1, 1), hhCols = slotCols.map((c, i) => i === 3 ? new T.Color("#dfe8f2") : c.clone().lerp(new T.Color("#ffffff"), .10));
+  function hhSign(big, ms = 560) { const z = 260 * PX.v, pz = persp(z), cap = Math.min(W * (big ? .9 : .74) / SIGN.w, H * (big ? .372 : .138)) * pz, y = H * (big ? -.112 : .214) * pz; let s = hh.sign; const put = () => { s.m.scale.setScalar(s.cap); s.g.position.set(-s.w / 2, s.y0, z) };
+    if (!s) { s = hh.sign = new Sign(cap); s.snap = true; s.y0 = y; s.u.uC = { value: hhCols }; s.u.uDim.value = 2.0; s.u.uOff.value = .16; put(); s.glow = SLOTS.map((_, i) => { const m = new T.Mesh(hhGlowG, new T.MeshBasicMaterial({ map: glow, color: hhCols[i].clone().multiplyScalar(1.7), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); m.position.set(SIGN.cx[i], .5, -.16); m.scale.set(2.3, 2.6, 1); m.renderOrder = 4; m.visible = false; s.m.add(m); s.parts.push(m); return m }); s.g.scale.setScalar(.001); tween(420, e => s.g.scale.setScalar(Math.max(.001, e)), { ease: EASE.back }); stage.add(s.g); return s }
+    const c0 = s.cap, y0 = s.y0; if (Math.abs(c0 - cap) < 1) return s; stop(s.tw); s.tw = tween(ms, e => { s.cap = lerp(c0, cap, e); s.y0 = lerp(y0, y, e); put() }, { ease: EASE.io || EASE.out }); return s }
+  /* how long they've got to copy it, running down */
+  const hhBar = ms => { if (!hh.el) return; hh.el.querySelector(".hhbar")?.remove(); if (ms) { const b = hhE("div", "hhbar", "<i></i>"); b.firstChild.style.animationDuration = ms + "ms"; hh.el.appendChild(b) } };
   function hhBuild(D) { const el = hh.el = hhE("div", "hh", `<p class="hhk">Head to head</p><h1>${o.esc(D.n)}</h1><p class="hhs">${o.esc(D.s)}</p><div class="hhm"></div>`); el.dataset.g = D.g; root.appendChild(el);
     hh.ps.forEach(p => { p.el = hhE("div", "hhp", `<b>${o.esc(p.name)}</b><span>${p.name === p.team ? "&nbsp;" : o.esc(p.team)}</span><em></em>`); p.el.style.setProperty("--c", p.col); el.appendChild(p.el) });
     const st = hhE("ol", "hhow", (D.how || []).map(s => `<li>${o.esc(s)}</li>`).join("")); el.appendChild(st) }
@@ -818,7 +826,7 @@ export async function createShow(o) {
     /* somebody swapped in for a teammate */
     if (hh.ready) hhPeople(D).forEach(n => { const p = hh.ps.find(q => q.id === n.id); if (p && p.g !== n.g) { homeGlobes(p.r); p.g = n.g; p.name = n.name; p.el.querySelector("b").textContent = n.name; p.el.querySelector("span").textContent = n.name === n.team ? "\u00a0" : n.team; if (qs.on) qsSeat(p, hh.ps.indexOf(p), 700); else hhArena(700) } });
     hh.D = D; if (hh.ready) { if (qs.on && qs.g && D.ph === "pick" && qs.cn !== D.cn) { qsLay(D); qsDrop(0) } hhMarks(D); hhStep(D) } }
-  const hhStep = D => { if (D.ph !== "pick" && D.g !== "lights" && D.g !== "shot" && hh.ready && !hh.big && D.ph === "go") { hh.big = true; hhArena(520) } const key = D.ph + ":" + D.r + (D.g === "shot" ? ":" + D.rr + (D.rk ? "k" : "") + ":" + D.un : ""); if (key === hh.key) return; hh.key = key; (D.ph === "pick" ? hhPick : D.ph === "go" ? hhGo : D.ph === "rps" ? qsRps : D.ph === "show" ? hhShowR : hhDone)(D) };
+  const hhStep = D => { if (D.ph !== "pick" && D.g !== "lights" && D.g !== "shot" && hh.ready && !hh.big && D.ph === "go") { hh.big = true; hhArena(520) } const key = D.ph + ":" + D.r + (D.g === "shot" ? ":" + D.rr + (D.rk ? "k" : "") + ":" + D.un : ""); if (key === hh.key) return; hh.key = key; hhBar(0); (D.ph === "pick" ? hhPick : D.ph === "go" ? hhGo : D.ph === "rps" ? qsRps : D.ph === "show" ? hhShowR : hhDone)(D) };
   function hhStart(D) { const late = D.ph !== "pick" || D.age > 9000, k = begin("hh"); hh.k = k; hh.on = true; hh.ready = hh.big = false; hh.ps = hhPeople(D); if (hh.ps.length < 1) { hh.over = D.id; end(); return }
     if (D.ph === "done") { hh.over = D.id; end(); return }
     hideCard(true); setMood({ all: .22, blur: 2.6, key: .75, bulb: .55 }); look(0, 0, .04);
@@ -832,7 +840,7 @@ export async function createShow(o) {
 
   function hhPick(D) { hhHead(o.esc(D.n), D.g === "lights" ? "" : o.esc(D.s)); hhMsg(D.g === "shot" ? "" : "Grab your team's phone!"); hhHow(true) }
   /* little marks under each globe as phones report in */
-  function hhMarks(D) { D.ps.forEach(n => { const p = hh.ps.find(q => q.id === n.id); if (!p || !p.el) return; p.name = n.name; const out = D.out.includes(n.id), res = D.res[n.id] || {}; p.g.frost = out || n.in === "early" ? 1 : 0;
+  function hhMarks(D) { D.ps.forEach(n => { const p = hh.ps.find(q => q.id === n.id); if (!p || !p.el) return; p.name = n.name; const out = D.out.includes(n.id), res = D.res[n.id] || {}; p.g.frost = out && !D.sd && !D.nsd || n.in === "early" ? 1 : 0; if (out && (D.sd || D.nsd)) { if (!p.away) { p.away = true; hhGlow(p.g, .32) } hhLabel(p, hhPips(res)); return }
       if (D.g === "shot" && D.ph !== "pick") { const left = D.c[n.id]; hhLabel(p, D.ph === "rps" ? D.rk ? "" : n.rp ? "Picked!" : "Choosing…" : D.ph === "done" ? D.win === n.id ? "Down in one!" : "So close" : left > 0 ? left + (left === 1 ? " coin to go" : " to go") : "For the shot!", D.ph !== "rps" && D.ph !== "done" && left <= 0 || D.ph === "done" && D.win === n.id || n.rp && D.ph === "rps" && !D.rk ? "h-ok" : ""); return }
       if (D.ph === "pick") { hhLabel(p, n.rdy ? "Ready" : D.nofaces.includes(n.id) ? "Pick your player" : "Get ready…", n.rdy ? "h-ok" : ""); if (!n.rdy) p.rd = 0; else if (!p.rd) { p.rd = 1; o.sfx("pop"); p.g.hop.kick(170) } }
       else if (D.ph === "go") { const got = n.in !== undefined && n.in !== null;
@@ -848,12 +856,14 @@ export async function createShow(o) {
       hhWhen(w0 + 6000, () => { if (!ok()) return; o.sfx("whoosh"); hhRay("#071a3a", 700); rayGl = .12; rayTo = 1; setMood({ all: .03, blur: 3, key: .10, bulb: .1, tk: 0 }); hh.ps.forEach(p => { if (p.mk !== D.r) hhGlow(p.g, .17) }); hh.el.classList.add("h-dark"); hhMsg("Is it 10 yet?", "m-sm") });
       /* noises to put everyone off */
       const put = ["join", "pop", "flip", "tick", "whoosh", "tick"]; let t = w0 + 7100; for (let i = 0; i < 9; i++) { const n = put[Math.random() * put.length | 0]; later(t, () => ok() && o.sfx(n)); t += rnd(650, 1500) } }
-    else if (D.g === "lights") { hh.el.classList.remove("h-dark"); if (!hh.sign) { const s = hh.sign = new Sign(Math.min(W * .74 / SIGN.w, H * .138)), z = 260 * PX.v, pz = persp(z); s.cap *= pz; s.m.scale.setScalar(s.cap); s.g.position.set(-s.w / 2, H * .214 * pz, z); s.g.scale.setScalar(.001); tween(420, e => s.g.scale.setScalar(Math.max(.001, e)), { ease: EASE.back }); stage.add(s.g) }
-      hhHead("Copy the lights", `Round ${r} of 3: ${D.len} letters`); hhMsg("Watch the lights", "m-sm"); hhHow(true, 0); const s = hh.sign; for (let i = 0; i < 6; i++) s.set(i, false);
-      D.seq.slice(0, D.len).forEach((i, j) => { const at = w0 + D.lead + j * D.step; hhWhen(at, () => { if (ok()) { s.set(i, true, true); o.sfx("bulb", { i }) } }); hhWhen(at + D.step * .64, () => { if (is(k) && hh.sign) hh.sign.set(i, false, true) }) });
-      hhWhen(w0 + D.showMs, () => { if (ok()) { hhMsg("Now copy it on your phone!"); hhHow(true, 1); o.sfx("chime") } }) }
-    else { hhNowR = 0; hhRay("#17305e", 160); setMood({ all: .14 }); hhHead("Quick draw", `Round ${r} of ${D.of}: ${D.its}`); hhMsg("Wait for it…"); o.sfx("beat", { on: true }); hh.ps.forEach(p => { p.g.frost = 0 }); hhWhen(w0 + 700 + D.dl[r - 1], () => ok() && hhNow()) } }
+    else if (D.g === "lights") { hh.el.classList.remove("h-dark"); hh.eyes = true; hh.el.classList.add("h-eyes"); hhHow(false); hhRay("#120a2c", 420); rayGl = .25; setMood({ all: .05, key: .16 }); const s = hhSign(true); hhArena(560); for (let i = 0; i < 6; i++) s.set(i, false);
+      hhHead("Copy the lights", D.sd ? `Sudden death: ${D.len} new letters` : `Round ${r} of ${D.of}: ${D.len} letters`); hhMsg("Watch the lights", "m-sm"); if (D.sd) hhSudden();
+      D.seq.slice(0, D.len).forEach((i, j) => { const at = w0 + D.lead + j * D.step; hhWhen(at, () => { if (ok()) { s.set(i, true, true); o.sfx("bulb", { i }) } }); hhWhen(at + D.step * .68, () => { if (is(k) && hh.sign) hh.sign.set(i, false, true) }) });
+      hhWhen(w0 + D.showMs, () => { if (!ok()) return; hh.eyes = false; hh.el.classList.remove("h-eyes"); hhSign(false); hhArena(560); hhRay("#5d2aa6", 300); rayGl = 1; setMood({ all: .22, key: .75 }); hhMsg("Now copy it on your phone!"); hhHow(true, 1); o.sfx("chime"); hhBar(D.lim) }) }
+    else { hhNowR = 0; hhRay("#17305e", 160); setMood({ all: .14 }); hhHead("Quick draw", D.sd ? `Sudden death: ${D.its}` : `Round ${r} of ${D.of}: ${D.its}`); if (D.sd) hhSudden(); hhMsg("Wait for it…"); o.sfx("beat", { on: true }); hh.ps.forEach(p => { p.g.frost = 0 }); hhWhen(w0 + 700 + D.dl[r - 1], () => ok() && hhNow()) } }
 
+  /* level at the end: whoever wins the next round wins it */
+  const hhSudden = () => { o.sfx("bang"); shake(.4); flash("#ff5a3c", .5, 500); bigWord("SUDDEN DEATH!", WM.red, { y: H * .03, w: .80, h: .22, ms: 1500, stag: 34, z: 420 }) }, hhDraws = D => later(1500, () => { if (!is(hh.k) || !D.nsd || hh.D.ph !== "show") return; hhMsg("It's a draw!", ""); o.sfx("roll") });
   /* what happened in a round of quick draw: the quickest pelts everyone else */
   function hhPelt(D) { o.sfx("beat", { on: false }); const w = hh.ps.find(p => p.id === D.rw); hh.ps.forEach(p => { const x = D.res[p.id] || {}; hhLabel(p, x.v === "early" ? "Too soon!" : typeof x.v === "number" ? (x.v / 1000).toFixed(2) + " sec" : "Too slow", (p === w ? "h-ok" : "h-no") + " m-t") });
     if (!w) { hhMsg("Nobody!", "m-sm"); return } hhMsg(o.esc(w.name) + "!", ""); w.g.hop.kick(260); w.g.swirl(1.2); const a = w.g.g.position.clone(); a.y += w.g.hero[3] * 1.4; a.z += w.g.hero[3];
@@ -861,7 +871,7 @@ export async function createShow(o) {
     later(1500, () => { if (is(hh.k)) hh.ps.forEach(p => { const x = D.res[p.id] || {}; hhLabel(p, hhPips(x), "") }) }) }
   /* how a round of copy the lights came out: how long everybody took, then who's won how many */
   function hhCopied(D) { const w = hh.ps.find(p => p.id === D.rw); hhHow(true, 2); hh.ps.forEach(p => { const x = D.res[p.id] || {}; hhLabel(p, x.ok ? (x.t / 1000).toFixed(1) + " sec" : `${x.v | 0} of ${D.len}`, (p === w ? "h-ok" : x.ok ? "" : "h-no") + " m-t") }); if (!w) { hhMsg("Nobody!", "m-sm"); o.sfx("aww", { v: .6 }); return } hhMsg(o.esc(w.name) + "!", ""); o.sfx("sparkle"); w.g.hop.kick(260); w.g.swirl(1.2); later(1700, () => { if (is(hh.k)) hh.ps.forEach(p => hhLabel(p, hhPips(D.res[p.id] || {}), "")) }) }
-  function hhShowR(D) { if (D.g === "lights") hhCopied(D); else hhPelt(D) }
+  function hhShowR(D) { hhDraws(D); if (D.g === "lights") hhCopied(D); else hhPelt(D) }
 
   /* the result, then the letter */
   function hhDone(D) { const k = hh.k; hh.el.classList.remove("h-dark"); if (D.g !== "shot") { hhRay("#5d2aa6", 260); rayTo = .96; setMood({ all: .22, blur: 2.6, key: .9, bulb: .8 }) } hh.ps.forEach(p => hhGlow(p.g, 1.2)); o.sfx("beat", { on: false });
@@ -873,10 +883,10 @@ export async function createShow(o) {
       hh.ps.forEach(p => { if (p !== w) { p.el && p.el.classList.add("bye"); homeGlobes(p.r) } }); const z = 330 * PX.v, pz = persp(z), R = H * (w.g.kind === "fig" ? .166 : .185), h0 = w.g.hero.slice(), h1 = [0, (H * -.024 - R * 1.36) * pz, z, R * pz]; tween(620, e => { for (let i = 0; i < 4; i++) w.g.hero[i] = lerp(h0[i], h1[i], e) }, { ease: EASE.back }); w.el.classList.add("bye"); w.g.frost = 0; w.g.crownDance = clock.t + 4.5; w.g.swirl(1.3); hh.ps.forEach(p => { if (p !== w && p.g.mood) p.g.mood("sad", 4) });
       hhRay("#c98a12", 160); flash("#ffd27a", .6, 600); shake(.5); o.sfx("fanfare"); confetti(170, 0, -H * .2, 260, { up: 1700, spread: 1300 }); o.wag && o.wag();
       /* which letter? round and round the sign, slowing down */
-      later(2200, () => { if (!is(k)) return; if (!hh.sign) { const s = hh.sign = new Sign(Math.min(W * .74 / SIGN.w, H * .138)), z2 = 260 * PX.v, p2 = persp(z2); s.cap *= p2; s.m.scale.setScalar(s.cap); s.g.position.set(-s.w / 2, H * .214 * p2, z2); stage.add(s.g) } const s = hh.sign, L2 = SLOTS.indexOf(D.l); for (let i = 0; i < 6; i++) s.set(i, false); hhHead("And the letter is…", ""); hh.el.classList.add("h-up"); o.sfx("roll");
+      later(2200, () => { if (!is(k)) return; const s = hhSign(false, 300), L2 = SLOTS.indexOf(D.l); for (let i = 0; i < 6; i++) s.set(i, false); hhHead("And the letter is…", ""); hh.el.classList.add("h-up"); o.sfx("roll");
         const T0 = []; let t = 0, d = 70; while (t < 2000) { T0.push(t); t += d; d *= 1.16 } const N = T0.length; T0.forEach((at, j) => later(at, () => { if (!is(k)) return; const i = (((L2 - (N - 1 - j)) % 6) + 6) % 6, last = j === N - 1; for (let q2 = 0; q2 < 6; q2++) s.set(q2, q2 === i, last); o.sfx("bulb", { i }); if (last) { o.sfx("dock"); shake(.4); hhHead(D.lname.replace(/^the /, "The ") + "!", ""); const v = new T.Vector3(); s.slotPos(i, v); toStage(v); sparks(60, v.x, v.y, v.z, { sp: 700, s: 22 }) } })) });
       later(D.letterMs - D.winMs, () => { if (!is(k)) return; const r = rows.get(D.win), from = new T.Vector3(); hh.sign.slotPos(SLOTS.indexOf(D.l), from); toStage(from); r.hhold = D.l; r.hhT = clock.t + 9; const cap = hh.sign.cap; hh.over = D.id; end(); award(r, D.l, 1, { from, size: cap }) }) }) }
-  function hhClean() { hh.on = hh.ready = false; qsClean(); stop(hh.rt); rayGl = 1; o.sfx("beat", { on: false }); if (hh.el) { const e = hh.el; hh.el = null; e.classList.add("bye"); setTimeout(() => e.remove(), 420) } if (hh.sign) { const s = hh.sign; hh.sign = null; stage.remove(s.g); s.dispose() } hh.ps.forEach(p => { p.g.frost = 0 }); hh.ps = [] }
+  function hhClean() { hh.on = hh.ready = false; qsClean(); stop(hh.rt); rayGl = 1; o.sfx("beat", { on: false }); if (hh.el) { const e = hh.el; hh.el = null; e.classList.add("bye"); setTimeout(() => e.remove(), 420) } if (hh.sign) { const s = hh.sign; hh.sign = null; stage.remove(s.g); s.dispose() } hh.ps.forEach(p => { p.g.frost = 0 }); hh.ps = []; hh.eyes = false }
   /* ---------- quick shot ----------
      Head to head number four. A table comes up with two players behind it, a row of chocolate coins each and a shot in the middle, and
      Marley in between with his paws on the edge. D.c is how many coins each has left, D.la and D.lw what the last answer was and who got it. */

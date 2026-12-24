@@ -18,3 +18,7 @@
   .qsw{--f:30px;--q:11px}.qsw>div{padding:4px 10px}.qsw b{font-size:17px}.qst{margin-top:8px;font-size:14px}.qst.q-hot{font-size:16px}.qsq{margin-top:3px;font-size:calc(29px*var(--cf,1))}.qsa{margin-top:8px;padding:5px 18px 6px;font-size:calc(25px*var(--cf,1))}.qsl{display:none}}
 /* and the smallest phones */
 @media (max-width:350px){[data-role=host] .top .brand>span,[data-role=host] .top h1{font-size:12.5px!important}.steps7 i{min-width:27px;height:29px;padding:0 6px;font-size:12px}.steps7 i+i{margin-left:7px}.steps7 i+i::before{width:7px}.qsw{--f:32px;--q:9px;gap:6px}.qsw>div{padding:6px;gap:6px}.qsw b{font-size:17px}}
+
+/* the question master's phone: the question on its own, filling the screen above the buttons */
+@media (max-width:900px) and (orientation:portrait){body.qspop #cue{position:fixed;left:0;right:0;top:0;bottom:calc(var(--dock,250px) - 26px);z-index:8;margin:0;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 34px;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;background:radial-gradient(130% 80% at 50% 12%,#1d4a60,#07151c 78%);animation:qspop .32s cubic-bezier(.2,1.3,.4,1)}body.qspop .qsq{font-size:calc(42px*var(--cf,1))}body.qspop .qsa{font-size:calc(34px*var(--cf,1))}body.qspop .cue>.hhr{text-align:center;margin-bottom:0}}
+@keyframes qspop{0%{transform:scale(.94);opacity:0}100%{transform:none;opacity:1}}

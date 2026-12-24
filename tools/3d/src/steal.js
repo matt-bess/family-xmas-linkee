@@ -14,7 +14,8 @@ function stDue(){if(!stCan()||G.hh===false)return false;const r=G.round|0;return
 let stT=null,stF=0;const stTickIn=ms=>{clearTimeout(stT);stT=setTimeout(stTick,ms)};
 function stBegin(){const l=stAll();if(!l.length)return;const[id,s]=l[Math.random()*l.length|0],t=G.teams[id];t.c[s]--;G.stAt=G.round|0;stF=0;G.steal={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),from:id,l:s,ph:"go",at:Date.now(),seed:Math.random()*1e6|0,by:HID};musHush();news("Marley's pinched "+lname(s)+" from "+t.name+"! Catch him on your phone.");save();stTickIn(300)}
 const stRep=D=>Object.entries(teams).filter(([id,t])=>G.teams[id]&&t?.sl&&t.sl.id===D.id&&t.sl.v>0).map(([id,t])=>({id,v:+t.sl.v,w:String(t.sl.w||"")})).sort((a,b)=>a.v-b.v);
-function stTick(){stT=null;const D=role==="host"?stD():null;if(!D||D.given)return;const now=Date.now(),t=now-D.at;if(D.by!==HID){if(t<STSHOW+STRUN+9000){stTickIn(1500);return}D.by=HID}
+let stW={k:""};
+function stTick(){stT=null;const D=hhRuns()?stD():null;if(!D||D.given)return;const now=Date.now(),t=now-D.at;/* (the TV steps in if the question master's phone is asleep) */if(D.by!==HID){const kk=D.id+D.ph,tv=role==="board",got=stRep(D).length>0;if(stW.k!==kk)stW={k:kk,at:now,f:0};if(got&&!stW.f)stW.f=now;if(!(now-stW.at>(D.ph==="done"?STEND+2500:STSHOW+STRUN+(tv?4500:9000))||tv&&stW.f&&now-stW.f>4500)){stTickIn(900);return}D.by=HID}
   if(D.ph==="done"){if(t>=STEND){stGive();save()}else stTickIn(Math.max(80,STEND-t));return}
   const r=stRep(D);if(r.length&&!stF)stF=now;if(stF&&(now-stF>1300||r.length>=hhHere().length)){stDone(r[0]);return}if(t>STSHOW+STRUN+2500){stDone(null);return}stTickIn(220)}
 function stDone(r){const D=G.steal;D.ph="done";D.win=r?r.id:null;D.w=r?r.w:"";D.v=r?Math.round(r.v):0;D.at=Date.now();save();stTickIn(200)}

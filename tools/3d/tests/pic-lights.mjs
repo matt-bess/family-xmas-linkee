@@ -1,0 +1,7 @@
+// just the look of Copy the lights on the TV while a pattern's showing
+import{open}from'./wall.mjs';const g=await open({tvs:process.argv[2]||'1280x720',screens:'p1:390x844,qm:390x664',lag:20,w:2200,h:1500});const W=ms=>g.pg.waitForTimeout(ms);const adv=async ms=>{for(let t=0;t<ms;t+=100)await g.tv.evaluate(()=>SHOW.advance(100,1000/60))};
+await g.pg.evaluate(async()=>{__hub.nobots=true;let i=0;for(const b of __hub.bots.slice(0,2))await __hub.write('teams/'+b.id,{name:b.name,col:b.col,voice:b.voice,pl:b.pl,at:Date.now(),vat:Date.now(),cat:Date.now()},false,b.id)});await W(400);await g.act('start');await W(400);await g.tv.evaluate(()=>SHOW.skipIntro());await adv(1500);await g.act('deal','d1');await adv(2500);await g.act('flip');await g.act('next');await g.act('dead');await adv(2000);await g.act('duel','lights');await adv(6500);await g.qm.evaluate(()=>__game.x('G.duel.at-=9e3'));await g.act('hhgo');await adv(1500);
+/* straight to each letter, one after another */
+const seq=[0,1,3,5];for(const i of seq){await g.tv.evaluate(i=>{const s=SHOW.hhSign?.();},i);}
+const D=await g.tv.evaluate(()=>__game.x('JSON.stringify([hhLead(G.duel.r),hhStepMs(G.duel.r),hhSeq(G.duel)])')).then(JSON.parse);console.log(JSON.stringify(D));await adv(Math.max(0,1100+D[0]-1500));for(let i=0;i<4;i++){await adv(300);await g.tv.evaluate(()=>SHOW.draw());await(await g.pg.$('#tv')).screenshot({path:`out/pl-${i}.jpg`,type:'jpeg',quality:86});await adv(D[1]-300)}
+console.log(g.errs.filter(e=>!/404|Allow attr|KHR/.test(e)).slice(0,4));await g.close();

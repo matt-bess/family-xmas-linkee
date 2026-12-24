@@ -48,17 +48,17 @@
   const slotCols = SLOTS.map(s => new T.Color(COL[s])), slotRim = slotCols.map((c, i) => i === 3 ? new T.Color("#cfd6dd") : c.clone().lerp(new T.Color("#ffffff"), .16));
   function signMat(kind, u) { const m = std({ roughness: kind === "rim" ? .28 : .5, metalness: kind === "rim" ? .55 : .1 });
     m.customProgramCacheKey = () => "sign-" + kind;
-    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u, { uC: { value: slotCols }, uR: { value: slotRim } }); sh.vertexShader = "attribute float slot;varying float vS;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvS=slot;");
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uC: { value: slotCols }, uR: { value: slotRim } }, u); sh.vertexShader = "attribute float slot;varying float vS;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvS=slot;");
       sh.fragmentShader = "uniform float uLit[6];uniform vec3 uC[6];uniform vec3 uR[6];uniform float uIce,uDim;varying float vS;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         int si=int(vS+.5);float Lt=uLit[si];vec3 Cc=${kind === "rim" ? "uR[si]" : "uC[si]"};diffuseColor.rgb=mix(Cc*.10+vec3(.028,.032,.038),Cc,clamp(Lt,0.,1.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.8,.95),uIce*.6);`)
         .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uC[si]*Lt*${kind === "rim" ? ".12" : ".55"}*uDim*(1.-uIce*.75);`) }; return m }
   const bulbVS = `attribute float slot;uniform float on[${SIGN.n}];varying float vOn;varying vec3 vN,vV;void main(){vOn=on[int(slot+.5)];vec4 p=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`;
-  const bulbFS = `uniform float uIce,uDim;varying float vOn;varying vec3 vN,vV;void main(){float f=max(dot(normalize(vN),normalize(vV)),0.);vec3 off=vec3(.16,.145,.13)*(.25+.75*f)+vec3(.5)*pow(1.-f,3.)*.35+vec3(.9)*pow(max(dot(normalize(vN),normalize(vec3(-.4,.7,.6))),0.),40.);vec3 hot=mix(vec3(1.,.50,.15),vec3(1.,.84,.52),f*f);vec3 c=mix(off,hot*(.62+.95*vOn),clamp(vOn*1.4,0.,1.));c=mix(c,vec3(.45,.78,1.)*(.25+vOn*.7),uIce);gl_FragColor=vec4(c*mix(1.,uDim,.8),1.);}`;
+  const bulbFS = `uniform float uIce,uDim,uOff;varying float vOn;varying vec3 vN,vV;void main(){float f=max(dot(normalize(vN),normalize(vV)),0.);vec3 off=vec3(.16,.145,.13)*(.25+.75*f)+vec3(.5)*pow(1.-f,3.)*.35+vec3(.9)*pow(max(dot(normalize(vN),normalize(vec3(-.4,.7,.6))),0.),40.);vec3 hot=mix(vec3(1.,.50,.15),vec3(1.,.84,.52),f*f);vec3 c=mix(off,hot*(.62+.95*vOn),clamp(vOn*1.4,0.,1.));c=mix(c,vec3(.45,.78,1.)*(.25+vOn*.7),uIce);gl_FragColor=vec4(c*mix(1.,uDim,.8)*mix(uOff,1.,clamp(vOn*1.6,0.,1.)),1.);}`;
   const haloVS = `attribute float slot;uniform float on[${SIGN.n}],uSz;varying float vOn;void main(){vOn=on[int(slot+.5)];vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=vOn<.02?0.:uSz*${D0.toFixed(2)}/-p.z;}`;
   const haloFS = `uniform float uIce,uDim;varying float vOn;void main(){float d=length(gl_PointCoord-.5)*2.;vec3 c=mix(vec3(1.,.55,.2),vec3(.4,.75,1.),uIce);gl_FragColor=vec4(c*exp(-d*d*4.6)*.085*vOn*uDim*smoothstep(1.,.75,d),1.);}`;
   const signs = new Set();
   class Sign { constructor(cap, only) { this.cap = cap; this.g = new T.Group(); this.lit = new Array(6).fill(0); this.want = new Array(6).fill(0); this.on = new Array(SIGN.n).fill(0); this.t0 = new Array(6).fill(-9); this.mode = "still"; this.only = only;
-      const u = this.u = { uLit: { value: this.lit }, on: { value: this.on }, uIce: { value: 0 }, uDim: { value: 1 }, uSz: { value: 10 } };
+      const u = this.u = { uLit: { value: this.lit }, on: { value: this.on }, uIce: { value: 0 }, uDim: { value: 1 }, uOff: { value: 1 }, uSz: { value: 10 } };
       this.m = new T.Group(); this.m.scale.setScalar(cap); this.g.add(this.m);
       const rim = new T.Mesh(SIGN.rim, signMat("rim", u)), face = new T.Mesh(SIGN.face, signMat("face", u)); rim.castShadow = true; rim.receiveShadow = face.receiveShadow = true;
       const bulbs = new T.Mesh(SIGN.bulbs, new T.ShaderMaterial({ vertexShader: bulbVS, fragmentShader: bulbFS, uniforms: u })), halo = new T.Points(SIGN.halo, new T.ShaderMaterial({ vertexShader: haloVS, fragmentShader: haloFS, uniforms: u, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); halo.renderOrder = 6;
@@ -68,11 +68,11 @@
     slotPos(i, out) { return out.set(SIGN.cx[i], .5, .12).applyMatrix4(this.m.matrixWorld) }
     step(dt, scale) { this.u.uSz.value = this.cap * scale * .46 * (RTs.pr || 1);
       for (let b = 0; b < SIGN.n; b++) { const s = SIGN.bslot[b], j = b - SIGN.first[s], n = SIGN.count[s]; let v = 0;
-        if (this.want[s]) { const a = clock.t - this.t0[s] - j * .06; v = a < 0 ? 0 : a < .35 ? 1 + 1.6 * (1 - a / .35) : 1;
+        if (this.want[s]) { const a = clock.t - this.t0[s] - j * (this.snap ? .004 : .06); v = a < 0 ? 0 : a < .35 ? 1 + 1.6 * (1 - a / .35) : 1;
           if (this.mode === "chase") v = .25 + 1.15 * (((b * 3 + Math.floor(clock.t * 11)) % 6) < 3 ? 1 : 0); else if (this.mode === "pulse") v *= .75 + .55 * Math.sin(clock.t * 5 - s * .7) }
         else if (this.mode === "tease" && this.teaseSlot === s) v = .5 + .5 * Math.sin(clock.t * 7 - j * .5);
         this.on[b] += (v - this.on[b]) * Math.min(1, dt * (v > this.on[b] ? 26 : 9)) }
-      for (let i = 0; i < 6; i++) { const a = clock.t - this.t0[i], tv = this.want[i] ? (a < 9 ? smooth(.1, .6, a) * (1 + .9 * Math.exp(-a * 3)) : 1) : (this.mode === "tease" && this.teaseSlot === i ? .3 + .25 * Math.sin(clock.t * 7) : 0); this.lit[i] += (tv - this.lit[i]) * Math.min(1, dt * 12) } }
+      for (let i = 0; i < 6; i++) { const a = clock.t - this.t0[i], tv = this.want[i] ? (this.snap ? 1 + .45 * Math.exp(-Math.max(0, a) * 5) : a < 9 ? smooth(.1, .6, a) * (1 + .9 * Math.exp(-a * 3)) : 1) : (this.mode === "tease" && this.teaseSlot === i ? .3 + .25 * Math.sin(clock.t * 7) : 0); this.lit[i] += (tv - this.lit[i]) * Math.min(1, dt * (this.snap ? 32 : 12)); const m = this.glow && this.glow[i]; if (m) { const g = Math.min(1.25, this.lit[i]); m.visible = g > .02; m.material.opacity = g * .8 } } }
     dispose() { signs.delete(this); this.parts.forEach(p => p.material.dispose()) } }
 
   /* ---------- big 3D words ---------- */

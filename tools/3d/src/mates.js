@@ -10,6 +10,8 @@ const dvP=x=>Array.isArray(x?.p)?x.p.map(String):[];
 const mineP=()=>{if(!me)return[];const all=plOf(me.id);if(!multi())return all;const m=new Set(dvP(dvOf(me.id)[DK]));return all.filter(x=>m.has(x))};
 const myNames=()=>{const n=mineP().map(x=>PPL[x].name);return n.length?n.length>1?n.slice(0,-1).join(", ")+" & "+n.slice(-1):n[0]:"Teammate"};
 const setMe=o=>{me=o;LS.set("lk_team",me)};
+/* the captain chooses the team's name, colour, shout and photo: picked in the draw, or whoever started the team. If they've gone, anybody can */
+const capOf=id=>{const c=String(teams[id]?.cap||"");return c&&plOf(id).includes(c)?c:""},isCap=()=>{if(!me)return false;const c=capOf(me.id);return!c||!multi()||mineP().includes(c)};
 
 /* join a team that's already in the room */
 async function joinMate(id){const st=teams[id];if(!st)return;const add=[...jsel],cur=plOf(id),all=[...new Set([...cur,...add])];if(all.length>TEAMMAX){toast("That team's full. Six people at most.",1);return}
@@ -28,7 +30,7 @@ function newTeam(){const b=document.querySelector("[data-act=newteam]"),s=b?.que
 async function rejoinTeam(){if(!me)return;const now=Date.now(),p=me.mine||me.pl||[],F=FVAL(),dev={p,at:now};if(teams[me.id]){const u={["dv."+DK]:dev};if(p.length&&F)u.pl=F.arrayUnion(...p);return db.doc("teams/"+me.id).update(u)}
   return db.doc("teams/"+me.id).set({name:me.name,col:me.col|0,voice,vat:now,cat:now,at:now,dv:{[DK]:dev},...(p.length?{pl:F?.arrayUnion?F.arrayUnion(...p):p}:{})},{merge:true})}
 /* the team's own entry is the truth: a new name, colour, voice or person set on one phone shows on the others */
-function syncMe(){if(role!=="team"||!me)return;const t=teams[me.id];if(!t)return;let ch=false;const set=(k,v)=>{if(me[k]!==v){me[k]=v;ch=true}};set("name",clip(t.name));if(!colFixing)set("col",t.col|0);if(t.voice&&!voiceFixing&&me.voice!==t.voice){set("voice",t.voice);if(multi()){voice=t.voice;LS.set("lk_voice",voice)}}
+function syncMe(){if(role!=="team"||!me)return;const t=teams[me.id];if(!t)return;let ch=false;const set=(k,v)=>{if(me[k]!==v){me[k]=v;ch=true}};if(me.name!==clip(t.name)&&!hbEd()&&built==="team"&&!t.ch)toast("You're "+clip(t.name)+" now!",1);set("name",clip(t.name));if(!colFixing)set("col",t.col|0);if(t.voice&&!voiceFixing&&me.voice!==t.voice){set("voice",t.voice);if(multi()){voice=t.voice;LS.set("lk_voice",voice);if(voice==="own"){ownTried=false;loadOwn()}}}
   if(Array.isArray(t.pl)&&t.pl.join()!==(me.pl||[]).join()){me.pl=t.pl.slice();ch=true}const d=dvOf(me.id),mn=d[DK]?dvP(d[DK]):null;if(mn&&mn.join()!==(me.mine||[]).join()){me.mine=mn;ch=true}if(ch)LS.set("lk_team",me);
   /* a phone that was here before its teammates' adds itself to the list */
   if(Object.keys(d).length&&!d[DK]&&!syncMe.on){syncMe.on=true;const taken=new Set(Object.values(d).flatMap(dvP));db.doc("teams/"+me.id).update({["dv."+DK]:{p:(me.pl||[]).filter(x=>!taken.has(x)),at:Date.now()}}).catch(()=>{}).finally(()=>setTimeout(()=>{syncMe.on=false},4000))}}
