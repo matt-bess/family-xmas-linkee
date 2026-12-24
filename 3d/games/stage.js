@@ -1,7 +1,7 @@
 /* stage.js: the drawing engine behind the piano. A rendered picture of the room, split into layers of light so each can be turned up and down,
    with real 3D things in front of it, then a soft glow and film-like colour over the lot. */
-import * as T from "../lib/three-c.js?v=20261224-19";
-import { QUAL, keeper } from "./quality.js?v=20261224-19";
+import * as T from "../lib/three-c.js?v=20261224-20";
+import { QUAL, keeper } from "./quality.js?v=20261224-20";
 export { T };
 export const PI = Math.PI, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) }, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export const EASE = { lin: x => x, out: x => 1 - (1 - x) ** 3, in: x => x ** 3, io: x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, back: x => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2 };
