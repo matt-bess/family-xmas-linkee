@@ -1,9 +1,9 @@
 /* golf-scene.js: the crazy golf course, as the TV shows it. The snow, the carpets and everything that stays still have had their light worked out
    beforehand (tools/3d/golf), so they cost next to nothing to draw. The balls, the people, the sails, the train, Marley and the rest are lit
    as they move. Places are in the garden's metres: x right, y up, z towards us. golf.js does the rolling; this only draws it. */
-import { makeStage, T, PI, clamp, lerp, rnd, smooth, angd, EASE } from "./stage.js?v=20261224-13";
-import { HOLES, ground, mover, BR, CUP } from "./golf.js?v=20261224-13";
-import { toWorld } from "./course.js?v=20261224-13";
+import { makeStage, T, PI, clamp, lerp, rnd, smooth, angd, EASE } from "./stage.js?v=20261224-14";
+import { HOLES, ground, mover, BR, CUP } from "./golf.js?v=20261224-14";
+import { toWorld } from "./course.js?v=20261224-14";
 const PS = .84, TAU = PI * 2, NIGHT = "#0d1d3d";
 export async function createCourse(o) {
   const say = (n, d) => o.sfx && o.sfx(n, d), base = "golfset/", V = o.v ? "?v=" + o.v : "";
@@ -16,7 +16,7 @@ export async function createCourse(o) {
   const uT = { value: 0 }, uFogC = { value: lin(NIGHT).multiplyScalar(1.5) }, FOG = `uniform vec3 uFogC;vec3 fog(vec3 c,float d){return mix(c,uFogC,(1.-exp(-max(d-9.,0.)*.0105))*.75);}`;
   const envT = scene.environment, solid = new T.ShaderMaterial({ uniforms: { uFogC, uM: { value: J.max }, uSky: { value: lin("#5b7fc4").multiplyScalar(.55) }, uWarm: { value: lin("#ffce8a").multiplyScalar(1.6) } }, vertexShader: `attribute vec4 col;varying vec3 vC,vN,vP;varying float vG;uniform float uM;void main(){vC=col.rgb*col.rgb*uM;vG=col.a>.99?-1.:col.a*1.275;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     /* a cheap shine: the sky above, and the warm lights round about */
-    fragmentShader: `${FOG}uniform vec3 uSky,uWarm;varying vec3 vC,vN,vP;varying float vG;void main(){vec3 c=vC,V=normalize(cameraPosition-vP);float d=length(cameraPosition-vP);if(vG>0.){vec3 N=normalize(vN),R=reflect(-V,N);float f=.05+.95*pow(1.-max(dot(N,V),0.),5.),b=smoothstep(.15,.9,R.y),k=pow(max(dot(R,normalize(vec3(-.35,.78,.5))),0.),46.);c+=vG*(f*mix(uWarm*.10,uSky,b)+uWarm*k*.34*(.4+length(vC)));}gl_FragColor=vec4(fog(c,d),1.);}` });
+    fragmentShader: `${FOG}uniform vec3 uSky,uWarm;varying vec3 vC,vN,vP;varying float vG;void main(){vec3 c=vC,V=normalize(cameraPosition-vP);float d=length(cameraPosition-vP);/* a post right in front of the camera fades away */if(d<2.3&&vP.y>.35&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>smoothstep(1.0,2.3,d))discard;if(vG>0.){vec3 N=normalize(vN),R=reflect(-V,N);float f=.05+.95*pow(1.-max(dot(N,V),0.),5.),b=smoothstep(.15,.9,R.y),k=pow(max(dot(R,normalize(vec3(-.35,.78,.5))),0.),46.);c+=vG*(f*mix(uWarm*.10,uSky,b)+uWarm*k*.34*(.4+length(vC)));}gl_FragColor=vec4(fog(c,d),1.);}` });
   /* the models come squeezed: each number's the difference from the one before (see bake.py) */
   const pos4 = r => { const n = r.nv, b = new Uint8Array(BIN, r.v, n * 14), P = new Int16Array(n * 4), N = new Int8Array(n * 4), C = new Uint8Array(n * 4); for (let k = 0; k < 4; k++) { let a = 0; const l = k * 2 * n; for (let i = 0; i < n; i++) { const z = b[l + i] | b[l + n + i] << 8; a = a + (z >>> 1 ^ -(z & 1)) << 16 >> 16; if (k < 3) P[i * 4 + k] = a; else C[i * 4 + 3] = a < 0 ? 255 : Math.min(200, a * 2) } } for (let k = 0; k < 3; k++) { let a = 0, c = 0; const l = (8 + k) * n, m = (11 + k) * n; for (let i = 0; i < n; i++) { N[i * 4 + k] = a = a + b[l + i] & 255; C[i * 4 + k] = c = c + b[m + i] & 255 } }
     const m = r.ni, q = new Uint8Array(BIN, r.i, m * 4), I = new Uint32Array(m); let a = 0; for (let i = 0; i < m; i++) { const z = (q[i] | q[m + i] << 8 | q[2 * m + i] << 16 | q[3 * m + i] << 24) >>> 0; a += z >>> 1 ^ -(z & 1); I[i] = a } return { P, N, C, I } };
