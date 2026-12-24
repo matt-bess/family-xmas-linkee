@@ -2,8 +2,8 @@
    painted on, in three layers (lamps, fire, fairy lights) that can be turned up and down. On top of that, live: the board and its polish, the
    stones, the people, Marley, the flames, and a camera that can go anywhere. Metres: x across, y up, z towards us; the board runs from z = 2.6
    (our end) to z = -2.6 (the target). It knows nothing about the rules: shuffle-tv.js tells it what to show. */
-import { makeStage, T, PI, clamp, lerp, rnd, smooth, angd, EASE } from "./stage.js?v=20261224-21";
-import { B, Y2, Y3, YF, K } from "./shuffle-rules.js?v=20261224-21";
+import { makeStage, T, PI, clamp, lerp, rnd, smooth, angd, EASE } from "./stage.js?v=20261224-22";
+import { B, Y2, Y3, YF, K } from "./shuffle-rules.js?v=20261224-22";
 export { T, PI, clamp, lerp, rnd, smooth, EASE };
 export const TY = .58, ZN = B.L / 2, toZ = y => ZN - y, GUT = .095, GD = .075, SH = .026;                       // the board's height, its near end, the gutter, a stone's height
 const PS = .78, U = x => ({ value: x }), BASE = "pubset/";
