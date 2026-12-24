@@ -143,6 +143,15 @@ export async function createShow(o) {
   const room = new T.Group(); scene.add(room);
   const plate = new T.Mesh(plateGeo(0, 0, 1, 1, NX, NY, depthAt), new T.ShaderMaterial({ vertexShader: ROOMV, fragmentShader: ROOMF + `void main(){gl_FragColor=vec4(light4(vUv),1.);}`, uniforms: roomU }));
   plate.frustumCulled = false; plate.renderOrder = -20; room.add(plate);
+  /* More floor in front, so there's room for everybody to stand (Matt, 24 Dec). The picture stops where the floor's FZ metres out; from there
+     the boards and the rug simply carry on towards us. The boards run this way, so the last of them is drawn out; the rug's pattern repeats
+     every .191 m, so the last bit of it is laid down again and again. The walls at the sides get a sliver more too, folded over, for wide screens */
+  const FZ = CAM.z - CAM.y / Math.tan(Math.atan2(CAM.y - TGT.y, CAM.z - TGT.z) + meta.fov * PI / 360); { const g = new T.PlaneGeometry(7, 1.5, 1, 1); g.rotateX(-PI / 2); g.translate(0, .004, FZ + .62);
+    const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...roomU, uP: { value: new T.Matrix4().multiplyMatrices(plateCam.projectionMatrix, plateCam.matrixWorldInverse) }, uZ: { value: FZ } }, vertexShader: `varying vec2 vF;void main(){vF=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: ROOMF.replace("varying vec2 vUv;", "varying vec2 vF;uniform mat4 uP;uniform float uZ;") + `
+      vec3 at(float x,float z){vec4 p=uP*vec4(x,0.,z,1.);return light4(p.xy/p.w*.5+.5);}
+      void main(){float z=vF.y,x=vF.x,a=smoothstep(uZ-.115,uZ-.02,z);if(a<=0.)discard;float zr=uZ-.206+mod(z-uZ+.206,.191);vec3 rug=at(x,zr),wood=at(x,min(z,uZ-.02));
+        gl_FragColor=vec4(mix(rug,wood,smoothstep(1.40,1.43,abs(x)))*(1.-.42*smoothstep(uZ,uZ+.95,z)),a);}` })); m.frustumCulled = false; m.renderOrder = -19; room.add(m) }
+  for (const sd of [0, 1]) { const n = 8, ny = 60, wd = .07, p = [], uv = [], ix = [], q3 = new T.Vector3(); for (let j = 0; j <= ny; j++) for (let i = 0; i <= n; i++) { const e = i / n * wd, v = j / ny, u = sd ? 1 + e : -e, um = sd ? 1 - e : e; unproj(u, v, depthAt(sd ? 1 : 0, v), q3); p.push(q3.x, q3.y, q3.z); uv.push(um, v); if (i < n && j < ny) { const k = j * (n + 1) + i; sd ? ix.push(k, k + 1, k + n + 2, k, k + n + 2, k + n + 1) : ix.push(k, k + n + 2, k + 1, k, k + n + 1, k + n + 2) } } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new T.Mesh(g, plate.material); m.frustumCulled = false; m.renderOrder = -20; room.add(m) }
 
   /* Marley: a small moving patch cut from the same picture, one frame per pose */
   let marley = null;
