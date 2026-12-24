@@ -1,5 +1,6 @@
 """The landlady of the Marley Arms: a word or two when something happens (3d/pubset/snd/v-*.mp3 and words.json). Speech: Kokoro TTS v1.0 (Apache 2.0).
-  python3 landlady.py          all of it
+  python3 landlady.py          any lines that haven't been made yet
+  python3 landlady.py all      all of it again
   python3 landlady.py say      only show how each line will be pronounced"""
 import sys, os, json, subprocess
 import numpy as np, soundfile as sf, scipy.signal as sg, pyloudnorm as pyln
@@ -17,7 +18,10 @@ LINES=[(f'p{i}',f'{N[i].capitalize()} point{"" if i==1 else "s"}!',1.0) for i in
  ('knock','Off you go!',1.0),('knock2','Ooh, that\'s not very festive!',1.02),('own','That was one of yours, love!',1.0),
  ('last','Last stone.',.98),('lastround','Last round!',.98),('orders','Last orders!',.95),('square','All square. One more round!',1.0),
  ('none','Nobody scores.',1.0),('wait','When you\'re ready, love.',1.0),('wait2','That stone won\'t slide itself.',1.0),
- ('change','Swap ends? Not here, love. Next two!',1.0),('stays','Winner stays on!',1.0),('close','Ooh, that was close.',.98),('marley','Marley! Off the table!',1.0),('big','Now that is a round!',.98)]
+ ('change','Swap ends? Not here, love. Next two!',1.0),('stays','Winner stays on!',1.0),('close','Ooh, that was close.',.98),('marley','Marley! Off the table!',1.0),('big','Now that is a round!',.98),
+ # nearest the star, three in a row, last one standing
+ ('star1','Right on the star!',.98),('star2','Nearest the star!',1.0),('row3','Three in a row!',.98),('pinch','Ooh, pinched it!',1.0),('pinch2','I\'ll have that, thank you.',1.0),
+ ('bauble','That\'s a bauble gone.',1.0),('bauble2','Mind your baubles!',1.0),('youreout','That\'s you out, love!',1.0),('two','And then there were two.',.96),('laststand','And that\'s that. Last one standing!',.98),('nobody','There\'s nobody left on it!',1.0)]
 LINES=[l for l in LINES if l[0]!='change']
 def tts(t,sp): a,_=K.create(t,voice=V,speed=sp,lang='en-gb'); return a.astype(np.float64)
 def trim(a,th=.018,b=220,e=1100): i=np.where(np.abs(a)>th*np.abs(a).max())[0]; return a[max(0,i[0]-b):i[-1]+e]
@@ -35,9 +39,10 @@ def finish(name,a,lufs=-16.5):
     m=pyln.Meter(SR,block_size=min(.2,len(y)/SR*.9)); y=y*10**((lufs-m.integrated_loudness(y))/20); y=np.clip(np.tanh(y*1.02),-.95,.95)
     p=f'{W}v_{name}.wav'; sf.write(p,y,SR); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',p,'-codec:a','libmp3lame','-b:a','56k',OUT+'v-'+name+'.mp3'],check=True); return len(y)/SR
 def main():
-    for g in os.listdir(OUT):
-        if g.startswith('v-'): os.remove(OUT+g)
-    out=[(k,finish(k,trim(tts(t,s)))) for k,t,s in LINES]; json.dump([k for k,_ in out],open(OUT+'words.json','w'))
+    if 'all' in sys.argv:
+        for g in os.listdir(OUT):
+            if g.startswith('v-'): os.remove(OUT+g)
+    out=[(k,finish(k,trim(tts(t,s)))) for k,t,s in LINES if not os.path.exists(OUT+'v-'+k+'.mp3')]; json.dump([k for k,_,_ in LINES],open(OUT+'words.json','w'))
     print(', '.join(f'{k} {d:.2f}' for k,d in out)); print(sum(os.path.getsize(OUT+g) for g in os.listdir(OUT))//1024,'KB altogether')
 if __name__=='__main__':
     if 'say' in sys.argv:
