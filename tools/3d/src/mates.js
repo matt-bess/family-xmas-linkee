@@ -20,7 +20,11 @@ async function joinMate(id){const st=teams[id];if(!st)return;const add=[...jsel]
 function leaveTeam(){if(!me)return;const id=me.id,d=dvOf(id),oth=Object.keys(d).filter(k=>k!==DK),F=FVAL();
   if(oth.length&&F){const keep=new Set(oth.flatMap(k=>dvP(d[k]))),rm=dvP(d[DK]).filter(x=>!keep.has(x)),u={["dv."+DK]:F.delete()};if(rm.length)u.pl=F.arrayRemove(...rm);db.doc("teams/"+id).update(u).catch(()=>{});db.doc("voices/n_"+id).set({[DK]:F.delete()},{merge:true}).catch(()=>{})}
   else db.doc("teams/"+id).delete().catch(()=>{});
-  setMe(null)}
+  setMe(null);jstep=0;
+  /* the next team made on this phone is a new one: none of the old one's letters, but it can keep a shout that was recorded here */
+  pendingId=null;const w=voice==="own"&&String(AUD.own?.src||"").split("base64,")[1];if(w)db.doc("voices/"+getTid()).set({wav:w,at:Date.now()}).catch(()=>{})}
+/* "A different team", on the screen where you say what this phone's for */
+function newTeam(){const b=document.querySelector("[data-act=newteam]"),s=b?.querySelector("span"),t=me&&G?.teams?.[me.id];if(s&&t&&G.phase!=="over"&&(filled(t.c)||(t.won||[]).length)&&!(+b.dataset.sure>Date.now())){b.dataset.sure=Date.now()+6000;s.textContent="Tap again if you're sure. "+poss(clip(me.name))+" letters stay behind.";fx("pop");return}leaveTeam();role="team";LS.set("lk_role",role);draw()}
 async function rejoinTeam(){if(!me)return;const now=Date.now(),p=me.mine||me.pl||[],F=FVAL(),dev={p,at:now};if(teams[me.id]){const u={["dv."+DK]:dev};if(p.length&&F)u.pl=F.arrayUnion(...p);return db.doc("teams/"+me.id).update(u)}
   return db.doc("teams/"+me.id).set({name:me.name,col:me.col|0,voice,vat:now,cat:now,at:now,dv:{[DK]:dev},...(p.length?{pl:F?.arrayUnion?F.arrayUnion(...p):p}:{})},{merge:true})}
 /* the team's own entry is the truth: a new name, colour, voice or person set on one phone shows on the others */

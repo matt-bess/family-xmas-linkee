@@ -9,7 +9,8 @@ const pplGrid=id=>`<div class="ppl" id="${id}"></div><input type="file" id="${id
 const STEPS7=[["Deal"],["Flip"],["1"],["2"],["3"],["4"],["Clue"]];
 Object.assign(VIEWS,{
   pick:()=>`<section class="pick"><p class="herot">Family Xmas</p><div class="hero">${signHTML({L:1,I:1,N:1,K:1,E1:1,E2:1})}</div><h1 style="text-align:center;margin:14px 0 4px">Who's this screen for?</h1>
-    <button class="choice" data-act="role" data-v="team" style="--c:#f04323"><b>Play as a team</b><span>Your buzzer, your answers, and things to throw</span><img class="art" src="ui/buzz-2-on.webp" alt=""></button>
+    ${me?`<button class="choice" data-act="role" data-v="team" style="--c:${tcol(me)}"><b>Back to ${esc(clip(me.name))}</b><span>Your team on this phone</span><img class="art" src="ui/buzz-${me.col|0}-on.webp" alt=""></button>
+    <button class="choice low" data-act="newteam" style="--c:#f04323"><b>A different team</b><span>Leave ${esc(clip(me.name))}, then start or join another</span></button>`:`<button class="choice" data-act="role" data-v="team" style="--c:#f04323"><b>Play as a team</b><span>Your buzzer, your answers, and things to throw</span><img class="art" src="ui/buzz-2-on.webp" alt=""></button>`}
     <button class="choice" data-act="role" data-v="board" style="--c:#19b0e6"><b>The TV</b><span>The big screen. Best on a laptop plugged into the telly</span><img class="art" src="ui/bauble-0.webp" alt="" style="width:92px;right:14px"></button>
     <button class="choice" data-act="${canHost?"role":"qmsign"}" data-v="host" style="--c:#46ac4d"><b>Question master</b><span>${canHost?"Deal, reveal and judge":"Sign in with Google to run the game"}</span><img class="art" src="ui/t-pud.webp" alt="" style="width:96px;right:12px"></button></section>`,
   gate:()=>`<section class="pick"><p class="herot">Family Xmas</p><div class="hero">${signHTML({L:1,I:1,N:1,K:1,E1:1,E2:1})}</div><div class="panel"><h2>Family code, please</h2><form id="gatef" autocomplete="off"><label for="gcode" style="margin:10px 0 12px;text-transform:none;font:400 16px/1.45 var(--text)">Type the code the question master gave you. You only need to do this once on each phone.</label>
@@ -17,7 +18,7 @@ Object.assign(VIEWS,{
     <button class="btn red" style="width:100%;margin-top:16px;min-height:60px;font-size:25px">Let me in</button></form>
     <p class="mute" style="margin:18px 0 0;text-align:center">Running the game? <button class="linkb" data-act="qmsign">Question master sign-in</button></p></div></section>`,
   join:()=>joinView(),
-  team:()=>`<div class="tm"><div class="thead"><span id="tfaces"></span><div class="nm">${esc(me?.name)}</div><button class="linkb" data-act="change">Change</button></div>
+  team:()=>`<div class="tm"><div class="thead"><span id="tfaces"></span><div class="nm">${esc(me?.name)}</div>${FSOK?`<button class="linkb" id="fsb" data-act="tvfull">Full screen</button>`:""}<button class="linkb" data-act="change">Change</button></div>
     <nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
     <div id="tplay"><button type="button" class="hap" id="hap" data-act="pad" hidden><img src="ui/m-face.webp" alt="" width="62" height="62"><div><b>Have a play</b><span>Dance, shout, call Marley over</span></div></button>${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck${dots}</p></div><div class="status" id="status"></div><div id="finbox"></div></div>
@@ -70,6 +71,8 @@ let pplVer={};
 function loadPeople(){if(!db)return;listen(db.doc("voices/a_index"),s=>{const ids=(s.exists&&Array.isArray(s.data()?.ids)?s.data().ids:[]).map(String).filter(okId).slice(0,40);pplIds=ids;const ver=s.exists&&s.data()?.ver||{};ids.forEach(i=>getPerson(i,PPLQ[i]&&(+ver[i]||0)>(+pplVer[i]||0)));pplVer=ver;draw()})}
 function getPerson(id,again){if(PPLQ[id]&&!again)return;PPLQ[id]=1;db.doc("voices/a_"+id).get().then(s=>{const d=s.exists?s.data():null;if(d&&okAv(d.av)){PPL[id]={name:clip(d.name),av:d.av,pic:"",dep:"",g:0};portrait(id);draw()}else if(d&&okPic(d.pic)){PPL[id]={name:clip(d.name),pic:d.pic,dep:typeof d.dep==="string"&&/^[A-Za-z0-9+/=]+$/.test(d.dep)?d.dep:"",g:(d.g|0)||48};draw()}}).catch(()=>{delete PPLQ[id]})}
 const plOf=id=>{const a=teams[id]?.pl;return Array.isArray(a)?a.map(String).filter(x=>PPL[x]).slice(0,6):[]};
+/* phones and tablets that let a page fill the screen get a button for it. iPhones don't allow it: adding the game to the home screen does the job there */
+const FSOK=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen&&matchMedia("(pointer:coarse)").matches);
 /* somebody on their own, under their own name, "wins" and "needs"; a team "win" and "need" */
 const solo=id=>{const p=plOf(id),n=String(teamOf(id)?.name||"").trim().toLowerCase();return p.length===1&&(!/s$/.test(n)||n===PPL[p[0]].name.toLowerCase())},vb=(id,v)=>solo(id)?({are:"is",have:"has"})[v]||v+"s":v;
 const faceOf=(p,c)=>p.av&&!p.pic?`<span class="fc sq" style="--c:${c}"><b>${esc((p.name[0]||"?").toUpperCase())}</b></span>`:`<span class="fc${p.dep?"":" sq"}" style="--c:${c}"><img src="${p.pic}" alt=""></span>`;

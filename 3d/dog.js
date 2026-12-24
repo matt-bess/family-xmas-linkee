@@ -26,7 +26,7 @@ export default function dog(T, K, { k: kd = 1, shells = 10 } = {}) {
 
   /* ---------- colour, fur length, which way it lies, which bones it follows ---------- */
   const C = h => { const c = new T.Color(h); return [c.r, c.g, c.b] }, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-  const CHOC = C("#512f24"), DARK = C("#341e18"), GING = C("#a56a40"), TAN = C("#6d4735"), WHITE = C("#fffaf0");
+  const CHOC = C("#512f24"), DARK = C("#341e18"), GING = C("#7a4d36"), TAN = C("#6d4735"), WHITE = C("#fffaf0");
   const seg = [["hips", 0, .318, -.21, 0, .32, -.11, .088], ["spine", 0, .325, -.08, 0, .325, .03, .088], ["chest", 0, .325, .07, 0, .335, .165, .098], ["neck", 0, .40, .205, 0, .50, .262, .068], ...both(s => s).flatMap(s => [["fa" + s, s * .072, .285, .143, s * .075, .205, .128, .042], ["fb" + s, s * .075, .175, .127, s * .075, .08, .145, .030], ["fc" + s, s * .075, .048, .150, s * .077, .024, .185, .032], ["ha" + s, s * .074, .262, -.158, s * .081, .20, -.12, .056], ["hb" + s, s * .082, .175, -.115, s * .078, .115, -.195, .030], ["hc" + s, s * .078, .088, -.202, s * .078, .028, -.155, .029]])].map(q => ({ i: BI[q[0]], d: cap(q[1], q[2], q[3], q[4], q[5], q[6], q[7]) }));
   const bodySkin = (x, y, z) => { const d = seg.map(q => [q.i, q.d(x, y, z)]).sort((a, b) => a[1] - b[1]).slice(0, 4), m = d[0][1], w = d.map(q => [q[0], Math.max(0, 1 - (q[1] - m) / .055) ** 2]), t = w.reduce((a, b) => a + b[1], 0); return w.map(q => [q[0], q[1] / t]) };
   const along = (names, ys) => (x, y, z) => { let i = 0; while (i < ys.length - 1 && (ys[0] > ys[1] ? y < ys[i + 1] : y > ys[i + 1])) i++; const j = Math.min(i + 1, ys.length - 1), t = j === i ? 0 : smooth(0, 1, (y - ys[i]) / (ys[j] - ys[i])); return [[BI[names[i]], 1 - t], [BI[names[j]], t]] };
@@ -40,7 +40,7 @@ export default function dog(T, K, { k: kd = 1, shells = 10 } = {}) {
     { thin: 1, f: jawD, lo: [-.05, .43, .30], hi: [.05, .52, .47], h: .0100, skin: () => [[BI.jaw, 1]], col: () => mix(CHOC, DARK, .45), fur: () => .004, flow: () => [0, -.4, -1] },
     ...both(s => ({ thin: 1, f: earD(s), lo: [s > 0 ? .02 : -.20, .33, .18], hi: [s > 0 ? .20 : -.02, .65, .40], h: .0112, skin: along(["ea" + s, "eb" + s, "ec" + s], [.575, .50, .43]),
       col: (x, y, z) => { const g = smooth(.52, .40, y) * .75 + smooth(.57, .61, y) * .6 + .25 * Math.max(0, Math.sin(z * 210 + y * 40)); return mix(mix(CHOC, DARK, .10), GING, clamp(g)) }, fur: (x, y) => lerp(.017, .028, smooth(.55, .40, y)), flow: () => [0, -1, 0] })),
-    { f: tuftD, lo: [-.11, .575, .19], hi: [.11, .69, .40], h: .0105, skin: () => [[BI.head, 1]], col: (x, y, z) => mix(GING, C("#bb8351"), smooth(.64, .68, y) * .6), fur: (x, y, z) => z > .345 ? .015 : .023, flow: (x, y, z) => [Math.sin(z * 80 + x * 40) * .9 + x * 16, -.25, Math.cos(x * 95) * .8 + (z - .29) * 9] },
+    { f: tuftD, lo: [-.11, .575, .19], hi: [.11, .69, .40], h: .0105, skin: () => [[BI.head, 1]], col: (x, y, z) => mix(GING, C("#8f5e41"), smooth(.64, .68, y) * .6), fur: (x, y, z) => z > .345 ? .015 : .023, flow: (x, y, z) => [Math.sin(z * 80 + x * 40) * .9 + x * 16, -.25, Math.cos(x * 95) * .8 + (z - .29) * 9] },
     { thin: 1, f: tailD, lo: [-.06, .31, -.42], hi: [.06, .58, -.20], h: .0115, skin: along(["t1", "t2", "t3"], [.39, .46, .53]), col: (x, y) => mix(CHOC, GING, smooth(.46, .56, y) * .55), fur: (x, y, z) => .030, flow: () => [0, -.35, -1] }];
 
   const SH = shells;

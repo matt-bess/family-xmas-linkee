@@ -71,6 +71,7 @@ function edClose(){$("#ed")?.remove();document.body.classList.remove("editing");
 /* buttons that belong to all this. Returns true when it's dealt with */
 function castClick(a,v){if(padClick(a,v)||recClick(a,v)||qsClick(a,v))return true;switch(a){
   case"jmate":joinMate(v);return true;case"hhtake":hhl.take=hhD()?.id;hhk="";hhPhone();return true;
+  case"newteam":newTeam();return true;
   case"jback":if(jstep)jgoto(jstep-1);else{role=null;LS.set("lk_role",null);jsel.clear();castStop();draw()}return true;
   case"jnext":if($("#jnext").classList.contains("off")){fx("wah");if(jstep===1)$("#tname").focus();return true}if(jstep<2)jgoto(jstep+1);else $("#joinf").requestSubmit();return true;
   case"jskip":jgoto(1);setTimeout(()=>$("#tname")?.focus(),60);return true;

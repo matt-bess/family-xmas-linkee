@@ -2,7 +2,7 @@
 <title>Family Xmas Linkee</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#07151c">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="ui/icon.png"><link rel="icon" type="image/png" href="ui/icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>
 /* VOICE occasion: a family games night at Christmas, played on phones around the sofa
@@ -840,7 +840,8 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;bord
 #win.fin2{background:radial-gradient(circle at 50% 30%,#7a4a08,#07151c 70%)}
 .award{background:linear-gradient(#fffdf4,#ffeec6);color:#16303c;border-radius:14px}.award small{color:#4b5b64}
 .ribbon,.back.pfin .ribbon{color:#1c1c1c}.back.pfin .ribbon small{color:#7a6b52}
-html{background:#07151c}body,body[data-role]{background:transparent}
+/* iPhones colour the bar with the address in it to match the page's own background, so the page has to have one (it was a white strip) */
+:root{background:#07151c;color-scheme:dark}body,body[data-role]{background:#07151c;isolation:isolate}
 body.tv3d{background:#000}
 .dock,.dock *,.side button{-webkit-touch-callout:none}.dock{will-change:transform}
 
@@ -1010,7 +1011,11 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 #tv3.lob .tick{background:none;box-shadow:none;border-color:transparent}#tv3.lob .tick>button:last-child,#tv3.lob .tick .snd{margin-left:auto}#tv3.lob .tick .logo,#tv3.lob .tick .news{opacity:0}
 .dzz{position:absolute;left:0;top:0;z-index:4;pointer-events:none}.dzz i{position:absolute;left:0;bottom:0;font:italic 600 2.5vh var(--disp);color:#ffeec8;opacity:0;text-shadow:0 .2vh .6vh #000}.dzz.on i{animation:zz 4.8s linear infinite}.dzz.on i:nth-child(2){animation-delay:1.5s;font-size:2vh}.dzz.on i:nth-child(3){animation-delay:3s;font-size:3vh}
 /* speech bubbles, sent from phones */
-.sayb{position:absolute;left:0;top:0;z-index:6;pointer-events:none}.sayb p{position:absolute;left:0;bottom:0;margin:0;width:max-content;max-width:26vw;transform:translate(-50%,0) scale(0);transform-origin:50% 118%;transition:transform .34s cubic-bezier(.3,1.7,.5,1),opacity .25s;background:#fffdf6;color:#0c1b22;border-radius:2.2vh;padding:1.1vh 1.9vh 1.3vh;font:600 clamp(18px,3.1vh,40px)/1.12 var(--disp);text-align:center;text-wrap:balance;overflow-wrap:anywhere;box-shadow:0 .8vh 2.4vh #000a,inset 0 0 0 .35vh var(--c)}.sayb p::after{content:"";position:absolute;left:50%;top:100%;width:2.4vh;height:2vh;margin:-.3vh 0 0 -1.2vh;background:#fffdf6;clip-path:polygon(0 0,100% 0,42% 100%)}.sayb.on p{transform:translate(-50%,-1.6vh) scale(1)}.sayb.bye p{opacity:0;transform:translate(-50%,-3vh) scale(.9)}
+.choice.low{min-height:74px;padding-right:20px}.choice.low b{font-size:21px}
+#fsb{white-space:nowrap}:fullscreen #fsb{display:none}
+/* the quiz master, popping up in front of everything, the card's words included */
+.qpop{position:absolute;left:0;top:0;z-index:6;pointer-events:none;visibility:hidden}.qpop.on{visibility:visible}.qpc{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.qpc canvas{position:absolute;left:0;top:0;will-change:transform}
+.sayb{position:absolute;left:0;top:0;z-index:6;pointer-events:none}.sayb p{position:absolute;left:0;bottom:0;margin:0;width:max-content;max-width:26vw;transform:translate(-50%,0) scale(0);transform-origin:50% 118%;transition:transform .34s cubic-bezier(.3,1.7,.5,1),opacity .25s;background:#fffdf6;color:#0c1b22;border-radius:2.2vh;padding:1.1vh 1.9vh 1.3vh;font:600 clamp(18px,3.1vh,40px)/1.12 var(--disp);text-align:center;text-wrap:balance;overflow-wrap:anywhere;box-shadow:0 .8vh 2.4vh #000a,inset 0 0 0 .35vh var(--c)}.sayb p::after{content:"";position:absolute;left:50%;top:100%;width:2.4vh;height:2vh;margin:-.3vh 0 0 -1.2vh;background:#fffdf6;clip-path:polygon(0 0,100% 0,42% 100%)}.sayb.on p{transform:translate(-50%,-1.6vh) scale(1)}.sayb.bye p{opacity:0;transform:translate(-50%,-3vh) scale(.9)}.qpop .sayb{left:50%;top:auto}.qfly,.qspl{position:absolute;left:0;top:0;z-index:7;pointer-events:none;will-change:transform}.qfly{object-fit:contain;filter:drop-shadow(0 10px 12px #0008)}.qspl{filter:drop-shadow(0 3px 5px #0007)}.qspl svg{display:block;width:100%;height:100%}
 /* ---------- the cast: line-up, joining, and changing your look ---------- */
 .castc{position:absolute;left:0;top:0;z-index:0;pointer-events:none}
 .wiz{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
@@ -1155,7 +1160,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-10";
+const BUILD="20261224-11";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -1482,7 +1487,7 @@ function start(){
     onData();
   },"game");
   listen(db.collection("teams"),s=>{teams={};s.docs.forEach(d=>teams[d.id]=d.data());teamsLive=!s.metadata.fromCache;if(teamsLive)teamsReady=true;onData()});
-  if(role==="host")hostSubs();
+  if(role==="host")hostSubs();else if(canHost&&role!=="board")setTimeout(cardSubs,1800);
   if(role==="board")subBuzzes();
   if(window.DEMO)window.__game={get G(){return G},act:(k,v)=>H[k]&&H[k](v),draw,get SHOW(){return SHOW},x:c=>eval(c)};
   setInterval(()=>checkLive(false),5000);
@@ -1589,8 +1594,10 @@ function hostSubs(){
   subBuzzes();
   listen(db.collection("requests"),s=>{reqs={};s.docs.forEach(d=>reqs[d.id]=d.data());onData()});
   db.doc("config/pics").get().then(s=>{PKH=s.exists?String(s.data()?.k||""):"";if(PKH&&G&&gReady&&G.pk!==PKH)save();fillPics()}).catch(()=>{});
-  listen(db.collection("cards"),s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()},"cards");
+  cardSubs();
 }
+let cardSubbed=false;
+function cardSubs(){if(cardSubbed)return;cardSubbed=true;listen(db.collection("cards"),s=>{cards={};s.docs.forEach(d=>cards[d.id]=d.data());if(!s.metadata.fromCache)cardsReady=true;onData()},"cards")}
 function onData(){buzzes=foldBz(bzRaw);syncMe();
   loadPics();
   if(G?.b3)followBuild(G.b3);
@@ -1721,7 +1728,8 @@ const pplGrid=id=>`<div class="ppl" id="${id}"></div><input type="file" id="${id
 const STEPS7=[["Deal"],["Flip"],["1"],["2"],["3"],["4"],["Clue"]];
 Object.assign(VIEWS,{
   pick:()=>`<section class="pick"><p class="herot">Family Xmas</p><div class="hero">${signHTML({L:1,I:1,N:1,K:1,E1:1,E2:1})}</div><h1 style="text-align:center;margin:14px 0 4px">Who's this screen for?</h1>
-    <button class="choice" data-act="role" data-v="team" style="--c:#f04323"><b>Play as a team</b><span>Your buzzer, your answers, and things to throw</span><img class="art" src="ui/buzz-2-on.webp" alt=""></button>
+    ${me?`<button class="choice" data-act="role" data-v="team" style="--c:${tcol(me)}"><b>Back to ${esc(clip(me.name))}</b><span>Your team on this phone</span><img class="art" src="ui/buzz-${me.col|0}-on.webp" alt=""></button>
+    <button class="choice low" data-act="newteam" style="--c:#f04323"><b>A different team</b><span>Leave ${esc(clip(me.name))}, then start or join another</span></button>`:`<button class="choice" data-act="role" data-v="team" style="--c:#f04323"><b>Play as a team</b><span>Your buzzer, your answers, and things to throw</span><img class="art" src="ui/buzz-2-on.webp" alt=""></button>`}
     <button class="choice" data-act="role" data-v="board" style="--c:#19b0e6"><b>The TV</b><span>The big screen. Best on a laptop plugged into the telly</span><img class="art" src="ui/bauble-0.webp" alt="" style="width:92px;right:14px"></button>
     <button class="choice" data-act="${canHost?"role":"qmsign"}" data-v="host" style="--c:#46ac4d"><b>Question master</b><span>${canHost?"Deal, reveal and judge":"Sign in with Google to run the game"}</span><img class="art" src="ui/t-pud.webp" alt="" style="width:96px;right:12px"></button></section>`,
   gate:()=>`<section class="pick"><p class="herot">Family Xmas</p><div class="hero">${signHTML({L:1,I:1,N:1,K:1,E1:1,E2:1})}</div><div class="panel"><h2>Family code, please</h2><form id="gatef" autocomplete="off"><label for="gcode" style="margin:10px 0 12px;text-transform:none;font:400 16px/1.45 var(--text)">Type the code the question master gave you. You only need to do this once on each phone.</label>
@@ -1729,7 +1737,7 @@ Object.assign(VIEWS,{
     <button class="btn red" style="width:100%;margin-top:16px;min-height:60px;font-size:25px">Let me in</button></form>
     <p class="mute" style="margin:18px 0 0;text-align:center">Running the game? <button class="linkb" data-act="qmsign">Question master sign-in</button></p></div></section>`,
   join:()=>joinView(),
-  team:()=>`<div class="tm"><div class="thead"><span id="tfaces"></span><div class="nm">${esc(me?.name)}</div><button class="linkb" data-act="change">Change</button></div>
+  team:()=>`<div class="tm"><div class="thead"><span id="tfaces"></span><div class="nm">${esc(me?.name)}</div>${FSOK?`<button class="linkb" id="fsb" data-act="tvfull">Full screen</button>`:""}<button class="linkb" data-act="change">Change</button></div>
     <nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
     <div id="tplay"><button type="button" class="hap" id="hap" data-act="pad" hidden><img src="ui/m-face.webp" alt="" width="62" height="62"><div><b>Have a play</b><span>Dance, shout, call Marley over</span></div></button>${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck${dots}</p></div><div class="status" id="status"></div><div id="finbox"></div></div>
@@ -1782,6 +1790,8 @@ let pplVer={};
 function loadPeople(){if(!db)return;listen(db.doc("voices/a_index"),s=>{const ids=(s.exists&&Array.isArray(s.data()?.ids)?s.data().ids:[]).map(String).filter(okId).slice(0,40);pplIds=ids;const ver=s.exists&&s.data()?.ver||{};ids.forEach(i=>getPerson(i,PPLQ[i]&&(+ver[i]||0)>(+pplVer[i]||0)));pplVer=ver;draw()})}
 function getPerson(id,again){if(PPLQ[id]&&!again)return;PPLQ[id]=1;db.doc("voices/a_"+id).get().then(s=>{const d=s.exists?s.data():null;if(d&&okAv(d.av)){PPL[id]={name:clip(d.name),av:d.av,pic:"",dep:"",g:0};portrait(id);draw()}else if(d&&okPic(d.pic)){PPL[id]={name:clip(d.name),pic:d.pic,dep:typeof d.dep==="string"&&/^[A-Za-z0-9+/=]+$/.test(d.dep)?d.dep:"",g:(d.g|0)||48};draw()}}).catch(()=>{delete PPLQ[id]})}
 const plOf=id=>{const a=teams[id]?.pl;return Array.isArray(a)?a.map(String).filter(x=>PPL[x]).slice(0,6):[]};
+/* phones and tablets that let a page fill the screen get a button for it. iPhones don't allow it: adding the game to the home screen does the job there */
+const FSOK=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen&&matchMedia("(pointer:coarse)").matches);
 /* somebody on their own, under their own name, "wins" and "needs"; a team "win" and "need" */
 const solo=id=>{const p=plOf(id),n=String(teamOf(id)?.name||"").trim().toLowerCase();return p.length===1&&(!/s$/.test(n)||n===PPL[p[0]].name.toLowerCase())},vb=(id,v)=>solo(id)?({are:"is",have:"has"})[v]||v+"s":v;
 const faceOf=(p,c)=>p.av&&!p.pic?`<span class="fc sq" style="--c:${c}"><b>${esc((p.name[0]||"?").toUpperCase())}</b></span>`:`<span class="fc${p.dep?"":" sq"}" style="--c:${c}"><img src="${p.pic}" alt=""></span>`;
@@ -2168,7 +2178,7 @@ function fxTick(){
   for(const e of evs){if(!(+e.at>evSeen))continue;evSeen=+e.at;if(Math.abs(Date.now()-e.at)<60000)try{runEv(e)}catch(err){}}
   if(!teamsReady)return;
   if(rxSeen===null){rxSeen={};for(const[id,t]of Object.entries(teams))rxSeen[id]=+t?.rx?.at||0}
-  for(const[id,t]of Object.entries(teams)){const r=t?.rx;if(!r||!(+r.at>(rxSeen[id]||0)))continue;rxSeen[id]=+r.at;if(Math.abs(Date.now()-r.at)<30000)try{runRx(id,r)}catch(err){}}
+  for(const[id,t]of Object.entries(teams)){const r=t?.rx;if(!r||!+r.at||+r.at===(rxSeen[id]||0))continue;rxSeen[id]=+r.at;if(Math.abs(Date.now()-r.at)<900000)try{runRx(id,r)}catch(err){}}
 }
 function runEv(e){if(built==="board3"&&tvEv(e))return;if(["buzz","right","wrong","dead"].includes(e.k)&&e.dk&&G?.deal&&e.dk!==G.deal)return;const tv=role==="board",team=role==="team",mine=team&&me&&e.id===me.id,t=teamOf(e.id),nm=t?.name||"A team";
   switch(e.k){
@@ -2311,11 +2321,12 @@ function iceTick(on){const st=document.querySelector("#tplay .stage"),k=dk();let
   c.addEventListener("pointerdown",e=>{last=null;c.setPointerCapture?.(e.pointerId);rub(e)});c.addEventListener("pointermove",rub);c.addEventListener("pointerup",()=>{last=null})}
 function wonShow(e){const d=document.createElement("div");d.id="wonx";const c=G?.teams?.[me.id]?.c||{},left=6-filled(c);d.innerHTML=`${letImg(e.l)}<h2>You got it!</h2><p>${e.cr?"A cracker card: "+lname(e.l)+" twice!":left<=0?"That's LINKEE!":left===1?"Just one letter to go!":"You won "+lname(e.l)}</p>`;document.body.appendChild(d);buzzHap([60,40,60,40,60,40,260]);setTimeout(()=>d.remove(),3500)}
 
-/* things to throw: tap one, or flick it up off the top of the phone and it lands on the TV */
+/* things to throw: tap one, or flick it up off the top of the phone and it lands on the TV. With no other team in the room it hits the quiz
+   master, or the front of the TV */
 let flying=null;
-function rxTarget(){const others=teamIds().filter(x=>x!==me.id);let to=G?.buzzer&&G.buzzer!==me.id&&live()?G.buzzer:null;if(!to&&others.length)to=others.slice().sort((a,b)=>{const x=teamOf(a).c,y=teamOf(b).c;return filled(y)-filled(x)||spares(y)-spares(x)})[0];return to}
+function rxTarget(){const others=teamIds().filter(x=>x!==me.id);let to=G?.buzzer&&G.buzzer!==me.id&&live()?G.buzzer:null;if(!to&&others.length)to=others.slice().sort((a,b)=>{const x=teamOf(a).c,y=teamOf(b).c;return filled(y)-filled(x)||spares(y)-spares(x)})[0];return to||(G?.qm?"qm":"tv")}
 function sendRx(v){if(!me||!G){toast("Wait for the game to start");return false}if(Date.now()-rxAt<4000){toast("Steady on! One every few seconds.");return false}const to=rxTarget();if(v!=="cheer"&&!to){toast("Nobody to throw it at yet!");return false}
-  rxAt=Date.now();db.doc("teams/"+me.id).update({rx:{k:v,to:v==="cheer"?null:to,at:Date.now()}}).catch(()=>{});fx(v==="cheer"?"pop":"whoosh");buzzHap(25);toast(v==="cheer"?"Cheer sent to the TV!":"Thrown at "+(teamOf(to)?.name||"them")+"!");const k=$("#dock");if(k){k.classList.remove("cool");void k.offsetWidth;k.classList.add("cool");setTimeout(()=>k.classList.remove("cool"),4000)}return true}
+  rxAt=Date.now();db.doc("teams/"+me.id).update({rx:{k:v,to:v==="cheer"?null:to,at:Date.now()}}).catch(()=>{});fx(v==="cheer"?"pop":"whoosh");buzzHap(25);toast(v==="cheer"?"Cheer sent to the TV!":to==="tv"?"Splat! Right on the TV.":"Thrown at "+(to==="qm"?G.qm?.name||"the question master":teamOf(to)?.name||"them")+"!");const k=$("#dock");if(k){k.classList.remove("cool");void k.offsetWidth;k.classList.add("cool");setTimeout(()=>k.classList.remove("cool"),4000)}return true}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest?.(".side button[data-rx]");if(!b||flying)return;const r=b.getBoundingClientRect(),im=b.querySelector("img");e.preventDefault();b.setPointerCapture?.(e.pointerId);
   const f=im.cloneNode();f.className="fly3";document.body.appendChild(f);im.style.opacity=0;flying={v:b.dataset.rx,im,f,x0:r.left+r.width/2-29,y0:r.top+r.height/2-29,sx:e.clientX,sy:e.clientY,x:0,y:0,h:[[e.timeStamp,e.clientX,e.clientY]],id:e.pointerId};f.style.transform=`translate(${flying.x0}px,${flying.y0}px) scale(1.12)`},{passive:false});
 document.addEventListener("pointermove",e=>{const a=flying;if(!a||e.pointerId!==a.id)return;a.x=e.clientX-a.sx;a.y=e.clientY-a.sy;a.h.push([e.timeStamp,e.clientX,e.clientY]);if(a.h.length>6)a.h.shift();a.f.style.transform=`translate(${a.x0+a.x}px,${a.y0+a.y}px) scale(1.35) rotate(${a.x*.4}deg)`});
@@ -2347,8 +2358,8 @@ function updHost(){
   if(gReady&&!bz){if(!G)b=B("start","Start a new game");else switch(G.phase){
       case"lobby":b=B("deal","Deal the first card"+K("Space"),{dis:!nT||!cardsReady||!nC});break;
       case"back":b=B("flip","Flip the card"+K("Space"),{dis:!cards[G.cardId]});break;
-      case"q":b=G.shown<4?B("next","Reveal question "+(G.shown+1)+K("Space")):!G.clue?B("clue","Reveal the clue"+K("Space")):B("dead","Nobody's got it"+K("Space"),{cls:"ghost"});break;
-      case"won":case"dead":b=hq?hq.btn:B("deal","Deal the next card"+K("Space"))+(hhCan()&&!(G.duel&&!G.duel.given)?B("duel","Head to head",{cls:"ghost second"}):"");break;
+      case"q":b=G.shown<4?B("next","Reveal question "+(G.shown+1)+K("Space"),{dis:!c}):!G.clue?B("clue","Reveal the clue"+K("Space"),{dis:!c}):B("dead","Nobody's got it"+K("Space"),{cls:"ghost"});break;
+      case"won":case"dead":b=hq?hq.btn:B("deal","Deal the next card"+K("Space"),{dis:!nC})+(hhCan()&&!(G.duel&&!G.duel.given)?B("duel","Head to head",{cls:"ghost second"}):"");break;
       case"over":b=(G.party?B("start","New game",{cls:"ghost",arm:"Tap again: new game"}):B("party","Winners' party"+K("Space"))+B("start","New game",{cls:"ghost second",arm:"Tap again: new game"}));break}}
   const oh=bz||hq?"":oopsB()||oopwB();if($("#hoops").dataset.h!==oh){$("#hoops").innerHTML=oh;$("#hoops").dataset.h=oh}
   if($("#hbtns").dataset.h!==b){$("#hbtns").innerHTML=b;$("#hbtns").dataset.h=b}
@@ -2361,7 +2372,7 @@ function updHost(){
   if($("#qbar").dataset.h!==qb){$("#qbar").innerHTML=qb;$("#qbar").dataset.h=qb}
   const kd=c?kindOf(c):"",qt=i=>kd==="music"?clipLabel(c.m?.[i]):(c.q?.[i]||"");
   const cue=hq?hq.cue:playing?`<div class="lnk"><small>${ph==="won"||ph==="dead"?"The link was":"The link"}</small><b>${esc(c.link)}</b></div><ol>${[0,1,2,3].map(i=>`<li class="${i<sh||ph==="won"||ph==="dead"?"":i===sh&&ph==="q"?"next":"todo"}" style="--q:${QCOL[i]}"><span class="n">${i+1}</span><div>${qt(i)?`<p>${esc(qt(i))}</p>`:""}${kd==="picture"?medHTML(mediaOf(c,i),i,"host"):""}<div class="a">${esc(c.a?.[i])}</div></div></li>`).join("")}</ol><div class="cl${G.clue?"":" todo"}"><b>Clue</b>${esc(c.clue||"none on this card")}</div>`
-    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" "+vb(G.winner,"win")+"! Another game?":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
+    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" "+vb(G.winner,"win")+"! Another game?":ph!=="lobby"&&!hq?"Getting the cards…":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
   if($("#cue").dataset.h!==cue){$("#cue").innerHTML=cue;$("#cue").dataset.h=cue}
   fitCue();
   const nPlayed=Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length;
@@ -2395,13 +2406,14 @@ function updHost(){
   mkInit();
 }
 /* the autocue shrinks its writing until the whole card fits above the big button; if it still can't, the question being asked is kept in view */
-let cueKey="";
-function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount].join("|");if(key===cueKey)return;const was=cueKey.split("|")[0]!==c.dataset.h;cueKey=key;if($("#judge").childElementCount)return;
+let cueKey="",cueWas="";
+function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount].join("|");if(key===cueKey)return;const was=cueWas!==c.dataset.h;cueKey=key;cueWas=c.dataset.h;if($("#judge").childElementCount)return;
   const top=c.getBoundingClientRect().top+scrollY,av=innerHeight-top-d.offsetHeight-2;let k=1;c.style.setProperty("--cf","1");for(let i=0;i<12&&c.offsetHeight>av&&k>.68;i++){k=Math.max(.68,k*Math.max(.88,Math.min(.985,Math.sqrt(av/c.offsetHeight))));c.style.setProperty("--cf",k.toFixed(3))}
-  c.querySelectorAll("img").forEach(i=>{if(!i.complete)i.onload=()=>{cueKey="";fitCue()}});
+  c.querySelectorAll("img").forEach(i=>{if(!i.complete)i.onload=()=>{cueKey=cueWas="";fitCue()}});
   /* a Quick Shot question is always brought into view: he might have started it from further down the page */
   const sq=was&&c.querySelector(".qsq");if(sq){const r=sq.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-d.offsetHeight)window.scrollTo({top:0,behavior:"smooth"});return}
   if(was&&c.offsetHeight>av){const n=G?.phase==="q"?c.querySelectorAll("li")[Math.max(0,(G.shown|0)-1)]:null,b=(G?.clue?c.querySelector(".cl"):n)?.getBoundingClientRect();if(b){const lim=innerHeight-d.offsetHeight-6;if(b.bottom>lim)window.scrollBy({top:b.bottom-lim,behavior:"smooth"});else if(b.top<0)window.scrollBy({top:b.top-10,behavior:"smooth"})}else window.scrollTo({top:0,behavior:"smooth"})}}
+/* (an iPhone's address bar coming and going counts as a resize too: that must never move the page) */
 addEventListener("resize",()=>{if(built==="host"){cueKey="";fitCue()}});
 /* on a phone, bring a new question out from behind the buzzer */
 let seenQ="";
@@ -2423,7 +2435,7 @@ async function startShow(){if(showSt==="loading"||SHOW)return;showSt="loading";
   try{const m=await import("./show.js?v="+BUILD);if(built!=="board3"){showSt="";return}
     const seenIntro=(()=>{try{return sessionStorage.getItem(NS+"lk_intro3")==="1"}catch(e){return false}})();
     $("#gl").addEventListener("webglcontextlost",e=>{e.preventDefault();showWhy="";if(++glLost>3){showWhy="The 3D picture kept dropping out, so here's the simple scoreboard.";goFlat(false);return}setTimeout(()=>{try{SHOW?.dispose()}catch(e){}SHOW=null;showSt="";built=null;draw()},900)});
-    const[pm,dm]=await Promise.all(["people","dog"].map(n=>import("./"+n+".js?v="+BUILD).catch(()=>null)));SHOW=await m.createShow({people:pm&&pm.default,dog:dm&&dm.default,canvas:$("#gl"),root:$("#tv3"),cardEl:$("#cfront"),art:{icons:ICONS,others},qr:QRM,esc,v:BUILD,calm:calm(),sfx:tvSfx,wag:()=>marley("wag"),intro:!seenIntro,introRows:true,splat:Object.fromEntries(Object.entries(RX).filter(([,v])=>v.sp).map(([k,v])=>[k,v.sp.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')])),onSnap:ptSnap,onSlow:f=>{showWhy="This screen only managed "+Math.round(f)+" pictures a second, so here's the simple scoreboard.";goFlat(true)},quality:LS.get("lk_q",null)||undefined});
+    const[pm,dm]=await Promise.all(["people","dog"].map(n=>import("./"+n+".js?v="+BUILD).catch(()=>null)));SHOW=await m.createShow({people:pm&&pm.default,booth:pm&&pm.booth,dog:dm&&dm.default,canvas:$("#gl"),root:$("#tv3"),cardEl:$("#cfront"),art:{icons:ICONS,others},qr:QRM,esc,v:BUILD,calm:calm(),sfx:tvSfx,wag:()=>marley("wag"),intro:!seenIntro,introRows:true,splat:Object.fromEntries(Object.entries(RX).filter(([,v])=>v.sp).map(([k,v])=>[k,v.sp.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')])),onSnap:ptSnap,onSlow:f=>{showWhy="This screen only managed "+Math.round(f)+" pictures a second, so here's the simple scoreboard.";goFlat(true)},quality:LS.get("lk_q",null)||undefined});
     try{sessionStorage.setItem(NS+"lk_intro3","1")}catch(e){}showSt="on";window.SHOW=SHOW;$("#tv3l")?.remove();fitKey="";marley("sleep");hung().forEach((id,i)=>{getPic(id)});draw()}
   catch(e){showSt="failed";showWhy="This screen can't show the 3D room, so here's the simple scoreboard.";console.error(e);goFlat(false)}}
 function goFlat(auto){try{SHOW?.dispose()}catch(e){}SHOW=null;showSt="";FLAT=true;if(!auto)LS.set("lk_flat",false);built=null;draw();if(showWhy)note(showWhy)}
@@ -2801,7 +2813,11 @@ async function joinMate(id){const st=teams[id];if(!st)return;const add=[...jsel]
 function leaveTeam(){if(!me)return;const id=me.id,d=dvOf(id),oth=Object.keys(d).filter(k=>k!==DK),F=FVAL();
   if(oth.length&&F){const keep=new Set(oth.flatMap(k=>dvP(d[k]))),rm=dvP(d[DK]).filter(x=>!keep.has(x)),u={["dv."+DK]:F.delete()};if(rm.length)u.pl=F.arrayRemove(...rm);db.doc("teams/"+id).update(u).catch(()=>{});db.doc("voices/n_"+id).set({[DK]:F.delete()},{merge:true}).catch(()=>{})}
   else db.doc("teams/"+id).delete().catch(()=>{});
-  setMe(null)}
+  setMe(null);jstep=0;
+  /* the next team made on this phone is a new one: none of the old one's letters, but it can keep a shout that was recorded here */
+  pendingId=null;const w=voice==="own"&&String(AUD.own?.src||"").split("base64,")[1];if(w)db.doc("voices/"+getTid()).set({wav:w,at:Date.now()}).catch(()=>{})}
+/* "A different team", on the screen where you say what this phone's for */
+function newTeam(){const b=document.querySelector("[data-act=newteam]"),s=b?.querySelector("span"),t=me&&G?.teams?.[me.id];if(s&&t&&G.phase!=="over"&&(filled(t.c)||(t.won||[]).length)&&!(+b.dataset.sure>Date.now())){b.dataset.sure=Date.now()+6000;s.textContent="Tap again if you're sure. "+poss(clip(me.name))+" letters stay behind.";fx("pop");return}leaveTeam();role="team";LS.set("lk_role",role);draw()}
 async function rejoinTeam(){if(!me)return;const now=Date.now(),p=me.mine||me.pl||[],F=FVAL(),dev={p,at:now};if(teams[me.id]){const u={["dv."+DK]:dev};if(p.length&&F)u.pl=F.arrayUnion(...p);return db.doc("teams/"+me.id).update(u)}
   return db.doc("teams/"+me.id).set({name:me.name,col:me.col|0,voice,vat:now,cat:now,at:now,dv:{[DK]:dev},...(p.length?{pl:F?.arrayUnion?F.arrayUnion(...p):p}:{})},{merge:true})}
 /* the team's own entry is the truth: a new name, colour, voice or person set on one phone shows on the others */
@@ -2906,6 +2922,7 @@ function edClose(){$("#ed")?.remove();document.body.classList.remove("editing");
 /* buttons that belong to all this. Returns true when it's dealt with */
 function castClick(a,v){if(padClick(a,v)||recClick(a,v)||qsClick(a,v))return true;switch(a){
   case"jmate":joinMate(v);return true;case"hhtake":hhl.take=hhD()?.id;hhk="";hhPhone();return true;
+  case"newteam":newTeam();return true;
   case"jback":if(jstep)jgoto(jstep-1);else{role=null;LS.set("lk_role",null);jsel.clear();castStop();draw()}return true;
   case"jnext":if($("#jnext").classList.contains("off")){fx("wah");if(jstep===1)$("#tname").focus();return true}if(jstep<2)jgoto(jstep+1);else $("#joinf").requestSubmit();return true;
   case"jskip":jgoto(1);setTimeout(()=>$("#tname")?.focus(),60);return true;
@@ -2943,7 +2960,7 @@ function padMove(m){if(!padSend({k:"mv",m}))return;const on=MOVES.find(x=>x[0]==
 function padSay(t){t=String(t||"").replace(/\s+/g," ").trim().slice(0,40);if(!t)return;if(padSend({k:"say",t},2500)){fx("pop");padStage("wave:"+Date.now());toast("Said it!");const i=$("#padt");if(i)i.value=""}}
 /* shaking: how hard, from the phone's motion sensor. iPhones ask first, and only after a tap */
 function shakeOff(){if(PAD.shake){removeEventListener("devicemotion",PAD.shake);PAD.shake=null}}
-async function padSnow(){if(padSend({k:"snow",n:1},1200)){fx("whoosh");toast("Look out of the window…")}if(PAD.shake||typeof DeviceMotionEvent==="undefined")return;try{if(DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=="granted")return}catch(e){return}
+async function padSnow(){if(padSend({k:"snow",n:1},1200)){fx("whoosh");toast("Look out of the window…")}if(PAD.shake||typeof DeviceMotionEvent==="undefined")return;try{if(DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=="granted"){const n=$("#padn");if(n)n.textContent="This iPhone has been told not to share its movement. To change that, close Safari completely (flick it away from your open apps), open the game again, tap Make it snow and choose Allow.";return}}catch(e){return}
   let e0=0,last=0;PAD.shake=e=>{const a=e.accelerationIncludingGravity||e.acceleration;if(!a||a.x==null)return;const m=Math.abs(Math.hypot(a.x,a.y,a.z)-9.8);e0=e0*.9+m*.1;const n=Date.now();if(e0>5.5&&n-last>2600&&$("#pad")){last=n;if(padSend({k:"snow",n:Math.min(3,1+Math.floor((e0-5.5)/4))},0))buzzHap([30,30,30])}};addEventListener("devicemotion",PAD.shake);const n=$("#padn");if(n)n.textContent="Now shake your phone. Harder!"}
 function padClick(a,v){switch(a){case"pad":padOpen();return true;case"padx":padClose();return true;case"padwho":PAD.who=+v||0;document.querySelectorAll(".padwho button").forEach((b,i)=>b.setAttribute("aria-pressed",i===PAD.who));padStage("wave:"+Date.now());padPics();return true;case"padmv":padMove(v);return true;case"padsay":padSay(v);return true;
   case"paddog":if(padSend({k:"dog",m:v},5000)){fx("pop");toast(v==="come"?"Marley! Here, boy!":v==="ball"?"Fetch!":"Good boy, Marley")}return true;case"padlit":if(padSend({k:"lit"},2500)){fx("chime");toast("Look at the tree!")}return true;case"padsnow":padSnow();return true;case"padset":G.nopad=v!=="1";save();return true}return false}
@@ -3128,7 +3145,7 @@ function tvEv(e){if(!SHOW)return true;if(["buzz","right","wrong","dead"].include
       if(e.cr)setTimeout(()=>{if(dk()===k)SHOW?.fire("say",{t:"Cracker card!",sub:rk?rk.n+" · win it for the letter twice":"Win it and get the letter twice",c:"red",sfx:"pop"})},d);else if(rk)setTimeout(()=>{if(dk()===k)SHOW?.fire("say",{t:rk.n+"!",sub:rk.s,c:e.kd==="music"?"purple":"blue",sfx:rk.fx})},d);break}
     case"bin":{const vic=teamOf(e.to),l=lname(e.l).replace("the ","");SHOW.fire("bin",{id:e.id,to:e.to,l:e.l,txt:nm+" binned "+(vic?poss(vic.name):"their")+" "+l});break}
     case"swap":SHOW.fire("swap",{id:e.id});break}return true}
-function tvRx(id,r){if(!SHOW)return;if(PADK.has(r.k)){tvPad(id,r);return}if(r.k==="ch"){SHOW.fire("qsch",{p:r.p|0,n:r.n|0});return}const k=RX[r.k]?r.k:"cheer",from=teamOf(id),to=teamOf(r.to),fn=from?.name||"A team";if(k==="cheer"){SHOW.fire("cheer",{id});marley("wag");toast(fn+" are cheering!",1);return}if(!to)return;SHOW.fire("throw",{k,to:r.to,from:id});if(mar.c==="sleep")setTimeout(()=>marley("wake"),700);toast(`${fn} threw a ${RX[k].n} at ${to.name}!`,1)}
+function tvRx(id,r){if(!SHOW)return;const thr=!!r.to&&r.k!=="cheer"&&!!RX[r.k];if(PADK.has(r.k)&&!thr){tvPad(id,r);return}if(r.k==="ch"){SHOW.fire("qsch",{p:r.p|0,n:r.n|0});return}const k=RX[r.k]?r.k:"cheer",from=teamOf(id),to=teamOf(r.to),fn=from?.name||"A team";if(k==="cheer"){SHOW.fire("cheer",{id});marley("wag");toast(fn+" are cheering!",1);return}if(thr&&!to&&(r.to==="qm"||r.to==="tv")){SHOW.fire("lob",{k,to:r.to,from:id});toast(`${fn} threw a ${RX[k].n} at ${r.to==="qm"?G.qm?.name||"the question master":"the telly"}!`,1);return}if(!to)return;SHOW.fire("throw",{k,to:r.to,from:id});if(mar.c==="sleep")setTimeout(()=>marley("wake"),700);toast(`${fn} threw a ${RX[k].n} at ${to.name}!`,1)}
 function tvWin(t,k){if(!SHOW||!t||syncShow.fin===k)return;if(!(sawLive||Date.now()-(+G?.news?.at||0)<20*60000))return;syncShow.fin=k;const wait=G.cardWinner===G.winner&&sawLive?(G.cr?15200:6900):300;setTimeout(()=>{if(G?.phase!=="over"||syncShow.fin!==k||!SHOW||G.party)return;SHOW.fire("finale",{id:G.winner,name:t.name,verb:vb(G.winner,"win"),awards:awards()});marley("wag");clearInterval(tvWin.t);tvWin.t=setInterval(()=>{if(G?.phase!=="over")clearInterval(tvWin.t);else if(mar.c==="sleep")marley("wag")},7000);if(voiceHere())setTimeout(()=>teamVoice(G.winner),2600)},wait)}
 /* events */
 document.addEventListener("change",e=>{if(e.target.classList?.contains("ownfile")){const f=e.target.files?.[0];e.target.value="";handleOwn(f)}

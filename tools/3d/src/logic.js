@@ -37,11 +37,12 @@ function iceTick(on){const st=document.querySelector("#tplay .stage"),k=dk();let
   c.addEventListener("pointerdown",e=>{last=null;c.setPointerCapture?.(e.pointerId);rub(e)});c.addEventListener("pointermove",rub);c.addEventListener("pointerup",()=>{last=null})}
 function wonShow(e){const d=document.createElement("div");d.id="wonx";const c=G?.teams?.[me.id]?.c||{},left=6-filled(c);d.innerHTML=`${letImg(e.l)}<h2>You got it!</h2><p>${e.cr?"A cracker card: "+lname(e.l)+" twice!":left<=0?"That's LINKEE!":left===1?"Just one letter to go!":"You won "+lname(e.l)}</p>`;document.body.appendChild(d);buzzHap([60,40,60,40,60,40,260]);setTimeout(()=>d.remove(),3500)}
 
-/* things to throw: tap one, or flick it up off the top of the phone and it lands on the TV */
+/* things to throw: tap one, or flick it up off the top of the phone and it lands on the TV. With no other team in the room it hits the quiz
+   master, or the front of the TV */
 let flying=null;
-function rxTarget(){const others=teamIds().filter(x=>x!==me.id);let to=G?.buzzer&&G.buzzer!==me.id&&live()?G.buzzer:null;if(!to&&others.length)to=others.slice().sort((a,b)=>{const x=teamOf(a).c,y=teamOf(b).c;return filled(y)-filled(x)||spares(y)-spares(x)})[0];return to}
+function rxTarget(){const others=teamIds().filter(x=>x!==me.id);let to=G?.buzzer&&G.buzzer!==me.id&&live()?G.buzzer:null;if(!to&&others.length)to=others.slice().sort((a,b)=>{const x=teamOf(a).c,y=teamOf(b).c;return filled(y)-filled(x)||spares(y)-spares(x)})[0];return to||(G?.qm?"qm":"tv")}
 function sendRx(v){if(!me||!G){toast("Wait for the game to start");return false}if(Date.now()-rxAt<4000){toast("Steady on! One every few seconds.");return false}const to=rxTarget();if(v!=="cheer"&&!to){toast("Nobody to throw it at yet!");return false}
-  rxAt=Date.now();db.doc("teams/"+me.id).update({rx:{k:v,to:v==="cheer"?null:to,at:Date.now()}}).catch(()=>{});fx(v==="cheer"?"pop":"whoosh");buzzHap(25);toast(v==="cheer"?"Cheer sent to the TV!":"Thrown at "+(teamOf(to)?.name||"them")+"!");const k=$("#dock");if(k){k.classList.remove("cool");void k.offsetWidth;k.classList.add("cool");setTimeout(()=>k.classList.remove("cool"),4000)}return true}
+  rxAt=Date.now();db.doc("teams/"+me.id).update({rx:{k:v,to:v==="cheer"?null:to,at:Date.now()}}).catch(()=>{});fx(v==="cheer"?"pop":"whoosh");buzzHap(25);toast(v==="cheer"?"Cheer sent to the TV!":to==="tv"?"Splat! Right on the TV.":"Thrown at "+(to==="qm"?G.qm?.name||"the question master":teamOf(to)?.name||"them")+"!");const k=$("#dock");if(k){k.classList.remove("cool");void k.offsetWidth;k.classList.add("cool");setTimeout(()=>k.classList.remove("cool"),4000)}return true}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest?.(".side button[data-rx]");if(!b||flying)return;const r=b.getBoundingClientRect(),im=b.querySelector("img");e.preventDefault();b.setPointerCapture?.(e.pointerId);
   const f=im.cloneNode();f.className="fly3";document.body.appendChild(f);im.style.opacity=0;flying={v:b.dataset.rx,im,f,x0:r.left+r.width/2-29,y0:r.top+r.height/2-29,sx:e.clientX,sy:e.clientY,x:0,y:0,h:[[e.timeStamp,e.clientX,e.clientY]],id:e.pointerId};f.style.transform=`translate(${flying.x0}px,${flying.y0}px) scale(1.12)`},{passive:false});
 document.addEventListener("pointermove",e=>{const a=flying;if(!a||e.pointerId!==a.id)return;a.x=e.clientX-a.sx;a.y=e.clientY-a.sy;a.h.push([e.timeStamp,e.clientX,e.clientY]);if(a.h.length>6)a.h.shift();a.f.style.transform=`translate(${a.x0+a.x}px,${a.y0+a.y}px) scale(1.35) rotate(${a.x*.4}deg)`});
@@ -73,8 +74,8 @@ function updHost(){
   if(gReady&&!bz){if(!G)b=B("start","Start a new game");else switch(G.phase){
       case"lobby":b=B("deal","Deal the first card"+K("Space"),{dis:!nT||!cardsReady||!nC});break;
       case"back":b=B("flip","Flip the card"+K("Space"),{dis:!cards[G.cardId]});break;
-      case"q":b=G.shown<4?B("next","Reveal question "+(G.shown+1)+K("Space")):!G.clue?B("clue","Reveal the clue"+K("Space")):B("dead","Nobody's got it"+K("Space"),{cls:"ghost"});break;
-      case"won":case"dead":b=hq?hq.btn:B("deal","Deal the next card"+K("Space"))+(hhCan()&&!(G.duel&&!G.duel.given)?B("duel","Head to head",{cls:"ghost second"}):"");break;
+      case"q":b=G.shown<4?B("next","Reveal question "+(G.shown+1)+K("Space"),{dis:!c}):!G.clue?B("clue","Reveal the clue"+K("Space"),{dis:!c}):B("dead","Nobody's got it"+K("Space"),{cls:"ghost"});break;
+      case"won":case"dead":b=hq?hq.btn:B("deal","Deal the next card"+K("Space"),{dis:!nC})+(hhCan()&&!(G.duel&&!G.duel.given)?B("duel","Head to head",{cls:"ghost second"}):"");break;
       case"over":b=(G.party?B("start","New game",{cls:"ghost",arm:"Tap again: new game"}):B("party","Winners' party"+K("Space"))+B("start","New game",{cls:"ghost second",arm:"Tap again: new game"}));break}}
   const oh=bz||hq?"":oopsB()||oopwB();if($("#hoops").dataset.h!==oh){$("#hoops").innerHTML=oh;$("#hoops").dataset.h=oh}
   if($("#hbtns").dataset.h!==b){$("#hbtns").innerHTML=b;$("#hbtns").dataset.h=b}
@@ -87,7 +88,7 @@ function updHost(){
   if($("#qbar").dataset.h!==qb){$("#qbar").innerHTML=qb;$("#qbar").dataset.h=qb}
   const kd=c?kindOf(c):"",qt=i=>kd==="music"?clipLabel(c.m?.[i]):(c.q?.[i]||"");
   const cue=hq?hq.cue:playing?`<div class="lnk"><small>${ph==="won"||ph==="dead"?"The link was":"The link"}</small><b>${esc(c.link)}</b></div><ol>${[0,1,2,3].map(i=>`<li class="${i<sh||ph==="won"||ph==="dead"?"":i===sh&&ph==="q"?"next":"todo"}" style="--q:${QCOL[i]}"><span class="n">${i+1}</span><div>${qt(i)?`<p>${esc(qt(i))}</p>`:""}${kd==="picture"?medHTML(mediaOf(c,i),i,"host"):""}<div class="a">${esc(c.a?.[i])}</div></div></li>`).join("")}</ol><div class="cl${G.clue?"":" todo"}"><b>Clue</b>${esc(c.clue||"none on this card")}</div>`
-    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" "+vb(G.winner,"win")+"! Another game?":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
+    :`<div class="empty">${!G?"Start a game, then hand out the phones.":ph==="over"?esc(G.teams[G.winner]?.name||"A team")+" "+vb(G.winner,"win")+"! Another game?":ph!=="lobby"&&!hq?"Getting the cards…":nT?"Everyone in? Deal the first card.":"Waiting for the first team. They can scan the code on the TV."}</div>${G&&(ph==="lobby")?qmPick():""}`;
   if($("#cue").dataset.h!==cue){$("#cue").innerHTML=cue;$("#cue").dataset.h=cue}
   fitCue();
   const nPlayed=Object.keys(cards).filter(id=>(G?.deckUsed||G?.used||[]).includes(id)).length;
@@ -121,13 +122,14 @@ function updHost(){
   mkInit();
 }
 /* the autocue shrinks its writing until the whole card fits above the big button; if it still can't, the question being asked is kept in view */
-let cueKey="";
-function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount].join("|");if(key===cueKey)return;const was=cueKey.split("|")[0]!==c.dataset.h;cueKey=key;if($("#judge").childElementCount)return;
+let cueKey="",cueWas="";
+function fitCue(){const c=$("#cue"),d=document.querySelector(".qdock");if(!c||!d)return;const key=[c.dataset.h,innerWidth,innerHeight,$("#judge").childElementCount].join("|");if(key===cueKey)return;const was=cueWas!==c.dataset.h;cueKey=key;cueWas=c.dataset.h;if($("#judge").childElementCount)return;
   const top=c.getBoundingClientRect().top+scrollY,av=innerHeight-top-d.offsetHeight-2;let k=1;c.style.setProperty("--cf","1");for(let i=0;i<12&&c.offsetHeight>av&&k>.68;i++){k=Math.max(.68,k*Math.max(.88,Math.min(.985,Math.sqrt(av/c.offsetHeight))));c.style.setProperty("--cf",k.toFixed(3))}
-  c.querySelectorAll("img").forEach(i=>{if(!i.complete)i.onload=()=>{cueKey="";fitCue()}});
+  c.querySelectorAll("img").forEach(i=>{if(!i.complete)i.onload=()=>{cueKey=cueWas="";fitCue()}});
   /* a Quick Shot question is always brought into view: he might have started it from further down the page */
   const sq=was&&c.querySelector(".qsq");if(sq){const r=sq.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-d.offsetHeight)window.scrollTo({top:0,behavior:"smooth"});return}
   if(was&&c.offsetHeight>av){const n=G?.phase==="q"?c.querySelectorAll("li")[Math.max(0,(G.shown|0)-1)]:null,b=(G?.clue?c.querySelector(".cl"):n)?.getBoundingClientRect();if(b){const lim=innerHeight-d.offsetHeight-6;if(b.bottom>lim)window.scrollBy({top:b.bottom-lim,behavior:"smooth"});else if(b.top<0)window.scrollBy({top:b.top-10,behavior:"smooth"})}else window.scrollTo({top:0,behavior:"smooth"})}}
+/* (an iPhone's address bar coming and going counts as a resize too: that must never move the page) */
 addEventListener("resize",()=>{if(built==="host"){cueKey="";fitCue()}});
 /* on a phone, bring a new question out from behind the buzzer */
 let seenQ="";
@@ -149,7 +151,7 @@ async function startShow(){if(showSt==="loading"||SHOW)return;showSt="loading";
   try{const m=await import("./show.js?v="+BUILD);if(built!=="board3"){showSt="";return}
     const seenIntro=(()=>{try{return sessionStorage.getItem(NS+"lk_intro3")==="1"}catch(e){return false}})();
     $("#gl").addEventListener("webglcontextlost",e=>{e.preventDefault();showWhy="";if(++glLost>3){showWhy="The 3D picture kept dropping out, so here's the simple scoreboard.";goFlat(false);return}setTimeout(()=>{try{SHOW?.dispose()}catch(e){}SHOW=null;showSt="";built=null;draw()},900)});
-    const[pm,dm]=await Promise.all(["people","dog"].map(n=>import("./"+n+".js?v="+BUILD).catch(()=>null)));SHOW=await m.createShow({people:pm&&pm.default,dog:dm&&dm.default,canvas:$("#gl"),root:$("#tv3"),cardEl:$("#cfront"),art:{icons:ICONS,others},qr:QRM,esc,v:BUILD,calm:calm(),sfx:tvSfx,wag:()=>marley("wag"),intro:!seenIntro,introRows:true,splat:Object.fromEntries(Object.entries(RX).filter(([,v])=>v.sp).map(([k,v])=>[k,v.sp.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')])),onSnap:ptSnap,onSlow:f=>{showWhy="This screen only managed "+Math.round(f)+" pictures a second, so here's the simple scoreboard.";goFlat(true)},quality:LS.get("lk_q",null)||undefined});
+    const[pm,dm]=await Promise.all(["people","dog"].map(n=>import("./"+n+".js?v="+BUILD).catch(()=>null)));SHOW=await m.createShow({people:pm&&pm.default,booth:pm&&pm.booth,dog:dm&&dm.default,canvas:$("#gl"),root:$("#tv3"),cardEl:$("#cfront"),art:{icons:ICONS,others},qr:QRM,esc,v:BUILD,calm:calm(),sfx:tvSfx,wag:()=>marley("wag"),intro:!seenIntro,introRows:true,splat:Object.fromEntries(Object.entries(RX).filter(([,v])=>v.sp).map(([k,v])=>[k,v.sp.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ')])),onSnap:ptSnap,onSlow:f=>{showWhy="This screen only managed "+Math.round(f)+" pictures a second, so here's the simple scoreboard.";goFlat(true)},quality:LS.get("lk_q",null)||undefined});
     try{sessionStorage.setItem(NS+"lk_intro3","1")}catch(e){}showSt="on";window.SHOW=SHOW;$("#tv3l")?.remove();fitKey="";marley("sleep");hung().forEach((id,i)=>{getPic(id)});draw()}
   catch(e){showSt="failed";showWhy="This screen can't show the 3D room, so here's the simple scoreboard.";console.error(e);goFlat(false)}}
 function goFlat(auto){try{SHOW?.dispose()}catch(e){}SHOW=null;showSt="";FLAT=true;if(!auto)LS.set("lk_flat",false);built=null;draw();if(showWhy)note(showWhy)}

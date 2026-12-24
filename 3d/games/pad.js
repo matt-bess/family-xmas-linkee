@@ -1,8 +1,8 @@
 /* pad.js: a player's phone. Pick who you are and how you want to hit the ball, choose the game, and then the phone is the bat: flick the
    screen, or swing the whole phone. */
-import { joinNet } from "./net.js?v=20261224-5";
-import { rankOf } from "./ranks.js?v=20261224-5";
-import { PRO } from "./pickle.js?v=20261224-5";
+import { joinNet } from "./net.js?v=20261224-6";
+import { rankOf } from "./ranks.js?v=20261224-6";
+import { PRO } from "./pickle.js?v=20261224-6";
 const now = () => performance.now(), clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 
 export function startPad(X) {
@@ -72,7 +72,7 @@ export function startPad(X) {
     const wait = ms => { mo.hold = { pk, hit, t: setTimeout(() => { mo.hold = null; hit() }, ms) } }; if (srv) { p < .5 ? wait(320) : hit(); return } if (!go) { if (p > .55) hit(); return } const d = at + N.off - go.T; if (d < -go.w) { if (p > .95 && d < -go.w - 150) hit(); return } if (p < .45 && d < 40) wait(140); else hit() }
   function motion(e) { const t = now(), r = e.rotationRate || {}, a = e.acceleration || {}, ag = e.accelerationIncludingGravity || {}; mo.seen = t; const w = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0), ac2 = Math.hypot(a.x || 0, a.y || 0, a.z || 0), v = Math.max(w, w > 1 ? 0 : ac2 * 26); if (ac2 < 4 && w < 140) mo.g += ((+ag.y || 0) - mo.g) * .2;
     if (mo.st === "idle") { if (v > 200 && t - (mo.last || 0) > 90) { mo.st = "go"; mo.t0 = t; mo.pk = v; mo.at = t; mo.low = mo.g * mo.sign < -4.5 } } else if (mo.st === "go") { if (v > mo.pk) { mo.pk = v; mo.at = t } else if (v < mo.pk * .8) { mo.st = "cool"; mo.last = t; mo.dip = v; if (mo.pk > 240) swung(mo.at, mo.pk, mo.low) } } else { mo.dip = Math.min(mo.dip, v); if (v < 160 || v > mo.dip * 1.35 && v > 260) { mo.st = "idle"; mo.last = t - 60 } } }
-  const NOMO = "This phone won't share its movement, so flicking it is. On an iPhone, tap Swing again and choose Allow.";
+  const NOMO = "This phone won't share its movement, so flicking it is. If you pressed Cancel by mistake on an iPhone, close Safari completely (flick it away from your open apps), open this page again, tap Swing and choose Allow.";
   async function motionOn() { try { if (typeof DeviceMotionEvent === "undefined") return false; if (DeviceMotionEvent.requestPermission) { const r = await DeviceMotionEvent.requestPermission(); if (r !== "granted") return false } if (!mo.on) addEventListener("devicemotion", motion); mo.on = true; await new Promise(r => setTimeout(r, 700)); return mo.seen > 0 } catch (e) { return false } }
   function tryIt() { const e = $("#try"); if (!e) return; if (!mo.on) { e.textContent = ""; return } e.innerHTML = "Now have a few practice swings, the way you'd normally hit it"; const pks = []; let last = null, tm = 0; const show = () => { const q = $("#try"), { pk, low } = last; if (!q) { mo.demo = null; return } last.done = true; pks.push(clamp(pk, 320, 1700)); const srt = pks.slice(-7).sort((x, y) => x - y), big = srt.filter(x => x > srt[srt.length - 1] * .55); me.ref = big[big.length >> 1]; const p = clamp(.6 * pk / me.ref, .05, 1); q.innerHTML = `<b>${low ? "Lob!" : p < .36 ? "Soft: drop shot" : p < .8 ? "Firm: drive" : "Big one!"}</b><u style="--w:${p}"></u>`; pock(.4 + p * .6); buzz(20) }; mo.demo = (p, low, pk, at) => { if (!$("#try")) { mo.demo = null; return } if (last && at - last.at < 560 && pk < last.pk * 1.05) return; clearTimeout(tm); last = { at, pk, low }; if (p > .45) show(); else tm = setTimeout(show, 340) } }
 
