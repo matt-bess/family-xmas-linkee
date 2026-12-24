@@ -81,7 +81,7 @@ Head to head: `w23` plays all three games on three phones, `w28` and `w29` try t
 `w35` tries the automatic picture quality on made-up machines, including a laptop that is saving its battery.
 `w47` team photos, `w48` and `w49` Quick Shot, `w50` the steal, `w51` the quiz master, `w52` the party, `w53` a TV that reloads mid-card.
 
-## Side games (24 Dec): pickleball and Bauble Smash
+## Side games (24 Dec): pickleball, Bauble Smash and Carols
 
 `3d/games.html` is one page for both ends: choose **The TV** on the laptop and **A player** on each phone (the QR code opens `#play`). `3d/games-demo.html` is the same thing with a made-up database: a TV and two phones in one page, playing by itself.
 
@@ -91,3 +91,24 @@ Head to head: `w23` plays all three games on three phones, `w28` and `w29` try t
 - Database notes, all in `voices/` so no rules change was needed: `pk_tv` (the TV is here), `pk_p_<phone>` and `pk_o_<phone>` (finding each other, and the slow route), `pk_xp` (everybody's points), `pk_hi` (Bauble Smash scores).
 - Sounds: `art/sfx4.py` and `art/make_umpire.py` (Kokoro TTS, Apache 2.0).
 - Build: `python3 src/games/build_games.py <build> <3d folder>`. Test: `tests/g.sh <tag> "$(cat tests/gs-singles.js)"`.
+
+### Carols round the piano
+
+Ten carols, up to four people at once. The notes slide down the lid of the piano on the TV, one strip for each player, and the phone is
+three or four coloured keys. Judging, the streak multiplier, "Marley power" and the stars are all in `carol.js`, which draws nothing, so
+`tests/csim.mjs` can play thousands of songs to check the difficulty.
+
+- `band.js` plays the accompaniment and keeps the clock; the tune is played live, note by note, by whoever hits it, on their own
+  instrument (piano, bells, strings, brass). Miss a note and you hear the gap.
+- `piano.js` draws it all over a rendered picture (`pset/`, made by `art/piano.py`, `pshoot.py`, `pfinal.py`, `passets.py`); `stage.js` is
+  the part it shares with the court; `carolview.js` runs a song on the TV.
+- The music is ours: every tune, chord and word is typed out in `art/carols/songs.py`, and `make_songs.py` turns it into the arrangement,
+  the `gsong/*.mp3` and the note charts. All ten carols are out of copyright. To add one, add it to `songs.py` and run `make_songs.py`.
+- Scores are kept in `voices/pk_car`, next to the others.
+
+## Credits
+
+- Piano: **Salamander Grand Piano V3 by Alexander Holm**, Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/).
+  Used for the accompaniment and, one note in three, as the player's piano. Shortened and turned into MP3s.
+- Bells, strings, brass, choir and percussion: FluidR3 GM by Frank Wen, MIT licence.
+- Voices of the umpire: Kokoro TTS, Apache 2.0. 3D: three.js, MIT. Fonts: Oswald and Gochi Hand, SIL Open Font Licence.

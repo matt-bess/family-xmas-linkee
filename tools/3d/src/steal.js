@@ -14,7 +14,7 @@ function stBegin(){const l=stAll();if(!l.length)return;const[id,s]=l[Math.random
 const stRep=D=>Object.entries(teams).filter(([id,t])=>G.teams[id]&&t?.sl&&t.sl.id===D.id&&t.sl.v>0).map(([id,t])=>({id,v:+t.sl.v,w:String(t.sl.w||"")})).sort((a,b)=>a.v-b.v);
 function stTick(){stT=null;const D=role==="host"?stD():null;if(!D||D.given)return;const now=Date.now(),t=now-D.at;if(D.by!==HID){if(t<STSHOW+STRUN+9000){stTickIn(1500);return}D.by=HID}
   if(D.ph==="done"){if(t>=STEND){stGive();save()}else stTickIn(Math.max(80,STEND-t));return}
-  const r=stRep(D);if(r.length&&!stF)stF=now;if(stF&&(now-stF>1300||r.length>=Object.keys(G.teams).length)){stDone(r[0]);return}if(t>STSHOW+STRUN+2500){stDone(null);return}stTickIn(220)}
+  const r=stRep(D);if(r.length&&!stF)stF=now;if(stF&&(now-stF>1300||r.length>=hhHere().length)){stDone(r[0]);return}if(t>STSHOW+STRUN+2500){stDone(null);return}stTickIn(220)}
 function stDone(r){const D=G.steal;D.ph="done";D.win=r?r.id:null;D.w=r?r.w:"";D.v=r?Math.round(r.v):0;D.at=Date.now();save();stTickIn(200)}
 function stGive(){const D=G?.steal;if(!D||D.given)return;D.given=1;const id=D.ph==="done"&&D.win||D.from,t=G.teams[id]||G.teams[D.from];if(!t)return;t.c[D.l]=(t.c[D.l]|0)+1;const nm=PPL[D.w]?.name;
   news(D.ph!=="done"?"Marley's given "+lname(D.l)+" back.":!D.win?"Nobody caught Marley, so "+t.name+" get "+lname(D.l)+" back.":D.win===D.from?t.name+" caught Marley and got "+lname(D.l)+" back!":(nm?nm+" caught Marley! ":"")+t.name+" win "+lname(D.l)+"!")}

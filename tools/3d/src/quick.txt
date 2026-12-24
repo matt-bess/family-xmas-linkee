@@ -10,7 +10,7 @@ How many squares on a chessboard?|64
 How many legs has a spider got?|Eight
 How many players in a netball team?|Seven
 How many players in a rugby union team?|15
-How many holes on a full round of golf?|18
+How many holes in a round of golf?|18
 How many years in a millennium?|1,000
 What's seven times eight?|56
 What's 12 times 12?|144
@@ -28,16 +28,16 @@ How many wise men in a nativity play?|Three
 How many reindeer, counting Rudolph?|Nine
 How many ghosts visit Scrooge, counting Marley?|Four
 What was Marley's first name in A Christmas Carol?|Jacob
-In the song, what comes in fives?|Gold rings
-What do you get on the first day of Christmas?|A partridge in a pear tree
+What did my true love send five of?|Gold rings
+What did my true love send on the first day of Christmas?|A partridge in a pear tree
 How many lords a-leaping?|Ten
-How many maids a-milking?|Eight
-How many pipers piping?|11
-How many drummers drumming?|12
+Which ballet has the Sugar Plum Fairy in it?|The Nutcracker
+Which film has the song Walking in the Air?|The Snowman
+What do you leave out for Rudolph on Christmas Eve?|A carrot
 How many swans a-swimming?|Seven
-How many geese a-laying?|Six
+What do you hang up for Santa to fill?|A stocking
 How many French hens?|Three
-How many ladies dancing?|Nine
+Which plant has prickly leaves and red berries?|Holly
 What do naughty children get from Santa?|Coal
 What do you kiss under at Christmas?|Mistletoe
 What's the date on Boxing Day?|26 December
@@ -46,7 +46,7 @@ What colour is the Grinch?|Green
 What's Frosty the Snowman's nose made of?|A button
 Who gets left behind in Home Alone?|Kevin
 What's Will Ferrell's elf called?|Buddy
-Who's the hero in Die Hard?|John McClane
+Who does Bruce Willis play in Die Hard?|John McClane
 Which reindeer is also something in space?|Comet
 Which reindeer is also the god of love?|Cupid
 What's wrapped round a pig in a blanket?|Bacon
@@ -59,9 +59,9 @@ Who's Tiny Tim's dad?|Bob Cratchit
 Which film has a train to the North Pole?|The Polar Express
 Who sang Merry Xmas Everybody?|Slade
 Who sang All I Want for Christmas Is You?|Mariah Carey
-Who sang Last Christmas?|Wham!
-Who sang Fairytale of New York with Kirsty MacColl?|The Pogues
-Who wished it could be Christmas every day?|Wizzard
+Who sang Last Christmas?|Wham! or George Michael
+Who sang Fairytale of New York with Kirsty MacColl?|The Pogues or Shane MacGowan
+Who wished it could be Christmas every day?|Wizzard or Roy Wood
 Who had a hit with Stay Another Day?|East 17
 Which king looked out on the feast of Stephen?|Wenceslas
 Where was Jesus born?|Bethlehem
@@ -71,7 +71,7 @@ Which veg do people cut a cross in at Christmas?|Sprouts
 What do the French call Father Christmas?|Père Noël
 Feliz Navidad is Merry Christmas in which language?|Spanish
 Nadolig Llawen is Merry Christmas in which language?|Welsh
-What's snow made of?|Frozen water
+What do you call a house made of snow?|An igloo
 What colour's Father Christmas's belt?|Black
 What's yellow, fizzy and full of advocaat?|A Snowball
 What goes on a snowman's head?|A hat
@@ -116,7 +116,7 @@ Which bear's named after a London station?|Paddington
 Which Tube line is red on the map?|Central
 Which Tube line is black on the map?|Northern
 Which seaside town has a famous tower?|Blackpool
-What do you call someone from Liverpool?|A Scouser
+What do you call someone from Liverpool?|A Scouser or a Liverpudlian
 What do you call someone from Newcastle?|A Geordie
 What do you call someone from Birmingham?|A Brummie
 What's a baby kangaroo called?|A joey
@@ -133,7 +133,7 @@ What's the fastest animal on land?|The cheetah
 What's the tallest animal?|The giraffe
 What's the biggest animal in the world?|The blue whale
 What do pandas eat?|Bamboo
-What does a tadpole turn into?|A frog
+What does a tadpole turn into?|A frog or a toad
 What does a caterpillar turn into?|A butterfly or a moth
 What animal is Bambi?|A deer
 What animal is Shrek's best friend?|A donkey
@@ -149,7 +149,7 @@ What breed is Snoopy?|A beagle
 What's a fear of spiders called?|Arachnophobia
 What animal gives us wool?|A sheep
 Which bird delivers babies?|A stork
-What's black and white and lives in Antarctica?|A penguin
+Which black and white bird lives in Antarctica?|A penguin
 What's guacamole made from?|Avocado
 What fruit's in a banoffee pie?|Banana
 What's houmous made from?|Chickpeas
@@ -174,8 +174,8 @@ What does the B stand for in BLT?|Bacon
 What does the L stand for in BLT?|Lettuce
 What does IPA stand for?|India pale ale
 What's vodka and orange called?|A screwdriver
-What's cottage pie made with, beef or lamb?|Beef
-What's shepherd's pie made with, beef or lamb?|Lamb
+What meat's in a cottage pie?|Beef
+What meat's in a shepherd's pie?|Lamb
 What's the main veg in coleslaw?|Cabbage
 What colour's a ripe banana?|Yellow
 What's the most famous thing to come out of Cheddar?|Cheese
@@ -208,7 +208,7 @@ What's the pub in Emmerdale?|The Woolpack
 Where do Del Boy and Rodney live?|Peckham
 What colour's Del Boy's van?|Yellow
 Who's Del Boy's brother?|Rodney
-Who runs Fawlty Towers?|Basil Fawlty
+Who's Sybil married to in Fawlty Towers?|Basil
 Where's Manuel from?|Barcelona
 Who's Wallace's dog?|Gromit
 What's Wallace's favourite food?|Cheese
@@ -232,14 +232,14 @@ Who sang Livin' on a Prayer?|Bon Jovi
 Who sang Angels?|Robbie Williams
 Which show says "You're fired"?|The Apprentice
 Which show has a tent, cakes and a handshake?|Bake Off
-Who gives out the Hollywood handshake?|Paul Hollywood
+Which Bake Off judge is famous for his handshake?|Paul Hollywood
 Which game show has a Banker?|Deal or No Deal
 "Is that your final answer?" is which show?|Who Wants to Be a Millionaire?
 Who goes with Ant?|Dec
 How many seconds on the Countdown clock?|30
 What does Doctor Who travel in?|The TARDIS
 What do Jedi fight with?|Lightsabers
-Who's Luke Skywalker's dad?|Darth Vader
+Who's Luke Skywalker's dad?|Darth Vader or Anakin Skywalker
 Which street does Sherlock Holmes live on?|Baker Street
 Who's Sherlock's sidekick?|Dr Watson
 What's Postman Pat's cat called?|Jess
@@ -254,7 +254,7 @@ What's Harry Potter's owl called?|Hedwig
 Who's Harry Potter's best mate?|Ron
 What sport do they play on broomsticks?|Quidditch
 Who's the wizard in The Lord of the Rings?|Gandalf
-Who does Peppa Pig have for a little brother?|George
+What's Peppa Pig's little brother called?|George
 What's the dog in this game called?|Marley
 What sport do they play at Wimbledon?|Tennis
 Which card gets you sent off?|A red card
@@ -268,13 +268,13 @@ How many points is the black in snooker?|Seven
 What's the most you can score with three darts?|180
 How many balls in an over?|Six
 What's a perfect score in ten-pin bowling?|300
-What year did England win the World Cup?|1966
+What year did England win the football World Cup?|1966
 What has five coloured rings?|The Olympics
 What sport does Tiger Woods play?|Golf
 What was Muhammad Ali's sport?|Boxing
 What sport has a puck?|Ice hockey
 What do you hit in badminton?|A shuttlecock
-Who plays at Old Trafford?|Manchester United
+Which football team plays at Old Trafford?|Manchester United
 Who plays at Anfield?|Liverpool
 Which sport tells you to stay out of the kitchen?|Pickleball
 What do you say to win at chess?|Checkmate
@@ -284,17 +284,17 @@ Which planet's the red one?|Mars
 What's the biggest planet?|Jupiter
 Which planet's closest to the Sun?|Mercury
 What gas do we need to breathe?|Oxygen
-What comes out of a volcano?|Lava
+What's the red-hot stuff that comes out of a volcano?|Lava
 What temperature does water boil at?|100 degrees
 What temperature does water freeze at?|Zero
 Where's your funny bone?|Your elbow
 What pumps your blood round?|Your heart
-How many teeth should a grown-up have?|32
+How many teeth in a full adult set?|32
 What does DIY stand for?|Do it yourself
 What does NHS stand for?|National Health Service
 What does BBC stand for?|British Broadcasting Corporation
 What's the shortest month?|February
-Which months have 28 days?|All of them
+Which month gets an extra day in a leap year?|February
 What do you get if you mix blue and yellow?|Green
 What do you get if you mix red and white?|Pink
 What do you get if you mix red and blue?|Purple
@@ -303,7 +303,7 @@ What colour's a ruby?|Red
 Who was first to walk on the Moon?|Neil Armstrong
 Who painted the Mona Lisa?|Leonardo da Vinci
 Who wrote Romeo and Juliet?|Shakespeare
-Which artist cut off his ear?|Van Gogh
+Which artist painted Sunflowers?|Van Gogh
 What fell near Isaac Newton?|An apple
 What did Alexander Graham Bell invent?|The telephone
 Which king had six wives?|Henry VIII
@@ -312,10 +312,10 @@ What year did the Second World War end?|1945
 Which wall came down in 1989?|The Berlin Wall
 What do the top left letters on a keyboard spell?|QWERTY
 Who makes the iPhone?|Apple
-What did X used to be called?|Twitter
-What do you forget to turn off on a video call?|Mute
+What was the app X called before?|Twitter
+What do people always say on a video call? "You're on…"|Mute
 How many pins on a British plug?|Three
-What number do you ring for the police?|999
+What number do you ring in an emergency?|999
 Which side of the road do we drive on?|The left
 What colour are motorway signs?|Blue
 What's the speed limit on a motorway?|70
@@ -327,9 +327,9 @@ What's more than one sheep?|Sheep
 What's the opposite of north?|South
 What has hands but can't clap?|A clock
 What gets wetter as it dries?|A towel
-What has keys but can't open a door?|A piano
+What has keys but can't open a door?|A piano or a keyboard
 What goes up and never comes down?|Your age
-What's brown and sticky?|A stick
+Old joke: what's brown and sticky?|A stick
 What's orange and sounds like a parrot?|A carrot
 Too many cooks spoil the what?|Broth
 A stitch in time saves what?|Nine
@@ -361,7 +361,7 @@ How much do you get for passing Go?|£200
 Name a weapon in Cluedo|Like the candlestick, rope or dagger
 Name a suspect in Cluedo|Like Miss Scarlett or Colonel Mustard
 What do you shout when you win at bingo?|House! or Bingo!
-Which bingo number is two fat ladies?|88
+Which bingo number is two little ducks?|22
 What beats rock?|Paper
 What beats paper?|Scissors
 How many cards in a pack?|52

@@ -54,7 +54,7 @@ r('()=>{if(role==="board")fitTV(true)})}catch(e){}','()=>{if(built==="board")fit
 r('  const el=$("#card"),front=$("#cfront");if(role!=="board"||!el||!front)return;','  const el=$("#card"),front=$("#cfront");if(built!=="board"||!el||!front)return;')
 # the 3D card does its own dealing and turning, so skip the flat animation there; phones keep the answers up a bit longer
 r('if(!calm()){el.classList.remove("deal")','if(!calm()&&built!=="board3"){el.classList.remove("deal")')
-r('setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},4200);','setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},role==="team"?6600:4200);'); r('wonFx.stage=2;fly()}},5800)}','wonFx.stage=2;fly()}},8300)}')
+r('setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},4200);','setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},role==="team"?6600:role==="board"?7500:4200);'); r('setTimeout(()=>{if(deadFx.round===key){deadFx.stage=1;draw()}},4200)','setTimeout(()=>{if(deadFx.round===key){deadFx.stage=1;draw()}},6000)'); r('wonFx.stage=2;fly()}},5800)}','wonFx.stage=2;fly()}},8300)}')
 r('const fb=$("#finbox");if(fb){','ptSub();const fb=$("#finbox");if(fb){'); r(':"";if(fb.dataset.h!==fh)',':ptHTML();if(fb.dataset.h!==fh)')
 r('win!</h2><div class="dance" aria-hidden="true">','win!</h2><div id="winp"></div><div class="dance" aria-hidden="true">'); r('${role==="host"?B("start","Play again"):""}','${role==="host"?B("party","Winners\' party"):""}')
 # ---- rows on phones and the question master's screen use the light-up letters
@@ -118,7 +118,7 @@ function tvEv(e){if(!SHOW)return true;if(["buzz","right","wrong","dead"].include
     case"bin":{const vic=teamOf(e.to),l=lname(e.l).replace("the ","");SHOW.fire("bin",{id:e.id,to:e.to,l:e.l,txt:nm+" binned "+(vic?poss(vic.name):"their")+" "+l});break}
     case"swap":SHOW.fire("swap",{id:e.id});break}return true}
 function tvRx(id,r){if(!SHOW)return;if(PADK.has(r.k)){tvPad(id,r);return}if(r.k==="ch"){SHOW.fire("qsch",{p:r.p|0,n:r.n|0});return}const k=RX[r.k]?r.k:"cheer",from=teamOf(id),to=teamOf(r.to),fn=from?.name||"A team";if(k==="cheer"){SHOW.fire("cheer",{id});marley("wag");toast(fn+" are cheering!",1);return}if(!to)return;SHOW.fire("throw",{k,to:r.to,from:id});if(mar.c==="sleep")setTimeout(()=>marley("wake"),700);toast(`${fn} threw a ${RX[k].n} at ${to.name}!`,1)}
-function tvWin(t,k){if(!SHOW||!t||syncShow.fin===k)return;if(!(sawLive||Date.now()-(+G?.news?.at||0)<20*60000))return;syncShow.fin=k;const wait=G.cardWinner===G.winner&&sawLive?(G.cr?15200:6900):300;setTimeout(()=>{if(G?.phase!=="over"||syncShow.fin!==k||!SHOW)return;SHOW.fire("finale",{id:G.winner,name:t.name,awards:awards()});marley("wag");clearInterval(tvWin.t);tvWin.t=setInterval(()=>{if(G?.phase!=="over")clearInterval(tvWin.t);else if(mar.c==="sleep")marley("wag")},7000);if(voiceHere())setTimeout(()=>teamVoice(G.winner),2600)},wait)}
+function tvWin(t,k){if(!SHOW||!t||syncShow.fin===k)return;if(!(sawLive||Date.now()-(+G?.news?.at||0)<20*60000))return;syncShow.fin=k;const wait=G.cardWinner===G.winner&&sawLive?(G.cr?15200:6900):300;setTimeout(()=>{if(G?.phase!=="over"||syncShow.fin!==k||!SHOW||G.party)return;SHOW.fire("finale",{id:G.winner,name:t.name,awards:awards()});marley("wag");clearInterval(tvWin.t);tvWin.t=setInterval(()=>{if(G?.phase!=="over")clearInterval(tvWin.t);else if(mar.c==="sleep")marley("wag")},7000);if(voiceHere())setTimeout(()=>teamVoice(G.winner),2600)},wait)}
 /* events */
 ''')
 r('fx(v==="cheer"?"pop":"whoosh");toast(v==="cheer"?"Cheer sent to the TV!":"Thrown at "+(teamOf(to)?.name||"them")+"!");return}\n','fx(v==="cheer"?"pop":"whoosh");return}\n')
@@ -148,4 +148,21 @@ r('<label class="vc own pick" for="own-${sx}">Our own voice<small>Record or uplo
 r('For your own voice, film a quick video or record a voice memo of your team shouting "Linkee!". The first couple of seconds are used. <label class="linkb" for="own-${sx}">Record a new clip</label></p>','<button type="button" class="linkb" data-act="recopen">Record a new shout</button> · <label class="linkb" for="own-${sx}">Use a video or voice memo</label></p>')
 m=re.search(r'<div class="joinqr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37".*?</svg>',s,re.S); assert m; s=s.replace(m.group(0),'<div class="joinqr">${qrSVG()}'); n+=1
 r('ph!=="lobby"&&ph!=="over";hm.hidden=!isM;','ph!=="lobby"&&ph!=="over"&&!(G.duel&&!G.duel.given)&&!stD();hm.hidden=!isM;')
+# ---- a team that's left (host.js)
+r('if(!s.metadata.fromCache)teamsReady=true;onData()','teamsLive=!s.metadata.fromCache;if(teamsLive)teamsReady=true;onData()')
+r('function hostTick(){','let teamsLive=false;\nfunction hostTick(){')
+r('  if(live()){\n    const order=','  if(goneTick())ch=true;\n  if(live()){\n    const order=')
+r('const allOut=Object.keys(G.teams).every(id=>G.out.includes(id));','const allOut=Object.keys(G.teams).every(id=>G.out.includes(id)||teamsReady&&!teams[id]);')
+# ---- what the question master may also accept is for his eyes only (logic.js: plain)
+r('yo.classList.toggle("ok",hit(norm(mine),rv.answers[i]));a.textContent=rv.answers[i]||""','yo.classList.toggle("ok",hit(norm(mine),rv.answers[i]));a.textContent=plain(rv.answers[i])')
+r('</small>${esc(rv.link)}${myLink?','</small>${esc(plain(rv.link))}${myLink?')
+r('<span class="ans">${esc(rv.answers[i])}</span></div>${G.qs[i]','<span class="ans">${esc(plain(rv.answers[i]))}</span></div>${G.qs[i]')
+r('${rv?`<span class="ans">${esc(rv.answers[i])}</span>`:""}</li>`','${rv?`<span class="ans">${esc(plain(rv.answers[i]))}</span>`:""}</li>`')
+r('</small>${esc(rv.link)}</div>`}\n','</small>${esc(plain(rv.link))}</div>`}\n')
+r('</small>${esc(rv.link)}</div>`:""}`;','</small>${esc(plain(rv.link))}</div>`:""}`;')
+# ---- the waiting card says how to play
+r('const WAITLINES=["Shuffling the deck…","Warming up the mince pies…","Untangling the fairy lights…","Hiding the sprouts…","Polishing the buzzers…","Marley\'s guarding the cards…","Teaching the elf to spell LINKEE…","Pulling the crackers…"];','const WAITLINES=["Four answers, one link","Know the link? Hit LINKEE!","Get it wrong and you\'re frozen","Win a card, win its letter","First to spell LINKEE wins","Warming up the mince pies…","Hiding the sprouts…","Marley\'s guarding the cards…"];')
+r('.pcb>.ans{position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;max-width:110%;','.pcb>.ans{position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;max-width:none;')
+# ---- a team taken out in the middle of a head to head
+r('if(G.buzzer===id){G.buzzer=G.queue.shift()||null};db.doc("teams/"+id).delete().catch(()=>{});save()}','if(G.buzzer===id){G.buzzer=G.queue.shift()||null};hhLeft(id);db.doc("teams/"+id).delete().catch(()=>{});save()}')
 open(OUT,'w',encoding='utf-8').write(s); print('ok',n,'changes',len(s)//1024,'KB')

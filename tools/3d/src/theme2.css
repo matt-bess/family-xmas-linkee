@@ -39,7 +39,7 @@
 @media(hover:hover) and (pointer:fine) and (min-width:900px){.btn kbd{display:inline-block}}
 .jdg{border-radius:22px;padding:14px 16px 16px;color:#fff;background:linear-gradient(#ffffff2e,#fff0 40%),rgb(var(--rcr));box-shadow:0 -10px 50px rgba(var(--rcr),.6),inset 0 1px 0 #ffffff70;animation:jup .35s cubic-bezier(.3,1.4,.5,1)}
 @keyframes jup{from{transform:translateY(60px);opacity:0}}
-.jdg .hd{display:flex;align-items:center;gap:14px;--f:64px}.jdg .hd h2{font-size:clamp(25px,6.4vw,42px);line-height:1;color:#fff;text-shadow:0 2px 5px #0007}
+.jdg .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;--f:64px}.jdg .hd>div{flex:1 1 178px;min-width:0}.jdg .hd h2{font-size:clamp(25px,6.4vw,42px);line-height:1;color:#fff;text-shadow:0 2px 5px #0007}
 .jdg .hd p{margin:4px 0 0;font-size:16px;line-height:1.25}.jdg .hd p b{font:700 1.6em/1.1 var(--disp);text-transform:uppercase;letter-spacing:.01em}
 .jdg .qgo{margin-top:12px}.jdg .qgo .btn{min-height:92px}
 .jdg .qgo .no{--b:#0f3140}.jdg .qgo .green{box-shadow:0 5px 0 #256b2b,0 12px 22px -8px #000a,inset 0 1px 0 #ffffff80}
@@ -68,7 +68,7 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 @keyframes ink{0%{opacity:0;-webkit-mask-image:linear-gradient(100deg,#000 0,#0000 12%);mask-image:linear-gradient(100deg,#000 0,#0000 12%);-webkit-mask-size:320% 100%;mask-size:320% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;text-shadow:0 0 22px #ffcf70}20%{opacity:1}70%{text-shadow:0 0 18px #ffcf70}100%{opacity:1;-webkit-mask-image:linear-gradient(100deg,#000 78%,#0000 90%);mask-image:linear-gradient(100deg,#000 78%,#0000 90%);-webkit-mask-size:320% 100%;mask-size:320% 100%;-webkit-mask-position:0 0;mask-position:0 0;text-shadow:0 1px 2px #000a}}
 #tv3 .front .ans{border-radius:.5vh;box-shadow:0 .4vh .9vh #0009;text-shadow:0 1px 2px #0007}
 #tv3 .front .lk{background:linear-gradient(#fffdf4,#ffe9b4);color:#12323f;border-radius:1.4vh;box-shadow:0 1vh 2.4vh -1vh #000;text-shadow:none}
-#tv3 .pcb .emo{width:max-content;margin:0 auto}
+#tv3 .pcb .emo{width:max-content;margin:0 auto;font-size:min(calc(var(--pmb2)*var(--k,1)*.55),9.4vw)}
 #tv3 .front .crtag,#tv3 .front .rtag{text-shadow:none}
 #tv3 .mus::after{content:"";display:inline-block;vertical-align:-.1em;margin-left:.6em;width:2.4em;height:1em;background:linear-gradient(currentColor 0 0) 0 100%/.28em 40%,linear-gradient(currentColor 0 0) .5em 100%/.28em 80%,linear-gradient(currentColor 0 0) 1em 100%/.28em 55%,linear-gradient(currentColor 0 0) 1.5em 100%/.28em 95%,linear-gradient(currentColor 0 0) 2em 100%/.28em 60%;background-repeat:no-repeat;opacity:.5}
 #tv3.sing .qs li:not(.hid):nth-last-of-type(1) .mus::after,#tv3.sing .mus.on::after{opacity:1;animation:eq .9s ease-in-out infinite alternate}
@@ -76,7 +76,7 @@ body.judging .qcols,body.judging .qbar,body.judging .qmore{filter:saturate(.6) b
 /* the line along the bottom */
 .tick{position:absolute;left:2vw;right:2vw;bottom:2.4vh;height:6.6vh;display:flex;align-items:center;gap:1.6vh;padding:0 1.8vh;border-radius:1.6vh;background:linear-gradient(#0d2430e6,#07151cf0);box-shadow:0 1vh 3vh -1vh #000,inset 0 1px 0 #ffffff2b,inset 0 0 0 1px #e9bd6340;color:#fff;font:600 clamp(16px,3.1vh,40px)/1.1 var(--disp);transition:background .3s;overflow:hidden}
 .tick .logo{gap:.35vh;flex:none}.tick .logo span{width:2.5vh;height:3.1vh;border-radius:.4vh;font:700 2.1vh/3.1vh var(--disp)}
-.tick #news{flex:1;min-width:0;margin:0;padding:0;background:none;color:inherit;font:inherit;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
+.tick #news{flex:1;min-width:0;margin:0;padding:0;background:none;color:inherit;font:inherit;line-height:1.42;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0}
 .tick #news.fresh{animation:tk1 .6s ease-out}@keyframes tk1{from{transform:translateY(100%);opacity:0}}
 .tick.ans{background:linear-gradient(#ffffff40,#fff0 50%),rgb(var(--rcr));animation:pulse 1.4s ease-in-out infinite;font-weight:700;font-size:clamp(18px,3.8vh,48px);text-shadow:0 2px 4px #0007}
 .tick #sndbar{position:static;height:auto;max-width:none;margin:0;flex:none}.tick .sndpill{position:static;font:600 clamp(14px,2.3vh,26px) var(--disp);padding:.8vh 1.8vh;box-shadow:none}.tick #sndbar p{color:#fff;font:600 clamp(14px,2.3vh,26px) var(--disp)}.tick #sndbar p small{display:inline;margin-left:.6em;color:#ffffffa0}

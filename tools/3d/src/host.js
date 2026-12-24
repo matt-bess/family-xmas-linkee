@@ -10,4 +10,17 @@ document.addEventListener("submit",e=>{if(e.target.id==="qmf"){e.preventDefault(
 /* for the TV */
 const qmView=()=>{const q=qmId();return q?{k:q+lookKey(PPL[q].av),av:PPL[q].av,name:PPL[q].name}:null};
 let qsayAt=0;function qmTalk(){const s=G?.qsay;if(!s||!s.at||s.at===qsayAt)return;const first=!qsayAt;qsayAt=s.at;if(first&&Date.now()-s.at>8000)return;SHOW.fire("qsay",{t:String(s.t||"").slice(0,60)})}
-document.addEventListener("click",e=>{const b=e.target.closest?.("#hbtns [data-act]");if(b&&built==="host"&&["deal","flip","next","clue","dead"].includes(b.dataset.act)&&scrollY>60)scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+document.addEventListener("click",e=>{const b=e.target.closest?.("#hbtns [data-act],[data-act=duel],[data-act=steal]");if(b&&built==="host"&&["deal","flip","next","clue","dead","duel","steal"].includes(b.dataset.act)&&scrollY>60)scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+
+/* a second press in a hurry. The big buttons change job under your finger, so a press only counts if it's half a second behind the last one:
+   a double tap on Deal can't flip the card as well. The same goes for anything that asks you to tap again to be sure. (The + and - for letters,
+   and the buttons on a team's phone, can be tapped as fast as you like.) */
+let tapAt=-1e9;
+document.addEventListener("click",e=>{const b=e.target.closest?.("button[data-act]");if(!b||b.disabled||!(b.dataset.arm||built==="host"&&(b.closest("#hbtns,#judge")||["duel","steal"].includes(b.dataset.act))))return;
+  const n=performance.now();if(n-tapAt<450){e.preventDefault();e.stopImmediatePropagation();return}tapAt=n},true);
+/* a team whose last phone has left. With nothing won it just goes; one with letters stays on its shelf, "gone home", in case it comes back */
+const goneAt={};
+function goneTick(){if(!teamsReady||!teamsLive||G.phase==="over")return false;let ch=false;const now=Date.now();for(const id of Object.keys(G.teams)){if(teams[id]){delete goneAt[id];continue}const t=G.teams[id];
+  if(!goneAt[id]){goneAt[id]=now;setTimeout(()=>{if(role==="host")hostTick()},2600);continue}
+  if(now-goneAt[id]<2500||filled(t.c)||(t.won||[]).length||G.buzzer===id||hhD()&&!G.duel.given&&id in G.duel.who||stD()&&!G.steal.given)continue;
+  delete G.teams[id];G.out=(G.out||[]).filter(x=>x!==id);G.queue=(G.queue||[]).filter(x=>x!==id);delete goneAt[id];ch=true}return ch}

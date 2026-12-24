@@ -20,9 +20,11 @@
     if (hh.over === D.id || fin.on) return;
     if (hh.id !== D.id) { hh.id = D.id; hh.D = D; hh.key = ""; hhStart(D); return }
     if (!hh.on) return;
+    /* the winning tap was taken back: set the table again and carry on from there */
+    if (hh.ready && hh.D.ph === "done" && D.ph !== "done") { hh.D = D; hh.key = ""; hhStart(D); return }
     /* somebody swapped in for a teammate */
     if (hh.ready) hhPeople(D).forEach(n => { const p = hh.ps.find(q => q.id === n.id); if (p && p.g !== n.g) { homeGlobes(p.r); p.g = n.g; p.name = n.name; p.el.querySelector("b").textContent = n.name; p.el.querySelector("span").textContent = n.name === n.team ? "\u00a0" : n.team; if (qs.on) qsSeat(p, hh.ps.indexOf(p), 700); else hhArena(700) } });
-    hh.D = D; if (hh.ready) { hhMarks(D); hhStep(D) } }
+    hh.D = D; if (hh.ready) { if (qs.on && qs.g && D.ph === "pick" && qs.cn !== D.cn) { qsLay(D); qsDrop(0) } hhMarks(D); hhStep(D) } }
   const hhStep = D => { const key = D.ph + ":" + D.r + (D.g === "shot" ? ":" + D.rr + (D.rk ? "k" : "") + ":" + D.un : ""); if (key === hh.key) return; hh.key = key; (D.ph === "pick" ? hhPick : D.ph === "go" ? hhGo : D.ph === "rps" ? qsRps : D.ph === "show" ? hhShowR : hhDone)(D) };
   function hhStart(D) { const late = D.ph !== "pick" || D.age > 9000, k = begin("hh"); hh.k = k; hh.on = true; hh.ready = false; hh.ps = hhPeople(D); if (hh.ps.length < 1) { hh.over = D.id; end(); return }
     if (D.ph === "done") { hh.over = D.id; end(); return }

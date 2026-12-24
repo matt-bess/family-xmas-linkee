@@ -2,7 +2,7 @@
      On the TV a person stands in for a snow globe (same methods, same places to be), so everything that moves a globe about moves
      them too. In the waiting room they're really standing on the floor of the room: `fl` holds where, in metres. */
   const PP = o.people ? o.people(T, { lite: true }) : null, FS = 1.24, MAN = .98, RM = MAN / (1.95 * FS);   // height in metres in the room, and metres per unit of size
-  const icedM = new T.MeshPhysicalMaterial({ color: "#bfe4ff", transparent: true, opacity: .34, roughness: .05, metalness: 0, clearcoat: 1, envMapIntensity: 2.4, depthWrite: false }), icedG = slab(1.46, 2.62, 1.22, .13, 3), blobG = new T.PlaneGeometry(2, 2), blobM = () => new T.MeshBasicMaterial({ map: glow, color: "#000000", transparent: true, opacity: .55, depthWrite: false });
+  const icedM = new T.MeshPhysicalMaterial({ color: "#bfe4ff", transparent: true, opacity: .34, roughness: .05, metalness: 0, clearcoat: 1, envMapIntensity: 2.4, depthWrite: false }), icedG = slab(1.46, 2.62, 1.22, .13, .06), blobG = new T.PlaneGeometry(2, 2), blobM = () => new T.MeshBasicMaterial({ map: glow, color: "#000000", transparent: true, opacity: .55, depthWrite: false });
   /* two people nobody sees, wearing one of everything: the graphics chip gets its instructions ready for them while the page is still
      loading, so there's no hiccup when the first real person walks in */
   const warm = PP ? [{ s: 1, h: 5, l: 1, b: 1, g: 2, gc: 1, f: 2, m: 1, t: 1, x: 4 }, { s: 3, h: 7, g: 5, f: 1, t: 4, x: 1, j: 3 }].map(a => { const p = new PP.Person(a, "#c4281f"); p.step(.016); p.eyes.forEach(e => { e.cl.visible = true }); p.g.scale.setScalar(.01); return p }) : [];
