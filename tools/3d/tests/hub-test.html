@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>One real page, a stand-in database</title><style>html,body{margin:0;height:100%}iframe{width:1280px;height:720px;border:0}</style>
+<script>
+/* for tests of the real page (not the demo): it's given a stand-in database that lives here */
+(function(){var data={},subs=[],wins={};var fire=function(p){subs=subs.filter(function(s){return !s.off&&(!s.win||s.win===wins[s.who])});subs.forEach(function(s){if(s.p===p||(s.p.slice(-1)==="/"&&p.indexOf(s.p)===0))setTimeout(function(){try{s.fn()}catch(e){console.error(e)}},20)})};
+window.__hub={data:data,wins:wins,log:[],lag:function(){return new Promise(function(r){setTimeout(r,20)})},join:function(n,w){wins[n]=w;subs=subs.filter(function(s){return s.who!==n})},write:function(p,o,m,who){var c=o===null?null:JSON.parse(JSON.stringify(o));return this.lag().then(function(){if(c===null)delete data[p];else if(m)Object.assign(data[p]=data[p]||{},c);else data[p]=c;__hub.log.push([who,p]);fire(p)})},patch:function(p,l){return this.lag().then(function(){var o=data[p]=data[p]||{};l.forEach(function(x){var q=o,k=x[0];for(var i=0;i<k.length-1;i++)q=q[k[i]]=q[k[i]]||{};if(x[1]==="del")delete q[k[k.length-1]];else q[k[k.length-1]]=x[2]});fire(p)})},listen:function(p,fn,who){var s={p:p,fn:fn,who:who,win:wins[who],off:false};subs.push(s);setTimeout(fn,20);return function(){s.off=true}}};
+["real:tv","real:qm","real:p1"].forEach(function(n){data["members/"+n]={code:"T",at:1}});
+window.open1=function(name,src){var f=document.createElement("iframe");f.name=name;f.allow="autoplay";f.src=src;document.body.appendChild(f);return f}})();
+</script>
