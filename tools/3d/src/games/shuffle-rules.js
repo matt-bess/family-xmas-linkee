@@ -83,11 +83,11 @@ export class Game {
 
 /* ---------- a computer player ---------- */
 /* it tries a few dozen shots in its head, keeps the one that leaves its side best off, and then throws it as well as somebody of its level would */
-export const CPU = { easy: { n: 8, x: .070, p: .150, a: .012 }, medium: { n: 26, x: .030, p: .070, a: .005 }, hard: { n: 60, x: .008, p: .020, a: .001 } };
+export const CPU = { easy: { n: 2, foe: .2, x: .100, p: .190, a: .014 }, medium: { n: 3, foe: .35, x: .075, p: .140, a: .009 }, hard: { n: 7, foe: .45, x: .048, p: .098, a: .006 } };
 export function think(G, level = "medium", rnd = Math.random) {
   const c = CPU[level] || CPU.medium, me = G.side, gs = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.0, copy = () => G.S.map(p => ({ ...p })), value = S => { const r = tally(S); let v = r.side === me ? r.pts * 1.0 : r.side >= 0 ? -r.pts * 1.0 : 0; for (const p of S) if (p.on === 1 && worth(p)) v += (p.side === me ? 1 : -1) * (.12 * worth(p)); return v };
   let best = null; const foe = G.S.filter(p => p.on === 1 && p.side !== me && worth(p));
-  for (let i = 0; i < c.n; i++) { const o = foe.length && rnd() < .5 ? foe[Math.floor(rnd() * foe.length)] : null, s = rnd() < .55 ? 0 : rnd() * 2 - 1, x = o ? clamp(o.x + (rnd() - .5) * .05 - s * .16, -XM, XM) : (rnd() * 2 - 1) * XM * .92, p = o ? .55 + rnd() * .38 : GOOD - .06 + rnd() * .12, shot = { x, ang: 0, s, v: speed(p), p }, S = copy(); shoot(S, { ...shot, side: me, who: "?" }, false); /* and what if it's a touch out? */ let v = value(S); const S2 = copy(); shoot(S2, { ...shot, x: x + c.x * .6, v: speed(clamp(p + c.p * .5)), side: me, who: "?" }, false); v = v * .6 + value(S2) * .4 + rnd() * .15; if (!best || v > best.v0) best = { ...shot, v0: v } }
+  for (let i = 0; i < c.n; i++) { const o = foe.length && rnd() < c.foe ? foe[Math.floor(rnd() * foe.length)] : null, s = rnd() < .55 ? 0 : rnd() * 2 - 1, x = o ? clamp(o.x + (rnd() - .5) * .05 - s * .16, -XM, XM) : (rnd() * 2 - 1) * XM * .92, p = o ? .55 + rnd() * .38 : GOOD - .06 + rnd() * .12, shot = { x, ang: 0, s, v: speed(p), p }, S = copy(); shoot(S, { ...shot, side: me, who: "?" }, false); /* and what if it's a touch out? */ let v = value(S); const S2 = copy(); shoot(S2, { ...shot, x: x + c.x * .6, v: speed(clamp(p + c.p * .5)), side: me, who: "?" }, false); v = v * .6 + value(S2) * .4 + rnd() * .15; if (!best || v > best.v0) best = { ...shot, v0: v } }
   const p = clamp(best.p + gs() * c.p), x = clamp(best.x + gs() * c.x, -XM, XM); return { x, ang: gs() * c.a, s: best.s, p, v: speed(p) } }
 
 /* points towards their rank: a bit for playing, more for winning, and something for good shots. r: { won, hang, three, off } */

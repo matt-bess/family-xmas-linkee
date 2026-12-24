@@ -159,9 +159,24 @@ through `extra.json`, like any newer game.
 - Best rounds of nine are kept in `voices/pk_golf`.
 - Tests, from `tests/`: `./try.sh golf` makes a trial copy, then with `LKROOT=/home/claude/try3d`: `node g.mjs gs-golf.js` (a round of three; `NINE=1` for nine), `gs-golf-look.js` (every hole from the tee), `gs-golf-fx.js` (the special moments), `gs-golf-four.js` (foursomes, `"auto=0&phones=4"`), `gs-golf-drop.js`, `gs-golf-slow.js` (`"auto=0&rtc=0&lag=250"`), `gs-golf-swing.js`.
 
+### Shuffleboard at the Marley Arms
+
+Table shuffleboard in a snug pub on Christmas Eve: four stones a side, singles or teams of any size. The phone is the stone: slide it to line up,
+set some spin, flick it up the screen. How fast the flick is, is how hard it goes.
+
+- `shuffle-rules.js` is the sliding, knocking, scoring and the computer player, with no pictures, so `tests/ssim.mjs` can play hundreds of games.
+  A shot is worked out in full the moment it's let go and handed over as a film, so the TV knows when to go slowly and where to look.
+- `shuffle-scene.js` is the pub, the stones, the people and Marley; `shuffle-tv.js` whose go it is, the camera, the map and the scoreboard;
+  `shuffle-pad.js` the phone; `shuffle-snd.js` the sounds. Only the finished shot has to reach the TV.
+- The pub (`pubset/`) is built and lit in Blender by `shuffle/pub.py` and `shuffle/bake.py` (about an hour on two cores). Its light is painted on in
+  three layers, lamps, fire and fairy lights, that can be turned up and down. `shuffle/portrait.py` painted Marley, `shuffle/tree.py` the tree,
+  `shuffle/sfx.py` made the sounds and `shuffle/landlady.py` the landlady (Kokoro TTS).
+- Tests: `tests/st.sh` shows the pub on its own; `tests/try.sh shuffle` and then `gs-shuffle.js` (singles), `gs-shteam.js` (eight people),
+  `gs-shone.js` (one against the computer) and `gs-shdrop.js` (phones and TVs that come and go). `sbot.js` is the pretend finger.
+
 ## Credits
 
 - Piano: **Salamander Grand Piano V3 by Alexander Holm**, Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/).
   Used for the accompaniment and, one note in three, as the player's piano. Shortened and turned into MP3s.
 - Bells, strings, brass, choir and percussion: FluidR3 GM by Frank Wen, MIT licence.
-- Voices of the umpire: Kokoro TTS, Apache 2.0. 3D: three.js, MIT. Fonts: Oswald and Gochi Hand, SIL Open Font Licence.
+- Voices of the umpire and of the landlady: Kokoro TTS, Apache 2.0. 3D: three.js, MIT. Fonts: Oswald and Gochi Hand, SIL Open Font Licence.
