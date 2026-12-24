@@ -157,13 +157,14 @@ through `extra.json`, like any newer game.
 - `tools/3d/golf/`: the models (`kit.py`, `links.py`, `yard.py`), the light (`world.py`) and `bake.py`, which path-traces the light into the models' colours and a light map, and writes `3d/golfset/`. About 27 minutes in full; `python3 bake.py fast` for a draft in three. `GOLFOUT=folder` writes somewhere else. Change a hole in `course.js` and it needs baking again.
 - Sounds: `art/sfx9.py`, `art/tunes3.py` (Jolly Old Saint Nicholas, 1870s, as a bossa nova) and `golf/words.py`.
 - Best rounds of nine are kept in `voices/pk_golf`.
+- The hole: once a ball's caught, `Drop` in `golf.js` drops it down a cup three balls deep, in three dimensions (`tests/dropsim.mjs` tries thousands), and `peek()` in `golf-tv.js` looks down into it. `tests/gs-golf-cup.js` pictures it.
 - Tests, from `tests/`: `./try.sh golf` makes a trial copy, then with `LKROOT=/home/claude/try3d`: `node g.mjs gs-golf.js` (a round of three; `NINE=1` for nine), `gs-golf-look.js` (every hole from the tee), `gs-golf-fx.js` (the special moments), `gs-golf-four.js` (foursomes, `"auto=0&phones=4"`), `gs-golf-drop.js`, `gs-golf-slow.js` (`"auto=0&rtc=0&lag=250"`), `gs-golf-swing.js`.
 
 ### Shuffleboard at the Marley Arms
 
 Table shuffleboard in a snug pub on Christmas Eve: four stones a side, singles or teams of any size. The phone is the stone: slide it to line up,
 then flick it up the screen. How fast the flick is, is how hard it goes (a gentle one stops well short, a big one sails off the end); curve the flick
-and the stone curls the same way.
+and the stone curls the same way (`curl()` in `shuffle-rules.js`).
 
 There are three more games on the same table, picked under "Which game?" on a phone: nearest the star (a star lands somewhere new every round), three
 in a row (stop in a square to claim it, or to pinch it) and last one standing (everybody for themselves, one stone each, lose a bauble if you're off
@@ -178,18 +179,23 @@ the board or furthest from the end). Which of them are offered is the `"more"` l
 - Singles with more people than two is winner stays on: whoever's been waiting longest plays next, and somebody new goes to the back of the queue.
 - The pub (`pubset/`) is built and lit in Blender by `shuffle/pub.py` and `shuffle/bake.py` (about an hour on two cores). Its light is painted on in
   three layers, lamps, fire and fairy lights, that can be turned up and down. `shuffle/portrait.py` painted Marley, `shuffle/tree.py` the tree,
-  `shuffle/sfx.py` made the sounds and `shuffle/landlady.py` the landlady (Kokoro TTS).
+  `shuffle/sfx.py` made the sounds. The landlady's lines are in `shuffle/lines.py`; `shuffle/voice.py` says them, and `shuffle/landlady.py` keeps the best
+  and puts her in the pub. A new moment is a new list in `lines.py`, then `python3 landlady.py say <name>`, `python3 landlady.py pub`, and
+  `snd.tell("<name>")` in the game: everything she could say for it gets used before any comes round again.
 - Tests, no pictures: `ssim.mjs` and `smore.mjs` (the rules), `scpu.mjs` and `scpu2.mjs` (how hard the computer is to beat), `shflick.mjs` (reading a
   flick on a slow phone). With pictures: `tests/st.sh` shows the pub on its own; `./try.sh shuffle` makes a trial copy (`./shtry.sh` puts it in
   `/home/claude/try-sh` with all three extra games on), then `LKROOT=<that folder> node g.mjs tag "$(cat gs-x.js)" "auto=0&phones=2" 1300 1000` with
-  `gs-shuffle.js` (singles), `gs-shteam.js` (eight people), `gs-shone.js` (one against the computer), `gs-shmore.js` (`GAME=star|row|last N=2..8`),
-  `gs-shlast.js` (somebody stopping half way), `gs-shqueue.js` (four at singles), `gs-shcurl.js` (curving), `gs-shdrop.js` (phones and TVs that come and
-  go) and `gs-shphones.js` (every size of phone). `wk-shuffle.mjs` is the iPhone's engine. `sbot.js` is the pretend finger. `GAME=shuffle node w91.mjs`
-  opens it from Linkee's chooser; on a slow machine it can draw the teams before the fifth pretend person has arrived, which isn't a fault.
+  `gs-shuffle.js` (singles), `gs-shteam.js` (eight people), `gs-shone.js` (one against the computer), `gs-shplay.js` (a whole game, filmed),
+  `gs-shmore.js` (`GAME=star|row|last N=2..8`), `gs-shlast.js` (somebody stopping half way), `gs-shqueue.js` (four at singles), `gs-shcurl.js` (curving),
+  `gs-shsound.js` (the landlady), `gs-shdrop.js` (phones and TVs that come and go) and `gs-shphones.js` (every size of phone). `wk-shuffle.mjs` is the
+  iPhone's engine. `sbot.js` is the pretend finger. `GAME=shuffle node w91.mjs` opens it from Linkee's chooser; on a slow machine it can draw the teams
+  before the fifth pretend person has arrived, which isn't a fault.
 
 ## Credits
 
 - Piano: **Salamander Grand Piano V3 by Alexander Holm**, Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/).
   Used for the accompaniment and, one note in three, as the player's piano. Shortened and turned into MP3s.
 - Bells, strings, brass, choir and percussion: FluidR3 GM by Frank Wen, MIT licence.
-- Voices of the umpire and of the landlady: Kokoro TTS, Apache 2.0. 3D: three.js, MIT. Fonts: Oswald and Gochi Hand, SIL Open Font Licence.
+- The landlady: **Pocket TTS by Kyutai**, Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/), copying a made-up voice mixed from two of
+  Kokoro's. The room was added afterwards.
+- Voice of the umpire: Kokoro TTS, Apache 2.0. 3D: three.js, MIT. Fonts: Oswald and Gochi Hand, SIL Open Font Licence.

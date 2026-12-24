@@ -1,0 +1,12 @@
+// shuffleboard, watched from start to finish like a film: two people, three rounds, a picture of the TV every second or so and of both phones now and then. EVERY=900 (ms)
+await until(()=>ph(1,()=>__pad.S&&__pad.view==='lobby'),40000,'lobby 1');await tap(1,'[data-f=game][data-v=shuffle]');await until(()=>tv(()=>__tv.E&&__tv.E.id==='shuffle'),90000,'the pub');await until(()=>ph(2,()=>__pad.view==='lobby'),20000,'lobby 2');await wait(1500);
+await tv(()=>{__tv.C.skip&&__tv.C.skip();__tv.C.manual(true)});const fs2=await import('fs');for(const k of[1,2]){await PH(k).evaluate(fs2.readFileSync('sbot.js','utf8'));await ph(k,()=>{__sbot({});__sbotoff()})}
+await tap(1,`[data-f=xlen][data-v=${process.env.LEN||'quick'}]`);await wait(400);const EV=+(process.env.EVERY||900);let n=0,clock=0,log=[],was='',since=0,gaps=[];const shoot=async(ids)=>{await tv(()=>__tv.C.draw());await snap('f'+String(n++).padStart(3,'0'),ids)};
+await tv(()=>__tv.C.advance(1500,1000/30));await shoot(['tv','p1']);await tap(1,'[data-a=start]');await until(()=>tv(()=>__tv.S.screen==='shuffle'),9000,'started');
+const gs=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2);let thrown=-1;const t1=Date.now(),MAX=(+process.env.SECS||255)*1000;
+while(Date.now()-t1<MAX){const s=await tv(ms=>{const C=__tv.C;C.advance(ms,1000/30);const g=__tv.E&&__tv.E.g;return{ph:g.ph,sc:__tv.S.screen,who:g.cur&&g.cur.p.pid,up:g.cur&&g.cur.up,n:g.cur&&g.cur.n,nm:g.cur&&g.cur.p.name,call:(document.querySelector('.call.on')||{}).innerText||'',score:g.G&&g.G.score.join('-'),round:g.G&&g.G.round,said:__tv.E.g.snd?0:0}},EV/3);clock+=EV/3;
+ if(s.ph!==was){gaps.push([was,((clock-since)/1000).toFixed(1)]);log.push(`${(clock/1000).toFixed(1)}s ${s.ph} ${s.nm||''} ${s.score} r${s.round}`);was=s.ph;since=clock}if(s.call&&log[log.length-1]!==s.call)log.push(`      ${(clock/1000).toFixed(1)}s "${s.call.replace(/\n/g,' / ')}"`);
+ if(Math.round(clock/(EV/3))%3===0)await shoot(n%5===2?['tv','p1','p2']:['tv']);
+ if(s.sc==='shuffleover'){await tv(()=>__tv.C.advance(2600,1000/30));await shoot(['tv','p1','p2']);break}
+ if(s.ph==='aim'&&s.up&&s.n!==thrown){thrown=s.n;await wait(250);for(const k of[1,2])if(await ph(k,()=>!!(__pad.XP&&__pad.XP.g.dbg.mine&&!__pad.XP.g.dbg.gone))){if(n%4===1)await snap('p'+k+'-'+thrown,['p'+k]);await ph(k,o=>__throw(o),{to:gs()*.7,bend:Math.random()<.35?(Math.random()<.5?-1:1)*(.3+Math.random()*.5):0,v:1500*Math.exp(gs()*.30),lean:gs()*.08})}await wait(150)}}
+return log.join('\n')+'\n'+n+' pictures, '+(clock/1000).toFixed(0)+' seconds of game';
