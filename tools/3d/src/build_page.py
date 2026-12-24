@@ -205,4 +205,7 @@ r('if(G.buzzer===id){G.buzzer=G.queue.shift()||null};db.doc("teams/"+id).delete(
 r('  if(!live){bh=waitBack();bk=bh}','  el.classList.toggle("waiting",!live);if(!live){bh=waitBack();bk=bh}')
 r('rk=RND[e.kd];let d=1150;','rk=RND[e.kd];let d=1150;if(e.bo){tvBoost(e.bo,d);d+=2700}')
 r('    case"swap":SHOW.fire("swap",{id:e.id});break}return true}','    case"boost":tvBoost(e.n,60);break;\n    case"swap":SHOW.fire("swap",{id:e.id});break}return true}\nconst tvBoost=(n,ms)=>setTimeout(()=>SHOW?.fire("say",{t:"Booster pack!",sub:n+" brand new cards",sfx:"fanfare"}),ms);')
+# the newer side games: games/extra.json says which are ready ("on"). TRY=id puts one in for testing
+xg=[{k:v for k,v in e.items() if k!='on'} for e in json.load(open(D+'games/extra.json',encoding='utf-8')) if e.get('on') or e['id'] in os.environ.get('TRY','').split(',')]
+r('/*XG*/[]',json.dumps(xg,ensure_ascii=False,separators=(',',':')))
 open(OUT,'w',encoding='utf-8').write(s); print('ok',n,'changes',len(s)//1024,'KB')

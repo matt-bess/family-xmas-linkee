@@ -2,7 +2,9 @@
    Pickleball, Bauble Smash and the carols have a page of their own (games.html). A phone can go there from the waiting room, or once a game's
    been won. The TV opens the same page on top of the living room by itself, and comes back when everybody's finished or a card's dealt.
    voices/z_tv {show: "games" or "linkee", g, at, tv} says what the TV's showing, or what somebody's asked it to show. */
-const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Carols","Round the piano","carol"]];
+/* the newer games, from games/extra.json (build_page.py puts them in) */
+const XG=/*XG*/[];
+const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Carols","Round the piano","carol"],...XG.map(e=>[e.id,e.n,e.s,e.pic])];
 const SG={d:null,first:true,ask:null,el:null,key:"",seen:0,t:0,hb:0,sub:false,g:"single"};
 const sgFree=()=>!G||G.phase==="lobby"||G.phase==="over",sgOn=()=>SG.d?.show==="games"&&Math.abs(Date.now()-SG.d.at)<200000;
 /* anything the question master does to a game that's under way brings Linkee back */
@@ -30,7 +32,7 @@ addEventListener("message",e=>{const f=SG.el;if(!f||e.source!==f.contentWindow||
 
 /* ----- phones ----- */
 function sgRow(){if(!sgFree()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn(),g=on&&SG.d.g==="double"?"single":SG.d?.g;
-  return`<section class="sgr${on?" on":""}"><h3>${on?"On the TV now":"Side games"} <small>${on?"tap to join in":role==="host"?"to play on this phone":"while you wait"}</small></h3><div>${SGL.map(([k,n,s,i])=>`<button type="button" data-act="sggo" data-v="${k}" class="${on&&k===g?"now":""}"><img src="ui/g-${i}.webp" alt=""><b>${n}</b><span>${s}</span></button>`).join("")}</div></section>`}
+  return`<section class="sgr${on?" on":""}"><h3>${on?"On the TV now":"Side games"} <small>${on?"tap to join in":role==="host"?"to play on this phone":"while you wait"}</small></h3><div data-n="${SGL.length}">${SGL.map(([k,n,s,i])=>`<button type="button" data-act="sggo" data-v="${k}" class="${on&&k===g?"now":""}"><img src="ui/g-${i}.webp" alt=""><b>${n}</b><span>${s}</span></button>`).join("")}</div></section>`}
 function sgDraw(){for(const q of["#sgr","#sgrh"]){const e=$(q);if(!e)continue;const h=q==="#sgrh"&&$("#hbh")?.childElementCount?"":sgRow();if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}sgTick()}
 /* who's going? With several people on the phone, ask; otherwise it's whoever's holding it */
 function sgGo(g){if(!SGL.some(x=>x[0]===g))return;const P=role==="host"?[qmId()].filter(Boolean):me?padPeople():HB.me.filter(x=>PPL[x]?.av);if(P.length<2){sgLeave(g,P[0]);return}

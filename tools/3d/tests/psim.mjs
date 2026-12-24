@@ -1,5 +1,5 @@
 // play thousands of rallies: how long are they, who wins, and why do they end? node psim.mjs [matches]
-import{Match,LEVELS,HELP,RALLY,HW,HL,K,xpAfter}from'/home/claude/v3/src/games/pickle.js';
+import{Match,LEVELS,HELP,RALLY,HW,HL,K,xpAfter}from'../src/games/pickle.js';
 const N=+process.argv[2]||60,LATE=+process.env.LATE||0; /* LATE: how many seconds behind the telly runs */
 let seed=5;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const gs=()=>{let a=0;for(let i=0;i<4;i++)a+=rnd();return(a-2)*1.73};
 /* people: how far out their timing is (seconds), how often they miss a ball altogether, how cleverly they aim */

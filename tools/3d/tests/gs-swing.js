@@ -1,4 +1,4 @@
-const fs=await import('fs');await until(()=>ph(1,()=>window.__pad&&__pad.view==='lobby'&&__pad.S),30000,'phone 1');await PH(1).evaluate(fs.readFileSync('/home/claude/rig/mbot.js','utf8'));
+const fs=await import('fs');await until(()=>ph(1,()=>window.__pad&&__pad.view==='lobby'&&__pad.S),30000,'phone 1');await PH(1).evaluate(fs.readFileSync('mbot.js','utf8'));
 await ph(1,()=>{const p=__pad;p.me.ctl='swing';p.me.ref=720;p.N.setWho({id:p.me.id,name:p.me.name,av:p.me.av,hand:1,help:'easy',ctl:'swing'});addEventListener('devicemotion',p.motion);__mbot({})});await until(()=>ph(2,()=>window.__pad&&__pad.view==='lobby'&&__pad.S),30000,'phone 2');await wait(600);await tap(2,'.lnk');await wait(800);
 await tap(1,'[data-a=start]');await until(()=>ph(1,()=>__pad.view==='bat'),8000,'bat');await wait(1500);await tv(()=>{window.__ev=[];const M=__tv.M,o=M.ev;M.ev=e=>{__ev.push([+M.t.toFixed(2),e.k,e.p?e.p.name:'',e.why||'',e.n||'',e.e===undefined?'':+e.e.toFixed(2),e.kind||'']);o(e)}});
 await until(()=>tv(()=>__tv.S.screen==='over'||__ev.filter(e=>e[1]==='point').length>=9),170000,'the end');await snap('play',['tv','p1']);

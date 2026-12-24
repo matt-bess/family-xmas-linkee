@@ -1,0 +1,10 @@
+# made by tools/3d/build.sh: when two windows have both rebuilt these, keep either and build again
+index.html merge=lkbuilt
+games.html merge=lkbuilt
+games-demo.html merge=lkbuilt
+demo-games.js merge=lkbuilt
+show.js merge=lkbuilt
+gift.js merge=lkbuilt
+people.js merge=lkbuilt
+dog.js merge=lkbuilt
+games/* merge=lkbuilt

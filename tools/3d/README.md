@@ -7,6 +7,8 @@ Any screen can move between the two links in the middle of a game.
 - Game: https://matt-bess.github.io/family-xmas-linkee/3d/
 - Demo (made-up teams and cards, never touches the real game): https://matt-bess.github.io/family-xmas-linkee/3d/demo.html
 
+Working on it, or adding a side game? Read [WORKING.md](WORKING.md) first.
+
 ## How the page is made
 
 `3d/index.html` is generated. `tools/3d/src/build_page.py` takes the live game's `index.html` and applies about 100 exact, checked

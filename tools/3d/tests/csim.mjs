@@ -1,5 +1,5 @@
 // play every carol thousands of times: how many stars do people of different skill get? node csim.mjs
-import{Part,CLV}from'/home/claude/v3/src/games/carol.js';import fs from'fs';const O=JSON.parse(fs.readFileSync('/home/claude/v3/gsong/index.json')).map(s=>JSON.parse(fs.readFileSync('/home/claude/v3/gsong/'+s.id+'.json')));let seed=9;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},gs=()=>{let a=0;for(let i=0;i<4;i++)a+=rnd();return(a-2)*1.73};
+import{Part,CLV}from'../src/games/carol.js';import fs from'fs';const O=JSON.parse(fs.readFileSync('../../../3d/gsong/index.json')).map(s=>JSON.parse(fs.readFileSync('../../../3d/gsong/'+s.id+'.json')));let seed=9;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},gs=()=>{let a=0;for(let i=0;i<4;i++)a+=rnd();return(a-2)*1.73};
 // sd: how far out in time; wl: wrong lane; sk: misses it altogether (more when the notes come thick and fast); late: everything a bit late, as on a slow telly
 const LATE=+(process.env.LATE||.05);
 const P={new:{sd:.075,wl:.10,sk:.10,fast:.30},ok:{sd:.050,wl:.04,sk:.03,fast:.16},good:{sd:.032,wl:.012,sk:.008,fast:.06},ace:{sd:.020,wl:.003,sk:.002,fast:.02}};
