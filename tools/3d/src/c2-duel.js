@@ -8,10 +8,14 @@
   const hhMsg = (t, cls = "") => { if (!hh.el) return; const m = hh.el.querySelector(".hhm"); m.className = "hhm " + cls; m.innerHTML = t; m.style.animation = "none"; void m.offsetWidth; m.style.animation = "" };
   const hhHead = (a, b) => { if (!hh.el) return; if (a !== undefined) hh.el.querySelector("h1").innerHTML = a; if (b !== undefined) hh.el.querySelector(".hhs").innerHTML = b };
   /* everyone in a row across the middle; the game with the big sign sits a little lower */
-  function hhArena(ms = 760) { const n = hh.ps.length, low = hh.D.g === "lights", R = Math.min(H * (low ? .150 : .165), W * .86 / (n * 2.3)), y = H * (low ? -.030 : .005), z = 300 * PX.v, pz = persp(z);
+  function hhArena(ms = 760) { const n = hh.ps.length, low = hh.D.g === "lights", how = hh.D.ph === "pick", R = Math.min(H * (low ? .122 : how ? .134 : .165), W * .86 / (n * 2.3)), y = H * (low ? -.010 : how ? .042 : .005);
+    /* (while they're reading how to play, everyone's a bit smaller and higher up, to leave room for it along the bottom) */ const z = 300 * PX.v, pz = persp(z);
     hh.ps.forEach((p, i) => { const g = p.g, x = (i - (n - 1) / 2) * R * 2.3; p.r.hero = true; p.r.homing = false; p.r.hk = (p.r.hk | 0) + 1; g.hero = [x * pz, (y - R * 1.36) * pz, z, R * (g.kind === "fig" ? .91 : 1) * pz]; stop(g.htw); const h0 = g.h; g.htw = tween(ms, e => { g.h = lerp(h0, 1, e) }, { ease: EASE.back, delay: i * 90 }); g.swirl(1.2); hhGlow(g, 1.2); p.x = x; if (p.el) { p.el.style.left = (W / 2 + x * 1.04) + "px"; p.el.style.top = (H / 2 - (y - R * 1.36) * 1.04 + H * .034) + "px"; p.el.style.width = R * 2.2 + "px" } }) }
   function hhBuild(D) { const el = hh.el = hhE("div", "hh", `<p class="hhk">Head to head</p><h1>${o.esc(D.n)}</h1><p class="hhs">${o.esc(D.s)}</p><div class="hhm"></div>`); el.dataset.g = D.g; root.appendChild(el);
-    hh.ps.forEach(p => { p.el = hhE("div", "hhp", `<b>${o.esc(p.name)}</b><span>${p.name === p.team ? "&nbsp;" : o.esc(p.team)}</span><em></em>`); p.el.style.setProperty("--c", p.col); el.appendChild(p.el) }) }
+    hh.ps.forEach(p => { p.el = hhE("div", "hhp", `<b>${o.esc(p.name)}</b><span>${p.name === p.team ? "&nbsp;" : o.esc(p.team)}</span><em></em>`); p.el.style.setProperty("--c", p.col); el.appendChild(p.el) });
+    const st = hhE("ol", "hhow", (D.how || []).map(s => `<li>${o.esc(s)}</li>`).join("")); el.appendChild(st) }
+  /* the instructions: all three while everybody gets ready; in Copy the lights they stay, with the one you're on lit up */
+  const hhHow = (v, on) => { const e = hh.el && hh.el.querySelector(".hhow"); if (!e) return; e.classList.toggle("on", !!v); [...e.children].forEach((x, i) => x.classList.toggle("now", i === on)) }
   const hhLabel = (p, t, k = "") => { if (!p.el) return; const e = p.el.querySelector("em"), s = t + "|" + k; if (e.dataset.s === s) return; e.dataset.s = s; e.innerHTML = t; e.className = k; e.style.animation = "none"; void e.offsetWidth; e.style.animation = "" };
   function hhPeople(D) { return D.ps.map(p => { const r = rows.get(p.id); return r && { ...p, r, g: r.globes[Math.min(p.gi, r.globes.length - 1)] } }).filter(Boolean) }
 
@@ -25,8 +29,8 @@
     /* somebody swapped in for a teammate */
     if (hh.ready) hhPeople(D).forEach(n => { const p = hh.ps.find(q => q.id === n.id); if (p && p.g !== n.g) { homeGlobes(p.r); p.g = n.g; p.name = n.name; p.el.querySelector("b").textContent = n.name; p.el.querySelector("span").textContent = n.name === n.team ? "\u00a0" : n.team; if (qs.on) qsSeat(p, hh.ps.indexOf(p), 700); else hhArena(700) } });
     hh.D = D; if (hh.ready) { if (qs.on && qs.g && D.ph === "pick" && qs.cn !== D.cn) { qsLay(D); qsDrop(0) } hhMarks(D); hhStep(D) } }
-  const hhStep = D => { const key = D.ph + ":" + D.r + (D.g === "shot" ? ":" + D.rr + (D.rk ? "k" : "") + ":" + D.un : ""); if (key === hh.key) return; hh.key = key; (D.ph === "pick" ? hhPick : D.ph === "go" ? hhGo : D.ph === "rps" ? qsRps : D.ph === "show" ? hhShowR : hhDone)(D) };
-  function hhStart(D) { const late = D.ph !== "pick" || D.age > 9000, k = begin("hh"); hh.k = k; hh.on = true; hh.ready = false; hh.ps = hhPeople(D); if (hh.ps.length < 1) { hh.over = D.id; end(); return }
+  const hhStep = D => { if (D.ph !== "pick" && D.g !== "lights" && D.g !== "shot" && hh.ready && !hh.big && D.ph === "go") { hh.big = true; hhArena(520) } const key = D.ph + ":" + D.r + (D.g === "shot" ? ":" + D.rr + (D.rk ? "k" : "") + ":" + D.un : ""); if (key === hh.key) return; hh.key = key; (D.ph === "pick" ? hhPick : D.ph === "go" ? hhGo : D.ph === "rps" ? qsRps : D.ph === "show" ? hhShowR : hhDone)(D) };
+  function hhStart(D) { const late = D.ph !== "pick" || D.age > 9000, k = begin("hh"); hh.k = k; hh.on = true; hh.ready = hh.big = false; hh.ps = hhPeople(D); if (hh.ps.length < 1) { hh.over = D.id; end(); return }
     if (D.ph === "done") { hh.over = D.id; end(); return }
     hideCard(true); setMood({ all: .22, blur: 2.6, key: .75, bulb: .55 }); look(0, 0, .04);
     const arena = () => { if (!is(k)) return; hh.ps = hhPeople(hh.D); hhBuild(hh.D); if (hh.D.g === "shot") qsArena(hh.D, late); else { hhRay("#5d2aa6", 160); rayTo = .96; hhArena() } hh.ready = true; o.sfx("sparkle"); hhMarks(hh.D); hhStep(hh.D) };
@@ -37,27 +41,27 @@
       T0.forEach((at, s) => later(at, () => { if (!is(k)) return; o.sfx("tick"); const last = s === N - 1; hhPeople(hh.D).forEach(p => { const n = p.r.globes.length, gi = p.r.globes.indexOf(p.g), j = n > 1 ? (((gi - (N - 1 - s)) % n) + n) % n : 0; p.r.globes.forEach((g, i) => { const on = i === j && (n > 1 || s % 2 === (N - 1) % 2); hhGlow(g, on ? 1.65 : .30); if (on) g.hop.kick(last ? 240 : 55) }); if (last) { p.r.kick({ y: 90 }); const v = p.g.g.position; sparks(26, v.x, v.y + 60 * p.r.s, v.z + 40, { sp: 420, s: 18 }) } }); if (last) { o.sfx("dock"); shake(.3) } }));
       later(T0[N - 1] + 850, arena) }) }
 
-  function hhPick(D) { hhHead(o.esc(D.n), o.esc(D.s)); hhMsg(D.g === "shot" ? "" : "Grab your team's phone!") }
+  function hhPick(D) { hhHead(o.esc(D.n), D.g === "lights" ? "" : o.esc(D.s)); hhMsg(D.g === "shot" ? "" : "Grab your team's phone!"); hhHow(true) }
   /* little marks under each globe as phones report in */
   function hhMarks(D) { D.ps.forEach(n => { const p = hh.ps.find(q => q.id === n.id); if (!p || !p.el) return; p.name = n.name; const out = D.out.includes(n.id), res = D.res[n.id] || {}; p.g.frost = out || n.in === "early" ? 1 : 0;
       if (D.g === "shot" && D.ph !== "pick") { const left = D.c[n.id]; hhLabel(p, D.ph === "rps" ? D.rk ? "" : n.rp ? "Picked!" : "Choosing…" : D.ph === "done" ? D.win === n.id ? "Down in one!" : "So close" : left > 0 ? left + (left === 1 ? " coin to go" : " to go") : "For the shot!", D.ph !== "rps" && D.ph !== "done" && left <= 0 || D.ph === "done" && D.win === n.id || n.rp && D.ph === "rps" && !D.rk ? "h-ok" : ""); return }
       if (D.ph === "pick") { hhLabel(p, n.rdy ? "Ready" : D.nofaces.includes(n.id) ? "Pick your player" : "Get ready…", n.rdy ? "h-ok" : ""); if (!n.rdy) p.rd = 0; else if (!p.rd) { p.rd = 1; o.sfx("pop"); p.g.hop.kick(170) } }
       else if (D.ph === "go") { const got = n.in !== undefined && n.in !== null;
         if (D.g === "clock") { if (got) { if (p.mk !== D.r) { p.mk = D.r; p.g.hop.kick(210); hhGlow(p.g, 1.35); o.sfx("thunk") } hhLabel(p, "Stopped", "h-ok") } else hhLabel(p, "…") }
-        else if (D.g === "lights") { if (out) hhLabel(p, "Out", "h-no"); else if (got) { const ok = n.in >= D.len; if (p.mk !== D.r) { p.mk = D.r; o.sfx(ok ? "chime" : "ice"); p.g.hop.kick(ok ? 200 : 60); if (!ok) p.g.tilt.kick(5) } if (!ok) p.g.frost = 1; hhLabel(p, ok ? "Got it" : "Slipped!", ok ? "h-ok" : "h-no") } else hhLabel(p, "…") }
+        else if (D.g === "lights") { if (got) { const ok = n.in >= D.len; if (p.mk !== D.r) { p.mk = D.r; o.sfx(ok ? "chime" : "ice"); p.g.hop.kick(ok ? 200 : 60); if (!ok) p.g.tilt.kick(5) } hhLabel(p, ok ? "Got it!" : `${Math.max(0, n.in)} of ${D.len}`, ok ? "h-ok" : "h-no") } else hhLabel(p, hhPips(res)) }
         else { if (n.in === "early") { if (p.mk !== D.r) { p.mk = D.r; o.sfx("ice"); p.g.tilt.kick(-6) } hhLabel(p, "Too soon!", "h-no") } else if (got) { if (p.mk !== D.r) { p.mk = D.r; p.g.hop.kick(200); hhNow() } hhLabel(p, "Thrown!", "h-ok") } else hhLabel(p, hhPips(res)) } } }) }
   const hhPips = r => `<i class="pips">${[1, 2].map(i => `<u class="${(r.p | 0) >= i ? "on" : ""}"></u>`).join("")}</i>`;
   let hhNowR = 0; const hhNow = () => { if (hhNowR === hh.D.r) return; hhNowR = hh.D.r; o.sfx("beat", { on: false }); o.sfx("bang"); flash("#8dffb0", .8, 420); hhRay("#1f9a45", 160); shake(.6); hhMsg("Now!", "m-now") };
 
-  function hhGo(D) { const k = hh.k, r = D.r, ok = () => is(k) && hh.D.r === r && hh.D.ph === "go"; if (D.g === "shot") { qsGo(D); return } hh.ps.forEach(p => { p.g.swirl(.6) });
+  function hhGo(D) { const k = hh.k, r = D.r, ok = () => is(k) && hh.D.r === r && hh.D.ph === "go"; if (D.g !== "lights") hhHow(false); if (D.g === "shot") { qsGo(D); return } hh.ps.forEach(p => { p.g.swirl(.6) });
     if (D.g === "clock") { hhHead(o.esc(D.n), "Closest to 10 seconds wins"); ["3", "2", "1"].forEach((t, i) => later(i * 1000, () => { if (ok()) { hhMsg(t, "m-big"); o.sfx("thunk"); shake(.15) } })); later(3000, () => { if (ok()) { hhMsg("Go!", "m-big"); o.sfx("chime"); flash("#ffffff", .35, 300) } }); later(4300, () => ok() && hhMsg("No counting out loud", "m-sm"));
       later(6000, () => { if (!ok()) return; o.sfx("whoosh"); hhRay("#071a3a", 700); rayGl = .12; rayTo = 1; setMood({ all: .03, blur: 3, key: .10, bulb: .1, tk: 0 }); hh.ps.forEach(p => { if (p.mk !== D.r) hhGlow(p.g, .17) }); hh.el.classList.add("h-dark"); hhMsg("Is it 10 yet?", "m-sm") });
       /* noises to put everyone off */
       const put = ["join", "pop", "flip", "tick", "whoosh", "tick"]; let t = 7100; for (let i = 0; i < 9; i++) { const n = put[Math.random() * put.length | 0]; later(t, () => ok() && o.sfx(n)); t += rnd(650, 1500) } }
     else if (D.g === "lights") { hh.el.classList.remove("h-dark"); if (!hh.sign) { const s = hh.sign = new Sign(Math.min(W * .74 / SIGN.w, H * .138)), z = 260 * PX.v, pz = persp(z); s.cap *= pz; s.m.scale.setScalar(s.cap); s.g.position.set(-s.w / 2, H * .214 * pz, z); s.g.scale.setScalar(.001); tween(420, e => s.g.scale.setScalar(Math.max(.001, e)), { ease: EASE.back }); stage.add(s.g) }
-      hhHead("Follow the lights", `Round ${r}: ${D.len} letters`); hhMsg("Watch…", "m-sm"); const s = hh.sign; for (let i = 0; i < 6; i++) s.set(i, false);
-      D.seq.slice(0, D.len).forEach((i, j) => { const at = 600 + j * D.step; later(at, () => { if (ok()) { s.set(i, true, true); o.sfx("bulb", { i }) } }); later(at + D.step * .64, () => { if (is(k) && hh.sign) hh.sign.set(i, false, true) }) });
-      later(D.showMs, () => { if (ok()) { hhMsg("Your turn!"); o.sfx("chime") } }) }
+      hhHead("Copy the lights", `Round ${r} of 3: ${D.len} letters`); hhMsg("Watch the lights", "m-sm"); hhHow(true, 0); const s = hh.sign; for (let i = 0; i < 6; i++) s.set(i, false);
+      D.seq.slice(0, D.len).forEach((i, j) => { const at = D.lead + j * D.step; later(at, () => { if (ok()) { s.set(i, true, true); o.sfx("bulb", { i }) } }); later(at + D.step * .64, () => { if (is(k) && hh.sign) hh.sign.set(i, false, true) }) });
+      later(D.showMs, () => { if (ok()) { hhMsg("Now copy it on your phone!"); hhHow(true, 1); o.sfx("chime") } }) }
     else { hhNowR = 0; hhRay("#17305e", 160); setMood({ all: .14 }); hhHead("Quick draw", `Round ${r} of 3`); hhMsg("Wait for it…"); o.sfx("beat", { on: true }); hh.ps.forEach(p => { p.g.frost = 0 }); later(700 + D.dl[r - 1] + 520, () => ok() && hhNow()) } }
 
   /* what happened in a round of quick draw: the quickest pelts everyone else */
@@ -65,13 +69,15 @@
     if (!w) { hhMsg("Nobody!", "m-sm"); return } hhMsg(o.esc(w.name) + "!", ""); w.g.hop.kick(260); w.g.swirl(1.2); const a = w.g.g.position.clone(); a.y += w.g.hero[3] * 1.4; a.z += w.g.hero[3];
     hh.ps.forEach((p, i) => { if (p !== w) later(260 + i * 90, () => is(hh.k) && throwAt("snow", p.r, null, { gl: p.g, from: a })) });
     later(1500, () => { if (is(hh.k)) hh.ps.forEach(p => { const x = D.res[p.id] || {}; hhLabel(p, hhPips(x), "") }) }) }
-  function hhShowR(D) { if (D.g === "draw") { hhPelt(D); return } hhMsg(D.ps.length - D.out.length + " still in!", "m-sm"); o.sfx("sparkle"); hh.ps.forEach(p => { if (D.out.includes(p.id)) hhLabel(p, "Out", "h-no"); else p.g.hop.kick(180) }) }
+  /* how a round of copy the lights came out: how long everybody took, then who's won how many */
+  function hhCopied(D) { const w = hh.ps.find(p => p.id === D.rw); hhHow(true, 2); hh.ps.forEach(p => { const x = D.res[p.id] || {}; hhLabel(p, x.ok ? (x.t / 1000).toFixed(1) + " sec" : `${x.v | 0} of ${D.len}`, (p === w ? "h-ok" : x.ok ? "" : "h-no") + " m-t") }); if (!w) { hhMsg("Nobody!", "m-sm"); o.sfx("aww", { v: .6 }); return } hhMsg(o.esc(w.name) + "!", ""); o.sfx("sparkle"); w.g.hop.kick(260); w.g.swirl(1.2); later(1700, () => { if (is(hh.k)) hh.ps.forEach(p => hhLabel(p, hhPips(D.res[p.id] || {}), "")) }) }
+  function hhShowR(D) { if (D.g === "lights") hhCopied(D); else hhPelt(D) }
 
   /* the result, then the letter */
   function hhDone(D) { const k = hh.k; hh.el.classList.remove("h-dark"); if (D.g !== "shot") { hhRay("#5d2aa6", 260); rayTo = .96; setMood({ all: .22, blur: 2.6, key: .9, bulb: .8 }) } hh.ps.forEach(p => hhGlow(p.g, 1.2)); o.sfx("beat", { on: false });
     if (D.g === "shot") qsWin(D); else if (D.g === "clock") { hhHead("And the closest to 10 is…", ""); hhMsg(""); o.sfx("roll"); const off = p => { const v = (D.res[p.id] || {}).v; return typeof v === "number" ? Math.abs(v - 1e4) : 1e9 }, l = hh.ps.slice().sort((a, b) => off(b) - off(a)); l.forEach(p => hhLabel(p, "…")); l.forEach((p, i) => later(900 + i * 1000, () => { if (!is(k)) return; const v = (D.res[p.id] || {}).v; hhLabel(p, typeof v === "number" ? (v / 1000).toFixed(2) : "Missed it", (p.id === D.win ? "h-ok" : "h-no") + " m-t"); o.sfx("thunk"); p.g.hop.kick(180); shake(.12) })) }
-    else if (D.g === "draw") hhPelt(D); else hhMsg("");
-    later(D.winMs, () => { if (!is(k)) return; if (!D.win) { hhHead("Nobody!", "No letter this time"); hhMsg(""); o.sfx("fizzle"); later(1800, () => { if (is(k)) { hh.over = D.id; end() } }); return }
+    else if (D.g === "draw") hhPelt(D); else if (D.g === "lights") hhCopied(D); else hhMsg("");
+    later(D.winMs, () => { if (!is(k)) return; hhHow(false); if (!D.win) { hhHead("Nobody!", "No letter this time"); hhMsg(""); o.sfx("fizzle"); later(1800, () => { if (is(k)) { hh.over = D.id; end() } }); return }
       const w = hh.ps.find(p => p.id === D.win); if (!w) { hh.over = D.id; end(); return }
       const x = D.res[w.id] || {}; hhHead(o.esc(w.name) + " wins!", w.name === w.team ? "" : "for " + o.esc(w.team)); hhMsg(""); if (D.g === "clock" && typeof x.v === "number") hhHead(undefined, `${Math.abs(x.v - 1e4) < 5 ? "Bang on!" : (Math.abs(x.v - 1e4) / 1000).toFixed(2) + " seconds out"}${w.name === w.team ? "" : ", for " + o.esc(w.team)}`);
       hh.ps.forEach(p => { if (p !== w) { p.el && p.el.classList.add("bye"); homeGlobes(p.r) } }); const z = 330 * PX.v, pz = persp(z), R = H * (w.g.kind === "fig" ? .166 : .185), h0 = w.g.hero.slice(), h1 = [0, (H * -.024 - R * 1.36) * pz, z, R * pz]; tween(620, e => { for (let i = 0; i < 4; i++) w.g.hero[i] = lerp(h0[i], h1[i], e) }, { ease: EASE.back }); w.el.classList.add("bye"); w.g.frost = 0; w.g.crownDance = clock.t + 4.5; w.g.swirl(1.3); hh.ps.forEach(p => { if (p !== w && p.g.mood) p.g.mood("sad", 4) });

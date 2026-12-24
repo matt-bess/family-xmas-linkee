@@ -3,17 +3,23 @@
    throw his ball, set the fairy lights going or make it snow. Sent like the sprouts, in teams/<id>.rx. */
 const MOVES=[["wave","Wave"],["dance","Dance"],["jump","Jump"],["cheer","Cheer"],["spin","Spin"],["bow","Bow"],["laugh","Laugh"],["boo","Boo!"]];
 const SAYS=["Merry Christmas!","We've got this","Was that the dog?","Too easy!","Where's the sherry?","Get the kettle on","Is it dinner time yet?","You're going down"];
-const PAD={who:0,at:0,shake:null,sn:0,pics:{}};
+const PAD={who:0,at:0,shake:null,sn:0,pics:{},end:null,endAt:0,done:null,self:false,tm:0};
 /* the QM can turn it off, and it's always off while there's a question to think about */
 const padOK=()=>role==="team"&&!!me&&!!teams[me.id]&&!(G&&(G.phase==="q"||G.buzzer))&&!hhD()&&!(stD()&&!stD().given)&&G?.nopad!==true;
 const padPeople=()=>mineP().filter(x=>PPL[x]?.av);
 function padHTML(){const P=padPeople(),mv=MOVES.map(([k,n])=>`<button type="button" class="pm" data-act="padmv" data-v="${k}"><span class="pp" data-m="${k}"></span><b>${n}</b></button>`).join("");
   return`<div class="padtop"><div class="padst" id="padst"></div>${P.length>1?`<div class="padwho" role="radiogroup" aria-label="Who's this for?">${P.map((id,i)=>`<button type="button" data-act="padwho" data-v="${i}" aria-pressed="${i===PAD.who}">${esc(PPL[id].name)}</button>`).join("")}</div>`:""}<button type="button" class="padx" data-act="padx" aria-label="Close">×</button></div>
-    <div class="padb"><h4>Your move</h4><div class="padg">${mv}</div>
+    <div class="padb">${padLast()}<h4>Throw something</h4><div class="padt side">${TREATS.map(([k,n])=>`<button type="button" data-rx="${k}" aria-label="${k==="cheer"?"Cheer on the TV":"Throw a "+n.toLowerCase()}"><img src="ui/t-${k}.webp" alt=""></button>`).join("")}</div><h4>Your move</h4><div class="padg">${mv}</div>
       <h4>Say it on the TV</h4><form id="padf" autocomplete="off"><input id="padt" maxlength="40" placeholder="Type anything…" aria-label="Say something on the TV" enterkeyhint="send"><button class="btn small">Say it</button></form><div class="pads">${SAYS.map(s=>`<button type="button" class="chip" data-act="padsay" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>
       <h4>Marley</h4><div class="padg d">${[["come","Here, boy!"],["ball","Throw his ball"],["treat","Give him a treat"]].map(([k,n])=>`<button type="button" class="pm" data-act="paddog" data-v="${k}"><img src="ui/m-${k}.webp" alt=""><b>${n}</b></button>`).join("")}</div>
       <h4>The room</h4><div class="padg r"><button type="button" class="pm" data-act="padlit"><img src="ui/bauble-3.webp" alt=""><b>Fairy lights</b></button><button type="button" class="pm" data-act="padsnow"><img src="ui/t-snow.webp" alt=""><b id="snowl">Make it snow</b></button></div><p class="padn" id="padn">Shake your phone to keep the snow coming.</p></div>`}
-function padOpen(){if($("#pad")||!padOK())return;const d=document.createElement("div");d.id="pad";d.setAttribute("role","dialog");d.setAttribute("aria-label","Have a play");d.innerHTML=padHTML();document.body.appendChild(d);document.body.classList.add("padon");requestAnimationFrame(()=>{d.classList.add("in");padStage()});padPics();fx("pop")}
+/* the card that's just finished, down to one line */
+const endKey=()=>role==="team"&&me&&G&&(G.phase==="won"||G.phase==="dead")?dk():null;
+const padLast=()=>{const l=endKey()&&plain(G.reveal?.link||"");if(!l)return"";const w=G.phase==="won"&&G.teams?.[G.cardWinner];return`<div class="padl"><i style="background:${COL[G.letter]||"#19b0e6"}">${esc(String(G.letter||"")[0]||"")}</i><p>The link was <b>${esc(l)}</b><small>${w?esc(w.name)+" won it":"Nobody got it"}. Play until the next card's dealt!</small></p></div><div class="padn2"><button type="button" data-act="tab" data-v="cards">My cards${spares(G.teams?.[me.id]?.c||blank())>1?" <i>"+spares(G.teams[me.id].c)+" spares</i>":""}</button><button type="button" data-act="tab" data-v="board">Leaderboard</button></div>`};
+/* between cards it opens by itself, about four seconds after a card's finished with, and folds away when the next one's dealt (Matt, 24 Dec) */
+function padAuto(){const k=endKey();if(!k){PAD.end=null;clearTimeout(PAD.tm);if(PAD.self&&$("#pad"))padClose();return}if(PAD.self&&tab!=="play"&&$("#pad"))padClose();if(PAD.end!==k){PAD.end=k;PAD.endAt=Date.now()}if(PAD.done===k||!padOK()||built!=="team")return;const left=(G.reveal?.fin?7000:4000)-(Date.now()-PAD.endAt);clearTimeout(PAD.tm);
+  if(left>0||document.hidden||tab!=="play"||$("#pad")||document.querySelector("#wonx,.fxo:not(.out),#you,#win:not([hidden])")||document.body.classList.contains("typing")){PAD.tm=setTimeout(padAuto,Math.max(350,left));return}padOpen()}
+function padOpen(){if($("#pad")||!padOK())return;PAD.self=!!endKey();if(PAD.self)PAD.done=endKey();const d=document.createElement("div");d.id="pad";d.setAttribute("role","dialog");d.setAttribute("aria-label","Have a play");d.innerHTML=padHTML();document.body.appendChild(d);document.body.classList.add("padon");requestAnimationFrame(()=>{d.classList.add("in");padStage()});padPics();fx("pop")}
 function padClose(){const d=$("#pad");if(!d)return;shakeOff();d.classList.remove("in");document.body.classList.remove("padon");if(CAST.host?.id==="padst")castStop();setTimeout(()=>d.remove(),260)}
 function padStage(act){const h=$("#padst");if(!h||calm()&&!act)return;const l=padPeople();if(!l.length){h.innerHTML=`<div class="padf">${faces(me.id,tcol(me))}</div>`;return}castMount(h,rowList(h,l,tcol(me),{top:6,foot:12}).map((x,i)=>({...x,dim:l.length>1&&i!==PAD.who?.62:1.05,act:i===PAD.who&&act||"",mode:"idle"})))}
 /* one little picture of your own character doing each thing */
@@ -30,7 +36,7 @@ async function padSnow(){if(padSend({k:"snow",n:1},1200)){fx("whoosh");toast("Lo
 function padClick(a,v){switch(a){case"pad":padOpen();return true;case"padx":padClose();return true;case"padwho":PAD.who=+v||0;document.querySelectorAll(".padwho button").forEach((b,i)=>b.setAttribute("aria-pressed",i===PAD.who));padStage("wave:"+Date.now());padPics();return true;case"padmv":padMove(v);return true;case"padsay":padSay(v);return true;
   case"paddog":if(padSend({k:"dog",m:v},5000)){fx("pop");toast(v==="come"?"Marley! Here, boy!":v==="ball"?"Fetch!":"Good boy, Marley")}return true;case"padlit":if(padSend({k:"lit"},2500)){fx("chime");toast("Look at the tree!")}return true;case"padsnow":padSnow();return true;case"padset":G.nopad=v!=="1";save();return true}return false}
 document.addEventListener("submit",e=>{if(e.target.id==="padf"){e.preventDefault();e.stopPropagation();padSay($("#padt").value);$("#padt").blur()}},true);
-function padTick(){const h=$("#hap");if(h)h.hidden=!padOK();if($("#pad")&&!padOK())padClose()}
+function padTick(){const h=$("#hap");if(h)h.hidden=!padOK();if($("#pad")&&!padOK())padClose();padAuto()}
 /* on the TV */
 const PADK=new Set(["mv","say","dog","lit","snow"]);
 function tvPad(id,r){if(!SHOW||G?.nopad===true)return;SHOW.fire("play",{id,k:r.k,m:String(r.m||""),p:r.p|0,n:r.n|0,t:String(r.t||"").slice(0,40)})}

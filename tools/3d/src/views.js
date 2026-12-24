@@ -44,7 +44,7 @@ Object.assign(VIEWS,{
         <div><label style="margin-bottom:6px">How hard?</label><div class="opts" id="mklv">${LV.map((l,i)=>`<button type="button" class="chip" data-act="mklv" data-v="${i+1}">${i+1} · ${l}</button>`).join("")}</div></div>
         <div class="btns"><button class="btn" id="mkgo">Write the card</button></div>
       </form><p class="mute" id="mkmsg" aria-live="polite" style="margin:10px 0 0"></p><div id="mkout" class="mkout"></div></details>
-    <details class="panel"><summary>Cards <small id="ccount"></small></summary><div id="cdeck"></div><div id="clist"></div></details>
+    <details class="panel"><summary>Cards <small id="ccount"></small></summary>${dkFind()}<div id="cdeck"></div><div id="clist"></div></details>
     <details class="panel" id="facep"><summary>People <small id="facec"></small></summary><p class="mute" style="margin:0 0 12px">These are the characters teams can pick from. Anyone can add one, or change how theirs looks, on their own phone. Only phones with the family code can see them.</p><div id="qmp2"></div><div class="facel" id="facel"></div>
       <div class="btns"><label class="btn small" for="facef" style="display:grid;place-items:center">Add the people file</label><label class="btn small ghost" for="facep1" style="display:grid;place-items:center">Add someone from a photo</label></div><input type="file" id="facef" class="vh" accept=".json,application/json" tabindex="-1"><input type="file" id="facep1" class="vh" accept="image/*" tabindex="-1"><p class="mute" id="facem" aria-live="polite" style="margin:10px 0 0"></p></details>
     <details class="panel"><summary>Remove a team <small id="tcount"></small></summary><div id="hteams"></div></details>

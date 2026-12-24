@@ -2,7 +2,7 @@
    Two players from two teams, seven chocolate coins each and a shot in the middle. The question master reads a question out, everyone
    shouts, and the question master taps whoever was right first: one of their coins slides away. With no coins left you're playing for the
    shot, and your next right answer wins it. A dead heat goes to rock, paper, scissors on the two phones. The questions are in quick.json. */
-HHG.shot={n:"Quick Shot",s:"Shout it first, slide a coin. Clear your coins, then win the shot",how:"Quickfire questions. Shout it out: the first right answer slides one of your coins away. Coins all gone? Your next right answer wins the shot."};
+HHG.shot={n:"Quick Shot",s:"Shout it first, slide a coin. Clear your coins, then win the shot",how:["Quickfire questions. Shout the answer out!","First one right slides one of their coins away","Coins all gone? Your next right answer wins the shot"]};
 const QSNS=[3,5,7],QSRPS=[["✊","Rock"],["✋","Paper"],["✌️","Scissors"]];
 const QSGLASS=`<svg viewBox="0 0 90 120" aria-hidden="true"><path d="M8 6h74l-13 104a6 6 0 0 1-6 5H27a6 6 0 0 1-6-5z" fill="#ffffff2e" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M14.5 24h61l-3.4 27H17.9z" fill="#f3dcae"/><path d="M17.9 51h54.2l-5.6 45a4 4 0 0 1-4 3.5h-35a4 4 0 0 1-4-3.5z" fill="#2c1208"/><path d="M24 30l8 66" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/></svg>`;
 let QB=null,qbT=0;
