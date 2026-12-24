@@ -1,8 +1,8 @@
 /* golf-tv.js: crazy golf on the TV. Whose turn it is, the cameras, the scorecards and the calls. golf.js does the rolling, golf-scene.js the drawing. */
-import { HOLES, Ball, HELPG, STEP, BR, CUP, MAXS, whole, preview, ground, inside, nameFor, versus, golfXP, speedOf, mover } from "./golf.js?v=20261224-15";
-import { toWorld } from "./course.js?v=20261224-15";
-import { createCourse } from "./golf-scene.js?v=20261224-15";
-import { T, smooth } from "./stage.js?v=20261224-15";
+import { HOLES, Ball, HELPG, STEP, BR, CUP, MAXS, whole, preview, ground, inside, nameFor, versus, golfXP, speedOf, mover } from "./golf.js?v=20261224-16";
+import { toWorld } from "./course.js?v=20261224-16";
+import { createCourse } from "./golf-scene.js?v=20261224-16";
+import { T, smooth } from "./stage.js?v=20261224-16";
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), PCOL = ["#19b0e6", "#f04323", "#46ac4d", "#f2b63a"], TCOL = ["#19b0e6", "#f04323"];
 
 /* the way round each hole: how far every spot is from the cup, going round the corners. For where to aim to begin with, and whose turn it is */
@@ -54,7 +54,7 @@ export function game(H, def) {
   const BO = [[3.9, 2.15, .62], [3.4, 2.1, .95], [3.2, 2.1, .3], [2.6, 2.05, .75], [4.6, 2.5, .8], [2.3, 2.3, .2]]; let bo = 0;
   const behindAt = (h, x, z, a, [back, up, sd]) => { const [bx, by, bz] = A.world(h, x, z), t = a - (h.at[2] || 0), sx = Math.sin(t), sz = -Math.cos(t), k = sd * (cur ? A.figs.get(shooter(cur).id)?.hand || 1 : 1); return [[bx - sx * back - sz * k, by + up, bz - sz * back + sx * k], [bx + sx * 2.9 - sz * k * .12, by + .10, bz + sz * 2.9 + sx * k * .12], [bx, bz]] };
   /* keeps the same place unless something's come in the way, so the picture doesn't jump about as they turn */
-  const seesBall = ([e, l, b]) => Math.min(clearView(e[0], e[2], b[0], b[1]), clearView(e[0], e[2], l[0], l[2])), behind = (h, x, z, a, back, up, sd) => { if (back) return behindAt(h, x, z, a, [back, up, sd]); let r = behindAt(h, x, z, a, BO[bo]); if (seesBall(r) < .16) { let m = -9; BO.forEach((o, i) => { const q = behindAt(h, x, z, a, o), c = Math.min(.45, seesBall(q)) - i * .02; if (c > m) { m = c; bo = i; r = q } }) } return r };
+  const seesBall = ([e, l, b]) => Math.min(clearView(e[0], e[2], b[0], b[1]), clearView(e[0], e[2], l[0], l[2])), behind = (h, x, z, a, back, up, sd = .5) => { if (back) return behindAt(h, x, z, a, [back, up, sd]); let r = behindAt(h, x, z, a, BO[bo]); if (seesBall(r) < .16) { let m = -9; BO.forEach((o, i) => { const q = behindAt(h, x, z, a, o), c = Math.min(.45, seesBall(q)) - i * .02; if (c > m) { m = c; bo = i; r = q } }) } return r };
 
   /* whose go: everybody tees off, then whoever's furthest away */
   function next() { const h = hl(), left = sides.filter(s => !s.done && alive(s)); if (!left.length) { holeDone(); return } const t = left.filter(s => !s.teed), R = route(h); cur = t.length ? order.map(i => sides[i]).find(s => t.includes(s)) : left.sort((a, b) => R.at(...b.xy) - R.at(...a.xy))[0]; let p = shooter(cur); for (let i = 0; i < cur.p.length && !here(p.pid); i++) { cur.turn++; p = shooter(cur) }
