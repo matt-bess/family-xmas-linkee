@@ -1,7 +1,7 @@
 /* shuffle-pad.js: a player's phone at the shuffleboard. The stone's under your thumb: slide it left or right to line it up (it moves on the TV as
    well), then flick it up the screen. How fast the flick is, is how hard it goes; and if the flick curves, so does the stone (Matt, 24 Dec: "the spin
    should be to do with the flick"). Only the finished shot has to reach the TV, so it works just as well on a slow connection. */
-import { reach, steady, curl, B } from "./shuffle-rules.js?v=20261224-23";
+import { reach, steady, curl, B } from "./shuffle-rules.js?v=20261224-99";
 export function pad(P, def) {
   const g = {}, { esc, clamp, now, me } = P, EMB = ['<g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none">' + [0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a})" d="M0 0V-40M0-21l-12-11M0-21l12-11"/>`).join("") + "</g>", '<path fill="#fff" d="M0-44 12-14 43-14 18 6 27 37 0 18-27 37-18 6-43-14-12-14z"/>'];
   let el = null, S = null, x = 0, y = 0, spin = 0, mine = false, n = 0, gone = 0, sent = 0, sentAt = 0, sig = "", drag = null, raf = 0, rot = 0, lastP = null, res = null, tm = [], seen = 0, vx = 0;

@@ -1,9 +1,9 @@
 /* shuffle-tv.js: the TV's half of shuffleboard. Whose go it is, what their phone's doing, the camera, the map, the scoreboard and the fuss.
    The rules and the sliding are in shuffle-rules.js; the pub's in shuffle-scene.js. A shot is worked out the moment it's let go, so from then
    on this is only playing a film: it can go slowly past the good bits, and show them again. */
-import { createPub, TY, toZ, GUT, GD, PI, clamp, lerp, rnd, smooth } from "./shuffle-scene.js?v=20261224-23";
-import { B, K, Y2, Y3, YF, XM, Game, path, speed, steady, HELP, GOOD, worth, hanging, tally, think, xpFor } from "./shuffle-rules.js?v=20261224-23";
-import { pubSounds } from "./shuffle-snd.js?v=20261224-23";
+import { createPub, TY, toZ, GUT, GD, PI, clamp, lerp, rnd, smooth } from "./shuffle-scene.js?v=20261224-99";
+import { B, K, Y2, Y3, YF, XM, Game, path, speed, steady, HELP, GOOD, worth, hanging, tally, think, xpFor } from "./shuffle-rules.js?v=20261224-99";
+import { pubSounds } from "./shuffle-snd.js?v=20261224-99";
 
 export function game(H, def) {
   const { S, X, hud, esc, net, LS = X.LS } = H, $ = s => H.root.querySelector(s), COL = ["#19b0e6", "#f04323"], NAME = ["The Blues", "The Reds"], g = {}, now = () => performance.now(), snd = pubSounds(H, X.BUILD);

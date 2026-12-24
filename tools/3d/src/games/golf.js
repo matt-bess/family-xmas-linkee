@@ -70,6 +70,23 @@ export class Ball {
     return [x, z] }
 }
 
+/* ---------- into the hole ---------- */
+/* once it's caught, the ball really falls (Matt, 24 Dec: "improve physics of ball going in hole, needs to be deeper"): over the lip, off the far side if it
+   was quick, round the walls, down to the bottom, and it rattles about there until it's still. In three dimensions, from the speed and the place it went in
+   at. x and z are from the middle of the cup, and y is how far the ball's middle is above the green. It's already been decided that it's in, so it can hop
+   up off the back of the cup but it can't get out again */
+export const DEEP = .46;
+export class Drop {
+  constructor(x, z, vx, vz, on = null) { this.x = x; this.z = z; this.y = BR; this.vx = vx; this.vz = vz; this.vy = 0; this.t = 0; this.n = 0; this.on = on; this.still = false }
+  say(k, v) { if (this.on) this.on({ k, v, n: this.n }) }
+  step(dt) { if (this.still) return; this.t += dt; this.vy -= G * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.z += this.vz * dt;
+    const r = BR, R = CUP, d = Math.hypot(this.x, this.z), ux = d > 1e-6 ? this.x / d : 1, uz = d > 1e-6 ? this.z / d : 0, vr = this.vx * ux + this.vz * uz, out = (nd, nv, keep = 1) => { const tx = this.vx - vr * ux, tz = this.vz - vr * uz; this.x = ux * nd; this.z = uz * nd; this.vx = tx * keep + nv * ux; this.vz = tz * keep + nv * uz };
+    if (this.y > 0) { /* (skimming along the edge: round the lip it goes, and in) */ if (d > R - r * .5) { this.vx -= ux * (Math.max(0, vr) * 1.15 + 1.6 * dt); this.vz -= uz * (Math.max(0, vr) * 1.15 + 1.6 * dt); if (d > R) { this.x = ux * R; this.z = uz * R } }
+      const a = Math.max(0, R - d), l = Math.hypot(a, this.y); if (l < r) { /* on the edge: it rolls over it, or knocks against it and hops */ const ni = a / (l || 1), nu = this.y / (l || 1), vn = this.vy * nu - vr * ni, nd = d - ni * (r - l); this.y += nu * (r - l); if (vn < 0) { const j = -(1 + (vn < -.5 ? .34 : 0)) * vn; this.vy += j * nu; out(nd, Math.min(vr - j * ni, nd > R - r * .7 ? -.12 : 9)); if (vn < -.35) this.say("lip", -vn) } else out(nd, vr) }
+      /* in the air over the hole: gently back over the middle of it */ if (this.y > r * .9) { const k = 26 * dt, q = Math.max(0, 1 - 3 * dt); this.vx = (this.vx - this.x * k) * q; this.vz = (this.vz - this.z * k) * q } }
+    else { if (d > R - r) { out(R - r, vr > 0 ? -vr * .48 : vr, .97); if (vr > .10) this.say("wall", vr) }
+      if (this.y < r - DEEP) { this.y = r - DEEP; const v = -this.vy; if (v > .38) { this.vy = v * .42; this.vx *= .8; this.vz *= .8; this.n++; this.say("floor", v) } else { this.vy = 0; if (!this.n) this.n = 1; /* the bottom's a shallow dish, so it ends up near the middle */ const q = Math.exp(-3.2 * dt); this.vx = (this.vx - this.x * 9 * dt) * q; this.vz = (this.vz - this.z * 9 * dt) * q; if (Math.hypot(this.vx, this.vz) < .035 && Math.hypot(this.x, this.z) < .035 || this.t > 2.4) { this.still = true; this.say("still", 0) } } } } } }
+
 /* where a shot would go, for the dotted line: up to so many bounces and metres. Moving things aren't counted */
 export function preview(h, x, z, a, p, { bounces = 1, metres = 30 } = {}) { const H = { ...h, mov: [], W: walls(h) }, b = new Ball(H, x, z, { cap: 9 }), P = [[x, z]]; let n = 0, stop = false; b.on = e => { if (e.k === "wall" || e.k === "bump") { P.push([b.x, b.z, 1]); if (++n > bounces) stop = true } else if (["cup", "pipe", "gap"].includes(e.k)) stop = true }; b.putt(a, p); let d = 0; for (let i = 0; i < 240 * 9 && !stop && b.st === "roll" && b.dist < metres; i++) { b.step(STEP, 0); if (b.dist - d > .12) { d = b.dist; P.push([b.x, b.z]) } } P.push([b.x, b.z, 2]); return P }
 /* play one shot right through, without drawing it. Used by the checks and the computer */

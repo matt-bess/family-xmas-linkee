@@ -6,6 +6,12 @@ ns={}; exec(compile(src,'sfx','exec'),ns); ns['OUT']=os.path.normpath(HERE+'/../
 def knock(f,d=.10,q=.02):
     """a hollow plastic knock"""
     t=T(d); return (np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*2.3*t)+.25*np.sin(2*np.pi*f*3.9*t))*np.exp(-t/q)+np.pad(click(4),(0,max(0,len(t)-len(click(4)))))[:len(t)]*.4
+def hole():
+    """one knock at a time, for a ball that really falls: the side of a deep plastic cup, and the bottom of it"""
+    t=T(.34); b=np.sin(2*np.pi*(196+34*np.exp(-t/.012))*t)*np.exp(-t/.060)+.55*np.sin(2*np.pi*431*t)*np.exp(-t/.034)+.32*np.sin(2*np.pi*905*t)*np.exp(-t/.016)+.16*np.sin(2*np.pi*1730*t)*np.exp(-t/.008); c=click(5); b[:len(c)]+=c*.55
+    save('plonk',room(b,.07,.34,4200))
+    t=T(.16); b=np.sin(2*np.pi*705*t)*np.exp(-t/.015)+.5*np.sin(2*np.pi*1540*t)*np.exp(-t/.009)+.35*np.sin(2*np.pi*238*t)*np.exp(-t/.030); c=click(4); b[:len(c)]+=c*.45
+    save('clack',room(b,.05,.22,5600))
 def main():
     n=int(.62*SR); b=np.zeros(n)
     for a,f,g in ((0,760,1),(.075,600,.8),(.135,690,.62),(.185,640,.46),(.225,670,.34),(.26,650,.24),(.29,660,.16)): put(b,knock(f,.09,.016),a,g)
@@ -22,4 +28,5 @@ def main():
     d=2.7; b=np.zeros(int((d+1)*SR)); S=[60,62,64,67,69,72,74,76,79,81,84,86,88,91,93,96]
     for i in range(46): u=i/45; m=S[min(len(S)-1,int(u*len(S)))]+(12 if i%3==2 else 0); put(b,bell(N(m),1.1),u**.92*d,.16+.12*u)
     put(b,sweepnoise(d,lambda u:900+6500*u**1.6,lambda u:.8+0*u,lambda u:u**2.2),0,.22); save('rise',room(b,.18,1.2,8000))
-main()
+if os.environ.get('ONLY')!='hole': main()
+hole()

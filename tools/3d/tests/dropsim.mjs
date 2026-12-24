@@ -1,0 +1,9 @@
+// crazy golf: thousands of balls dropping into the hole. Do they all end up at the bottom, stay inside the walls, and take about the right time?   node dropsim.mjs [how many]
+import{Drop,DEEP,CUP,BR,STEP,HELPG}from'../src/games/golf.js';const N=+process.argv[2]||4000;let ok=0,bad=0;const say=(c,t)=>{c?ok++:bad++;console.log((c?'  ok   ':'  NOT  ')+t)},R=()=>Math.random();
+let out=0,through=0,stuck=0,nan=0,hop=[],first=[],end=[],walls=[],floors=[];
+for(let i=0;i<N;i++){const cap=[3,2.4,1.9][i%3],d0=CUP*Math.sqrt(R())*.999,a=R()*6.283,lim=cap*(1-.55*(d0/CUP)**2),v=R()<.3?R()*.4:lim*(.2+.8*R()),b=a+Math.PI+(R()-.5)*2.4;let w=0,f=0,t1=0;const D=new Drop(Math.cos(a)*d0,Math.sin(a)*d0,Math.cos(b)*v,Math.sin(b)*v,e=>{if(e.k==='wall')w++;if(e.k==='floor'){f++;if(!t1)t1=D.t}});let top=0;
+ while(!D.still&&D.t<6){D.step(STEP);const q=Math.hypot(D.x,D.z);if(![D.x,D.y,D.z].every(Number.isFinite)){nan++;break}top=Math.max(top,D.y-BR);if(D.y<=0&&q>CUP-BR+1e-6)through++;if(D.y>0&&q>CUP+.012)out++;if(D.y<BR-DEEP-1e-6)through++}
+ if(D.t>=5)stuck++;if(Math.abs(D.y-(BR-DEEP))>.002)stuck++;hop.push(top);first.push(t1);end.push(D.t);walls.push(w);floors.push(f)}
+const q=(l,p)=>[...l].sort((a,b)=>a-b)[Math.floor(l.length*p)].toFixed(2),r=l=>`${q(l,.05)} to ${q(l,.95)}, usually ${q(l,.5)}`;
+say(!nan,'no numbers go missing');say(!out,'once it\'s in, it never comes out again '+out);say(!through,'and never goes through the sides or the bottom '+through);say(!stuck,'every one ends up lying still at the bottom '+stuck);
+console.log('  reaches the bottom after',r(first),'s; still after',r(end),'s; hits the sides',r(walls),'times and bounces',r(floors),'times; hops up',r(hop),'m off the lip');say(+q(first,.95)<.75&&+q(first,.05)>.2,'it takes about the right time to fall');say(+q(end,.95)<3,'and doesn\'t rattle about for ever');console.log(`${ok} of ${ok+bad} passed`);if(bad)process.exitCode=1;
