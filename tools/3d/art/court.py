@@ -131,7 +131,7 @@ def build():
     nt.links.new(tc.outputs['Generated'], sp.inputs['Vector'])
     nt.links.new(sp.outputs['Z'], cr.inputs['Fac'])
     nt.links.new(cr.outputs['Color'], bg.inputs['Color'])
-    bg.inputs['Strength'].default_value = .55
+    bg.inputs['Strength'].default_value = .46
     try:
         w.lightgroup = 'flood'
     except Exception as ex:
@@ -245,7 +245,7 @@ def build():
         pickets(sg * 6.15, -4.8, sg * 6.15, 9.6)
 
     # ------------------------------------------------ floodlights
-    lamp = mat('lamp', '#ffffff', .4, emit='#fff1da', estr=34)
+    lamp = mat('lamp', '#ffffff', .4, emit='#fff1da', estr=20)
     def flood(x, y, energy, seen=True):
         if not seen:
             area('fl', (x, y, 5.7), (-x * .10, y * .30, 0), .55, energy, (1, .915, .80), 'flood', .35, 150)
@@ -263,7 +263,7 @@ def build():
         box('headbar', (1.0, .05, .05), (x, y, 5.72), iron, .01, (0, 0, yaw))
         ball('fsn', .16, (x, y, 5.95), snow2, 14, scale=(1.9, .7, .35), rot=(0, 0, yaw))
         area('fl', (x, y, 5.7), (-x * .10, y * .30, 0), .55, energy, (1, .915, .80), 'flood', .35, 150)
-    for x, y, en in ((-7.0, 4.6, 1250), (7.0, 4.6, 1050), (-7.0, -5.4, 1350), (7.0, -5.4, 1100)):
+    for x, y, en in ((-7.0, 4.6, 640), (7.0, 4.6, 540), (-7.0, -5.4, 690), (7.0, -5.4, 560)):
         flood(x, y, en, y > 0)
 
     # ------------------------------------------------ the house, with the front room's tree in the big window
@@ -322,12 +322,12 @@ def build():
     dark = mat('tshade', '#0d1c10', .9)
     for k in range(6):
         t = k / 5
-        cyl('it', .52 * (1 - t) + .07, .34, (hx - 3.75, hy - .055, .88 + k * .23), dark, seg=20, r2=.30 * (1 - t) + .01).scale = (1, .05, 1)
+        cyl('it', .52 * (1 - t) + .07, .34, (hx - 2.55, hy - .055, .88 + k * .23), dark, seg=20, r2=.30 * (1 - t) + .01).scale = (1, .05, 1)
     for k in range(34):
         t = R.random() ** .8
         a = R.uniform(-1, 1) * (.50 * (1 - t) + .02)
-        fairy(ball('itb', .021, (hx - 3.75 + a, hy - .09, .92 + t * 1.32), bulbs[R.choice((0, 2, 3, 4, 5, 6))], 8))
-    fairy(ball('its', .055, (hx - 3.75, hy - .09, 2.33), bulbs[3], 8))
+        fairy(ball('itb', .021, (hx - 2.55 + a, hy - .09, .92 + t * 1.32), bulbs[R.choice((0, 2, 3, 4, 5, 6))], 8))
+    fairy(ball('its', .055, (hx - 2.55, hy - .09, 2.33), bulbs[3], 8))
     # the door, its porch and wreath
     door = mat('door', '#1c4f38', .4, coat=.5)
     dx = hx + 1.05
@@ -473,7 +473,7 @@ def build():
     o.lightgroup = 'flood'
     o.visible_diffuse = o.visible_glossy = False
     sd = bpy.data.lights.new('moonsun', 'SUN')
-    sd.energy = .30
+    sd.energy = .24
     sd.color = (.52, .68, 1)
     sd.angle = .03
     so = bpy.data.objects.new('moonsun', sd)

@@ -80,3 +80,14 @@ Head to head: `w23` plays all three games on three phones, `w28` and `w29` try t
 `w26` steps the TV scene by hand, `w31` checks small and sideways phones, `w32` lets the demo play itself and `w33` watches memory.
 `w35` tries the automatic picture quality on made-up machines, including a laptop that is saving its battery.
 `w47` team photos, `w48` and `w49` Quick Shot, `w50` the steal, `w51` the quiz master, `w52` the party, `w53` a TV that reloads mid-card.
+
+## Side games (24 Dec): pickleball and Bauble Smash
+
+`3d/games.html` is one page for both ends: choose **The TV** on the laptop and **A player** on each phone (the QR code opens `#play`). `3d/games-demo.html` is the same thing with a made-up database: a TV and two phones in one page, playing by itself.
+
+- `src/games/pickle.js` the match (rules, ball, computer players, help levels, XP) and `smash.js` Bauble Smash: no drawing, so `tests/psim.mjs` and `tests/bsim.mjs` can play thousands of rallies to check the difficulty.
+- `court.js` draws the court over a rendered picture (`gset/`, made by `art/court.py`, `cshoot.py`, `cfinal.py`, `cassets.py`); `smashview.js` the baubles; `tv.js` runs the TV; `pad.js` the phone; `net.js` the link between them.
+- The phones talk straight to the TV over the house Wi-Fi (WebRTC). If the network won't allow it, the same messages go through Firestore and the game waits a little longer for each swing.
+- Database notes, all in `voices/` so no rules change was needed: `pk_tv` (the TV is here), `pk_p_<phone>` and `pk_o_<phone>` (finding each other, and the slow route), `pk_xp` (everybody's points), `pk_hi` (Bauble Smash scores).
+- Sounds: `art/sfx4.py` and `art/make_umpire.py` (Kokoro TTS, Apache 2.0).
+- Build: `python3 src/games/build_games.py <build> <3d folder>`. Test: `tests/g.sh <tag> "$(cat tests/gs-singles.js)"`.

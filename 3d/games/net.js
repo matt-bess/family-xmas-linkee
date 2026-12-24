@@ -1,0 +1,44 @@
+/* net.js: getting a swing from a phone to the TV quickly. The phone and the TV find each other through the family's database, then talk
+   directly over the house Wi-Fi (a WebRTC data channel, a few hundredths of a second). If the network won't allow that, messages go
+   through the database instead: slower, and the game makes allowances for it.
+   Notes left in the database: voices/pk_tv {sid, at} (the TV is here), voices/pk_p_<phone> (one per phone: its offer, the TV's answer,
+   and messages if there's no direct line), voices/pk_o_<phone> (messages back, likewise). */
+const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] }, now = () => performance.now(), copy = o => JSON.parse(JSON.stringify(o));
+export const RTC = typeof RTCPeerConnection !== "undefined";
+/* wait until this end has listed all the ways it can be reached, or long enough */
+const gathered = (pc, ms = 1500) => new Promise(r => { if (pc.iceGatheringState === "complete") return r(); const t = setTimeout(r, ms); pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); r() } }) });
+
+/* the TV's end. on: join(peer), msg(peer, m), leave(peer) */
+export function hostNet({ db, on, noRTC }) {
+  const sid = Math.random().toString(36).slice(2, 10), peers = new Map(), H = { sid, peers, rtc: 0 }; let un = null, off = false;
+  const beat = () => { if (!off) db.doc("voices/pk_tv").set({ sid, at: Date.now() }).catch(() => {}) }; beat(); const bt = setInterval(beat, 25000);
+  const got = (p, m) => { p.seen = now(); if (!p.fast) p.cut = 0; if (m.k === "p") { if (m.l !== undefined) p.lag = m.l / 2000; send(p, { k: "q", t: m.t, T: now() }); return } if (m.k === "w") { p.who = m.w; on.who && on.who(p); return } on.msg(p, m) };
+  /* messages in order, each once, whichever way they came */
+  const take = (p, l) => { if (!Array.isArray(l)) return; for (const x of l) if (x && x.n > p.last) { p.last = x.n; got(p, x.m) } };
+  function send(p, m) { if (p.dc && p.dc.readyState === "open") { try { p.dc.send(JSON.stringify(m)); return } catch (e) {} } p.out = (p.out || []).filter(x => m.k !== "st" || x.m.k !== "st").slice(-5); p.out.push({ n: p.on = (p.on || Date.now() * 10) + 1, m }); if (p.ot) return; p.ot = setTimeout(() => { p.ot = 0; db.doc("voices/pk_o_" + p.id).set({ sid, q: p.out, at: Date.now() }).catch(() => {}) }, m.k === "st" ? 160 : 10) }
+  async function answer(p, d) { if (!RTC || noRTC) return; try { if (p.pc) p.pc.close(); const pc = p.pc = new RTCPeerConnection(ICE); pc.ondatachannel = e => { const dc = p.dc = e.channel; dc.onopen = () => { p.fast = true; p.cut = 0; p.seen = now(); H.rtc++; on.fast && on.fast(p) }; dc.onmessage = x => { try { const m = JSON.parse(x.data); if (m.n) take(p, [m]); else got(p, m) } catch (e2) { console.error(e2) } }; dc.onclose = () => { if (p.dc === dc) { p.dc = null; p.fast = false; p.cut = now() } } }; pc.onconnectionstatechange = () => { if (["failed", "closed"].includes(pc.connectionState) && p.pc === pc) { p.dc = null; p.fast = false; p.cut = p.cut || now() } }; await pc.setRemoteDescription({ type: "offer", sdp: d.o }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc); if (p.pc !== pc) return; await db.doc("voices/pk_p_" + p.id).update({ a: pc.localDescription.sdp, ai: d.oi }) } catch (e) { console.warn("direct line: " + e.message) } }
+  un = db.collection("voices").where("pks", "==", sid).onSnapshot(s => { if (off) return; s.docs.forEach(x => { const d = x.data(); if (!d || !d.pid || !/^[a-z0-9]{4,16}$/.test(d.pid)) return; let p = peers.get(d.pid); if (d.bye) { if (p && d.at >= p.at) drop(p); return } if (!p) { if (Date.now() - d.at > 90000 && !(d.i && d.i.length)) return; p = { id: d.pid, at: d.at, last: 0, seen: now(), who: d.w, oi: "" }; peers.set(p.id, p); on.join(p) } if (d.at > p.at) { p.at = d.at; p.seen = now(); if (!p.fast) p.cut = 0 } if (JSON.stringify(d.w) !== JSON.stringify(p.who)) { p.who = d.w; on.who && on.who(p) } if (d.o && d.oi && d.oi !== p.oi) { p.oi = d.oi; if (d.ai !== d.oi) answer(p, d) } take(p, d.i) }) }, e => { console.error(e); on.error && on.error(e) });
+  function drop(p) { if (!peers.has(p.id)) return; peers.delete(p.id); try { p.pc && p.pc.close() } catch (e) {} on.leave(p) }
+  /* somebody who's gone quiet for a good while has gone */
+  const gt = setInterval(() => { for (const p of [...peers.values()]) if (p.fast ? now() - p.seen > 13000 : now() - p.seen > (p.cut ? 9000 : 150000)) drop(p) }, 2000);
+  H.send = send; H.all = m => { for (const p of peers.values()) send(p, m) }; H.kick = drop; H.close = () => { off = true; clearInterval(bt); clearInterval(gt); un && un(); for (const p of peers.values()) try { p.pc && p.pc.close() } catch (e) {} }; return H }
+
+/* a phone's end. on: msg(m), state(s) where s is "wait" (no TV yet), "slow" or "fast" */
+export function joinNet({ db, pid, who, on, noRTC }) {
+  const N = { who, off: 0, rtt: 999, state: "wait", sid: "", last: 0 }, ref = db.doc("voices/pk_p_" + pid); let pc = null, dc = null, oi = "", un1 = null, un2 = null, un3 = null, n = Date.now() * 10, q = [], qt = 0, tries = 0, dead = false, tvAt = 0;
+  const st = s => { if (N.state !== s) { N.state = s; on.state(s) } }, got = m => { if (m.k === "q") { const r = now() - m.t; if (N.state === "slow") N.lag = N.lag ? N.lag * .6 + r * .4 : r; if (r < N.rtt * 1.2 || now() - N.syncAt > (N.state === "slow" ? 60000 : 15000)) { N.rtt = r; N.off = m.T + r / 2 - now(); N.syncAt = now() } return } on.msg(m) };
+  const note = o => ref.update({ ...o, at: Date.now() }).catch(() => {});
+  /* now, by the TV's clock */
+  N.tv = () => now() + N.off; N.synced = () => N.rtt < 900;
+  N.send = m => { const x = { n: ++n, m }; if (dc && dc.readyState === "open") { try { dc.send(JSON.stringify(x)); return true } catch (e) {} } q.push(x); q = q.slice(-6); if (!qt && N.sid) qt = setTimeout(() => { qt = 0; note({ i: q }) }, 8); return false };
+  N.setWho = w => { N.who = w; if (!N.sid) return; if (!N.send({ k: "w", w })) note({ w }) };
+  async function call() { if (dead || !N.sid) return; oi = Math.random().toString(36).slice(2, 9); let o = null; if (RTC && !noRTC) try { if (pc) pc.close(); const me = pc = new RTCPeerConnection(ICE); dc = me.createDataChannel("pk"); const d = dc; d.onopen = () => { if (dc !== d) return; st("fast"); ping(); for (let i = 1; i < 6; i++) setTimeout(ping, i * 120) }; d.onmessage = e => { try { got(JSON.parse(e.data)) } catch (x) { console.error(x) } }; d.onclose = () => { if (dc === d && !dead) { dc = null; st("slow"); if (tries++ < 4) setTimeout(call, 1200) } }; me.onconnectionstatechange = () => { if (me.connectionState === "failed" && pc === me && !dead) { dc = null; st("slow"); if (tries++ < 3) setTimeout(call, 2500) } }; await me.setLocalDescription(await me.createOffer()); await gathered(me); if (pc !== me) return; o = me.localDescription.sdp } catch (e) { console.warn("direct line: " + e.message) }
+    await ref.set({ pks: N.sid, pid, w: N.who, at: Date.now(), ...(o ? { o, oi } : {}), i: q }).catch(e => on.error && on.error(e)); if (N.state === "wait") st("slow") }
+  const ping = () => { if (dc && dc.readyState === "open") try { dc.send(JSON.stringify({ k: "p", t: now() })) } catch (e) {} };
+  /* with no direct line, clocks are compared through the database: a few times to begin with, then now and again */
+  let sl = 0; const slow = setInterval(() => { if (N.state !== "slow" || !N.sid) { sl = 0; return } if (++sl < 7 || sl % 16 === 0) N.send({ k: "p", t: now(), l: Math.round(N.lag || 500) }) }, 1300);
+  un1 = db.doc("voices/pk_tv").onSnapshot(s => { const d = s.exists ? s.data() : null; if (!d) return; tvAt = d.at; const here = Date.now() - d.at < 100000; if (!here) { if (N.sid) { N.sid = ""; st("wait") } return } if (d.sid !== N.sid) { N.sid = d.sid; tries = 0; N.last = 0; st("wait"); call() } }, e => on.error && on.error(e));
+  un2 = ref.onSnapshot(s => { const d = s.exists ? s.data() : null; if (d && d.a && d.ai === oi && pc && pc.signalingState === "have-local-offer") pc.setRemoteDescription({ type: "answer", sdp: d.a }).catch(e => console.warn(e.message)) }, () => {});
+  un3 = db.doc("voices/pk_o_" + pid).onSnapshot(s => { const d = s.exists ? s.data() : null; if (!d || d.sid !== N.sid || !Array.isArray(d.q)) return; for (const x of d.q) if (x.n > N.last) { N.last = x.n; got(x.m) } }, () => {});
+  const pt = setInterval(() => { ping(); if (N.sid && Date.now() - tvAt > 110000 && !(dc && dc.readyState === "open")) { N.sid = ""; st("wait") } }, 2500), kt = setInterval(() => { if (N.sid && N.state === "slow") note({}) }, 50000);
+  N.bye = () => { dead = true; clearInterval(pt); clearInterval(kt); clearInterval(slow); [un1, un2, un3].forEach(u => u && u()); ref.set({ pks: N.sid || "-", pid, bye: 1, at: Date.now() }).catch(() => {}); try { pc && pc.close() } catch (e) {} }; return N }

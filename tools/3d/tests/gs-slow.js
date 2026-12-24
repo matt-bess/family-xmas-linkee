@@ -1,0 +1,5 @@
+await until(()=>ph(1,()=>__pad.S&&__pad.view==='lobby'),30000,'lobby 1');await wait(6500);console.log(T(),'state',await ph(1,()=>[__pad.N.state,Math.round(__pad.N.rtt),Math.round(__pad.N.lag)]),await ph(2,()=>[__pad.N.state,Math.round(__pad.N.rtt)]),'true offset',await tv(()=>performance.timeOrigin)-await ph(1,()=>performance.timeOrigin),'phone thinks',await ph(1,()=>-__pad.N.off));
+for(const k of [1,2])await bot(k,{wob:60});await tap(1,'[data-a=start]');await until(()=>ph(1,()=>__pad.view==='bat'),8000,'bat');await wait(2000);console.log(T(),'TV thinks the delay is',await tv(()=>__tv.M.pl.map(p=>p.lag)));
+await tv(()=>{window.__ev=[];const M=__tv.M,o=M.ev;M.ev=e=>{__ev.push([+M.t.toFixed(2),e.k,e.p?e.p.name:'',e.why||'',e.n||'',e.e===undefined?'':+e.e.toFixed(2)]);o(e)}});
+await until(()=>tv(()=>__ev.filter(e=>e[1]==='point').length>=5),130000,'five points');await snap('play',['tv','p1','p2']);
+console.log((await tv(()=>__ev)).filter(e=>['point','game','early','hit','air'].includes(e[1])).map(e=>e.filter(x=>x!=='').join(' ')).join(' | '));

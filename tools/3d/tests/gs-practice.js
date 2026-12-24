@@ -1,0 +1,4 @@
+const fs=await import('fs');await until(()=>ph(3,()=>window.__pad&&__pad.view==='pick'),30000,'phone 3 picking');await wait(800);await tap(3,'.who button',5);await wait(200);
+await PH(3).evaluate(fs.readFileSync('/home/claude/rig/mbot.js','utf8'));await ph(3,()=>{DeviceMotionEvent.requestPermission=async()=>'granted';__mbot({idle:1})});await tap(3,'[data-a=ctl][data-v=swing]');await wait(1200);console.log(T(),'try:',await ph(3,()=>document.querySelector('#try').textContent));
+for(const [f,l] of [[700,0],[760,0],[330,0],[1100,0],[720,1]]){await ph(3,([f,l])=>__swing(performance.now()+650,f,l),[f,l]);await wait(1500);console.log(f,l?'low':'','->',await ph(3,()=>document.querySelector('#try b')?.textContent),'normal',await ph(3,()=>Math.round(__pad.me.ref)))}await snap('try',['p3']);
+await tap(3,'[data-a=in]');await until(()=>ph(3,()=>__pad.view==='lobby'),15000,'in');console.log(T(),await ph(3,()=>[__pad.me.ctl,__pad.N.state]));
