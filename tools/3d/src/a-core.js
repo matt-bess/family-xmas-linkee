@@ -110,7 +110,8 @@ export async function createShow(o) {
     renderer.shadowMap.enabled = !!Q.sh; scene.traverse(m => { if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x.needsUpdate = true }) });
   }
   const blit = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(qScene, quadCam) };
-  function render() {
+  /* sh: whether to redraw the shadows too. In play that's every other frame: nobody can see it, and it saves a little on every one */
+  function render(sh = 1) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = !!sh;
     renderer.setRenderTarget(RTs.main); renderer.render(scene, cam);
     const B = RTs.b; mPre.uniforms.t.value = RTs.main.texture; mPre.uniforms.px.value.set(1 / RTs.w, 1 / RTs.h); blit(mPre, B[0][0]);
     for (let i = 1; i < 4; i++) { mDown.uniforms.t.value = B[i - 1][0].texture; mDown.uniforms.px.value.set(.5 / B[i - 1][0].width, .5 / B[i - 1][0].height); blit(mDown, B[i][0]) }

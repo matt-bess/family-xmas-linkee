@@ -80,7 +80,7 @@ export default function people(T, { lite = false, k = 1 } = {}) {
     cut(uni(.06, keep(keep(shell(.055), beardTop, .03), (x, y, z) => -.08 - z, .04), ell(0, -.44, .24, .24, .15, .16)), lips, .025),
     uni(.03, spin(ell(-.075, -.148, .40, .085, .030, .045), -.075, -.148, .40, 0, -.2, .18), spin(ell(.075, -.148, .40, .085, .030, .045), .075, -.148, .40, 0, .2, -.18)),
     cut(uni(.03, ell(0, -.345, .335, .115, .115, .085), spin(ell(-.07, -.150, .405, .075, .024, .04), -.07, -.15, .4, 0, -.2, .16), spin(ell(.07, -.150, .405, .075, .024, .04), .07, -.15, .4, 0, .2, -.16)), lips, .02)];
-  const beardG = i => BEARD[i] ? once("beard" + i, () => nk(BEARD[i], [-.5, -.68, -.2], [.5, .12, .56], .030)) : null;
+  const beardG = i => BEARD[i] ? once("beard" + i, () => net(BEARD[i], [-.5, -.68, -.2], [.5, .12, .56], .030)) : null;
   const ribs = (f, n, a) => (x, y, z) => f(x, y, z) + a * Math.cos(Math.atan2(x, z) * n);
   const HATS = { santa: () => once("santa", () => nk(uni(.10, keep(shell(.075), HATLINE, .02), ell(0, .50, -.02, .32, .20, .31), ell(.09, .70, -.06, .20, .17, .19), ell(.25, .80, -.08, .14, .11, .12), ell(.385, .71, -.07, .085, .10, .08)), [-.56, -.1, -.56], [.56, 1.02, .62], .036)),
     band: () => once("band", () => nk((x, y, z) => { const d = headD(x, y, z) - .085, l = y - (.13 + .24 * z); return Math.sqrt(Math.max(d + .035, 0) ** 2 + l * l) - .062 + .006 * Math.sin(x * 60) * Math.sin(y * 55) * Math.sin(z * 58) }, [-.66, -.18, -.66], [.66, .46, .70], .036)),

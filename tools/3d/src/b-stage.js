@@ -38,7 +38,7 @@
   M.rope = (() => { const c = cnv(32, 64), x = c.getContext("2d"); x.fillStyle = "#b99463"; x.fillRect(0, 0, 32, 64); for (let i = -2; i < 6; i++) { x.strokeStyle = "#6d4f2c"; x.lineWidth = 5; x.beginPath(); x.moveTo(0, i * 21 + 21); x.lineTo(32, i * 21); x.stroke(); x.strokeStyle = "#e0c08c"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, i * 21 + 28); x.lineTo(32, i * 21 + 7); x.stroke() } const t = cTex(c); t.wrapS = t.wrapT = T.RepeatWrapping; return std({ map: t, roughness: .95 }) })();
 
   /* ---------- the LINKEE sign: six channel letters full of bulbs ---------- */
-  const SIGN = (() => { const rim = [], face = [], bulbs = [], bslot = [], cx = [], ox = []; let x = 0; const BR = .036, sph = new T.SphereGeometry(BR, 10, 7);
+  const SIGN = (() => { const rim = [], face = [], bulbs = [], bslot = [], cx = [], ox = []; let x = 0; const BR = .036, sph = new T.SphereGeometry(BR, 8, 5);
     SLOTS.forEach((s, i) => { const g = glyphs.letters[s[0]], dx = x - g.x0; ox.push(dx); cx.push(x + g.w / 2);
       g.o.forEach(p => rim.push({ g: new T.ExtrudeGeometry(polyShape(p, g.i.map(q => q[0])), { depth: .24, bevelEnabled: true, bevelThickness: .016, bevelSize: .011, bevelSegments: 2 }), m: mv(dx, 0, 0), slot: i }));
       g.i.forEach(p => face.push({ g: new T.ShapeGeometry(polyShape(p)), m: mv(dx, 0, .09), slot: i }));

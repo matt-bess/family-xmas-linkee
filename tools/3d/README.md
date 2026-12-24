@@ -69,6 +69,14 @@ Between cards the game keeps two more things in the game document: `G.steal` (Ma
 paths written in, so expect to edit those first. The room is rendered once in four light layers (fire, tree, moonlight, lamps) that
 the TV mixes live.
 
+## Keeping it smooth
+
+Drawing is what costs. `people(T, { lite, k })` and `dog(T, K, { k, shells })` take a coarseness: the scoreboard uses 1.3 and 1.25, the side games 1.4 and up.
+Beards, hands, hat brims and antlers stay fine, because they're thin. Shadows are redrawn every other frame, and the depth picture isn't resolved after
+the multisampled one (`resolveDepthBuffer: false`), which alone was a sixth of every frame on Intel graphics. To see where the time goes on a real
+laptop, wrap the passes in `EXT_disjoint_timer_query_webgl2` queries in the demo pages. A laptop that's locked or idle runs several times slower, so
+measure while it's in use.
+
 ## Tests
 
 `tests/wall.mjs` opens the TV, phones and question master together against the demo's stand-in database and drives them.

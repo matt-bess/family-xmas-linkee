@@ -101,7 +101,7 @@ export async function createShow(o) {
       c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(vec3(.0031308),c));
       c+=(h(vUv*vec2(1920.,1080.)+fract(uT)*61.)-.5)*.012;gl_FragColor=vec4(c,1.);}`, post);
   const RTs = { main: null, b: [] };
-  const mkRT = (w, h, ms, d) => new T.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: T.HalfFloatType, samples: ms, depthBuffer: d, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false });
+  const mkRT = (w, h, ms, d) => new T.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: T.HalfFloatType, samples: ms, depthBuffer: d, resolveDepthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false });
   function sizeRT() {
     const Q = QUAL[q.i], pr = prOf(q.i), w = Math.round(W * pr), h = Math.round(H * pr), ms = o.noMSAA ? 0 : Q.ms;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); canvas.style.width = "100%"; canvas.style.height = "100%";
@@ -110,7 +110,8 @@ export async function createShow(o) {
     renderer.shadowMap.enabled = !!Q.sh; scene.traverse(m => { if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x.needsUpdate = true }) });
   }
   const blit = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(qScene, quadCam) };
-  function render() {
+  /* sh: whether to redraw the shadows too. In play that's every other frame: nobody can see it, and it saves a little on every one */
+  function render(sh = 1) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = !!sh;
     renderer.setRenderTarget(RTs.main); renderer.render(scene, cam);
     const B = RTs.b; mPre.uniforms.t.value = RTs.main.texture; mPre.uniforms.px.value.set(1 / RTs.w, 1 / RTs.h); blit(mPre, B[0][0]);
     for (let i = 1; i < 4; i++) { mDown.uniforms.t.value = B[i - 1][0].texture; mDown.uniforms.px.value.set(.5 / B[i - 1][0].width, .5 / B[i - 1][0].height); blit(mDown, B[i][0]) }
@@ -236,7 +237,7 @@ export async function createShow(o) {
   M.rope = (() => { const c = cnv(32, 64), x = c.getContext("2d"); x.fillStyle = "#b99463"; x.fillRect(0, 0, 32, 64); for (let i = -2; i < 6; i++) { x.strokeStyle = "#6d4f2c"; x.lineWidth = 5; x.beginPath(); x.moveTo(0, i * 21 + 21); x.lineTo(32, i * 21); x.stroke(); x.strokeStyle = "#e0c08c"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, i * 21 + 28); x.lineTo(32, i * 21 + 7); x.stroke() } const t = cTex(c); t.wrapS = t.wrapT = T.RepeatWrapping; return std({ map: t, roughness: .95 }) })();
 
   /* ---------- the LINKEE sign: six channel letters full of bulbs ---------- */
-  const SIGN = (() => { const rim = [], face = [], bulbs = [], bslot = [], cx = [], ox = []; let x = 0; const BR = .036, sph = new T.SphereGeometry(BR, 10, 7);
+  const SIGN = (() => { const rim = [], face = [], bulbs = [], bslot = [], cx = [], ox = []; let x = 0; const BR = .036, sph = new T.SphereGeometry(BR, 8, 5);
     SLOTS.forEach((s, i) => { const g = glyphs.letters[s[0]], dx = x - g.x0; ox.push(dx); cx.push(x + g.w / 2);
       g.o.forEach(p => rim.push({ g: new T.ExtrudeGeometry(polyShape(p, g.i.map(q => q[0])), { depth: .24, bevelEnabled: true, bevelThickness: .016, bevelSize: .011, bevelSegments: 2 }), m: mv(dx, 0, 0), slot: i }));
       g.i.forEach(p => face.push({ g: new T.ShapeGeometry(polyShape(p)), m: mv(dx, 0, .09), slot: i }));
@@ -326,7 +327,7 @@ export async function createShow(o) {
   /* ---------- people ----------
      On the TV a person stands in for a snow globe (same methods, same places to be), so everything that moves a globe about moves
      them too. In the waiting room they're really standing on the floor of the room: `fl` holds where, in metres. */
-  const PP = o.people ? o.people(T, { lite: true }) : null, FS = 1.24, MAN = .98, RM = MAN / (1.95 * FS);   // height in metres in the room, and metres per unit of size
+  const PP = o.people ? o.people(T, { lite: true, k: 1.3 }) : null, FS = 1.24, MAN = .98, RM = MAN / (1.95 * FS);   // height in metres in the room, and metres per unit of size
   const icedM = new T.MeshPhysicalMaterial({ color: "#bfe4ff", transparent: true, opacity: .34, roughness: .05, metalness: 0, clearcoat: 1, envMapIntensity: 2.4, depthWrite: false }), icedG = slab(1.46, 2.62, 1.22, .13, .06), blobG = new T.PlaneGeometry(2, 2), blobM = () => new T.MeshBasicMaterial({ map: glow, color: "#000000", transparent: true, opacity: .55, depthWrite: false });
   /* two people nobody sees, wearing one of everything: the graphics chip gets its instructions ready for them while the page is still
      loading, so there's no hiccup when the first real person walks in */
@@ -385,7 +386,7 @@ export async function createShow(o) {
      the floor; during the game he lies along the top of the news strip, close to us (so he's drawn smaller to look the same size).
      What he's up to is a little script (a generator): it yields to wait a frame, a number of milliseconds, or until something's true.
      Starting a new script drops the old one, so the game can always interrupt him. */
-  const DM = o.dog && PP ? (() => { try { return o.dog(T, PP.sculpt) } catch (e) { console.error(e); return null } })() : null;
+  const DM = o.dog && PP ? (() => { try { return o.dog(T, PP.sculpt, { k: 1.25, shells: 9 }) } catch (e) { console.error(e); return null } })() : null;
   const MD = { on: !!DM, d: null, x: -.16, y: 0, z: 1.97, s: 1, yaw: -1.0, v: 0, where: "floor", task: null, name: "", wait: 0, until: null, dt: 0, eye: null, tm: 0, led: 0, greets: [], last: -99, trick: -99, lifted: false, zz: null };
   const lane = x => front(x) + .37, LS = .60, SEAT = { x: 1.92, y: .535, z: 1.56 }, WIN = new T.Vector3(2.36, 1.42, -.1), HOME = { x: -.16, z: 1.97, yaw: .92 }, LYAW = -1.02;
   if (MD.on) { MD.d = new DM.Dog(); scene.add(MD.d.g); MD.blob = new T.Mesh(blobG, blobM()); MD.blob.rotation.x = -PI / 2; MD.blob.renderOrder = -14; scene.add(MD.blob); MD.zz = document.createElement("div"); MD.zz.className = "dzz"; MD.zz.innerHTML = "<i>z</i><i>z</i><i>z</i>"; root.appendChild(MD.zz); $mar(false) }
@@ -976,8 +977,8 @@ export async function createShow(o) {
   const sameQ = (a, b) => Math.abs(prOf(a) / prOf(b) - 1) < .07 && QUAL[a].ms === QUAL[b].ms;
   function watch(ms) { if (perf.skip > 0) { perf.skip -= ms; return } if (perf.probe) return; perf.n++; perf.t += ms; if (perf.t < 2000) return; perf.fps = perf.n * 1000 / perf.t; perf.n = perf.t = 0; if (q.auto && (perf.fps < 46 || q.i > perf.m.top)) perf.probe = 5 }
   function probed(ms) { perf.p.push(ms); if (--perf.probe) return; perf.cost = perf.p.sort((a, b) => a - b)[perf.p.length >> 1]; perf.p = []; const i = qJudge(perf.m, q.i, perf.fps, perf.cost, clock.t, sameQ); if (perf.fps < 13 && perf.cost > 45 && q.i === QUAL.length - 1 && o.onSlow) o.onSlow(perf.fps); if (i === q.i) return; q.i = i; perf.skip = 700; sizeRT(); twk.uPx.value = RTs.h / (2 * Math.tan(FOV * PI / 360)) }
-  let raf = 0, lastT = 0, manual = false;
-  function frame(ts) { if (disposed) return; raf = requestAnimationFrame(frame); const ms = lastT ? ts - lastT : 16; lastT = ts; if (document.hidden || manual) return; if (ms < 400) watch(ms); const t0 = perf.probe ? performance.now() : 0; update(Math.min(.05, ms / 1000)); render(); if (party.snap === 1) partyShot(); if (t0) { gl2.readPixels(0, 0, 1, 1, gl2.RGBA, gl2.UNSIGNED_BYTE, px1); probed(performance.now() - t0) } track() }
+  let raf = 0, lastT = 0, manual = false, odd = 0;
+  function frame(ts) { if (disposed) return; raf = requestAnimationFrame(frame); const ms = lastT ? ts - lastT : 16; lastT = ts; if (document.hidden || manual) return; if (ms < 400) watch(ms); const t0 = perf.probe ? performance.now() : 0; update(Math.min(.05, ms / 1000)); render(party.snap === 1 || (odd ^= 1)); if (party.snap === 1) partyShot(); if (t0) { gl2.readPixels(0, 0, 1, 1, gl2.RGBA, gl2.UNSIGNED_BYTE, px1); probed(performance.now() - t0) } track() }
   /* photos for the wall */
   function setFrame(i, img) { const m = frames[i % frames.length], { w, h } = m.userData, c = cnv(Math.round(w * 1500), Math.round(h * 1500)), x = c.getContext("2d"), iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, s = Math.max(c.width / iw, c.height / ih); x.drawImage(img, (c.width - iw * s) / 2, (c.height - ih * s) * .35, iw * s, ih * s); const t = cTex(c); m.material.uniforms.t.value && m.material.uniforms.t.value.dispose(); m.material.uniforms.t.value = t }
   [["L", "#e9dcc0"], ["E2", "#cfe0e6"], ["E1", "#ead3c4"], ["holly", "#f0e6cf"], ["star", "#26404a"]].forEach(([k, bgc], i) => sv(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="${bgc}"/><g transform="translate(60 60) scale(1.8)">${A.icons[k]}</g></svg>`).then(im => { if (!frames[i].userData.hung) setFrame(i, im) }).catch(() => {}));

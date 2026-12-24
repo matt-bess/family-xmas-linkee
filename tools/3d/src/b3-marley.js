@@ -3,7 +3,7 @@
      the floor; during the game he lies along the top of the news strip, close to us (so he's drawn smaller to look the same size).
      What he's up to is a little script (a generator): it yields to wait a frame, a number of milliseconds, or until something's true.
      Starting a new script drops the old one, so the game can always interrupt him. */
-  const DM = o.dog && PP ? (() => { try { return o.dog(T, PP.sculpt) } catch (e) { console.error(e); return null } })() : null;
+  const DM = o.dog && PP ? (() => { try { return o.dog(T, PP.sculpt, { k: 1.25, shells: 9 }) } catch (e) { console.error(e); return null } })() : null;
   const MD = { on: !!DM, d: null, x: -.16, y: 0, z: 1.97, s: 1, yaw: -1.0, v: 0, where: "floor", task: null, name: "", wait: 0, until: null, dt: 0, eye: null, tm: 0, led: 0, greets: [], last: -99, trick: -99, lifted: false, zz: null };
   const lane = x => front(x) + .37, LS = .60, SEAT = { x: 1.92, y: .535, z: 1.56 }, WIN = new T.Vector3(2.36, 1.42, -.1), HOME = { x: -.16, z: 1.97, yaw: .92 }, LYAW = -1.02;
   if (MD.on) { MD.d = new DM.Dog(); scene.add(MD.d.g); MD.blob = new T.Mesh(blobG, blobM()); MD.blob.rotation.x = -PI / 2; MD.blob.renderOrder = -14; scene.add(MD.blob); MD.zz = document.createElement("div"); MD.zz.className = "dzz"; MD.zz.innerHTML = "<i>z</i><i>z</i><i>z</i>"; root.appendChild(MD.zz); $mar(false) }
