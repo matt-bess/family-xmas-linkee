@@ -69,11 +69,11 @@ function edDraw(act){const P=KIT.P,a=ED.av;$("#edt").innerHTML=EDT.map(([k,n])=>
 function edClose(){$("#ed")?.remove();document.body.classList.remove("editing");ED=null;castStop();const f=$("#joinf");if(f)f.dataset.sig="";draw()}
 
 /* buttons that belong to all this. Returns true when it's dealt with */
-function castClick(a,v){if(rvClick(a,v)||padClick(a,v)||sideClick(a,v)||qvClick(a,v)||recClick(a,v)||qsClick(a,v)||dkClick(a,v))return true;switch(a){
+function castClick(a,v){if(rvClick(a,v)||hbClick(a,v)||padClick(a,v)||sideClick(a,v)||qvClick(a,v)||recClick(a,v)||qsClick(a,v)||dkClick(a,v))return true;switch(a){
   case"jmate":joinMate(v);return true;case"hhtake":hhl.take=hhD()?.id;hhk="";hhPhone();return true;
   case"newteam":newTeam();return true;
   case"jback":if(jstep)jgoto(jstep-1);else{role=null;LS.set("lk_role",null);jsel.clear();castStop();draw()}return true;
-  case"jnext":if($("#jnext").classList.contains("off")){fx("wah");if(jstep===1)$("#tname").focus();return true}if(jstep<2)jgoto(jstep+1);else $("#joinf").requestSubmit();return true;
+  case"jnext":if($("#jnext").classList.contains("off")){fx("wah");if(jstep===1)$("#tname").focus();return true}if(jstep===0&&jsel.size){HB.me=[...jsel];LS.set("lk_pl",HB.me);if(hbWait()){castStop();fx("pop");hbSay();draw();return true}}if(jstep<2)jgoto(jstep+1);else $("#joinf").requestSubmit();return true;
   case"jskip":jgoto(1);setTimeout(()=>$("#tname")?.focus(),60);return true;
   case"jfun":{const n=$("#tname"),l=FUNNY.filter(x=>x!==n.value&&!Object.values(teams).some(t=>norm(t?.name)===norm(x)));n.value=l[Math.random()*l.length|0];n.dataset.typed="1";jact=Date.now();draw();fx("pop");return true}
   case"pplnew":edOpen(null,true);return true;case"pplook":edOpen(v);return true;

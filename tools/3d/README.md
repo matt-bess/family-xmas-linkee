@@ -88,7 +88,34 @@ It checks that old and new screens can share one game.
 Head to head: `w23` plays all three games on three phones, `w28` and `w29` try the awkward cases, reloads and stalled connections,
 `w26` steps the TV scene by hand, `w31` checks small and sideways phones, `w32` lets the demo play itself and `w33` watches memory.
 `w35` tries the automatic picture quality on made-up machines, including a laptop that is saving its battery.
-`w47` team photos, `w48` and `w49` Quick Shot, `w50` the steal, `w51` the quiz master, `w52` the party, `w53` a TV that reloads mid-card.
+`w47` team photos, `w82` everyone seeing quick draw at once, `w83` the tunes, `w84` recording the quiz master's lines, `w85` catching Marley, `w48` and `w49` Quick Shot, `w50` the steal, `w51` the quiz master, `w52` the party, `w53` a TV that reloads mid-card.
+
+## The big reveal, and choosing a game (24 Dec)
+
+**The big reveal** is for the very first time the family sees it. The question master taps "Put the code on the TV", and the TV shows one
+code to scan and nothing else. The code carries the family code after the `#`, so it never leaves the phone and nobody types anything.
+When everybody's in, a giant present lands on the TV; shaking or flicking the phones opens it (about 12 seconds if everybody joins in), and
+Marley jumps out into the living room.
+
+- `src/reveal.js` is the page's side of it: the code (a small QR maker, checked by decoding its output), the phones, the question master's
+  buttons, and `rvStep()`, which works out how far along it is. `src/reveal/gift-a.js`, `-b` and `-c` join up into `3d/gift.js`, which only
+  draws: the box, the strips of paper that peel, the ribbon, the light, the burst.
+- `voices/z_rv {id, ph, at, c, tag}` says where it's got to: `scan`, `gift`, `open`, `done` or `off`. Each phone reports in
+  `voices/r_<phone> {rv, h, n, at}`: how hard it's being shaken and how much so far, never more than about twice a second.
+- Sounds: `art/sfx8.py` and `art/tunes2.py`. The picture of the present on phones (`ui/gift.webp`) comes from `tests/giftpic.mjs`.
+- Look at it on its own, a frame at a time: `node tests/gift.mjs tag`. The whole thing with three phones: `w86`. Scanning straight in: `w87`.
+
+**Choosing a game** (`src/hub.js`). People say who they are once. Then the question master picks Linkee or a side game, and either the TV
+draws the teams (`hbDraw()`) or people choose their own. It can be done again for every game.
+
+- `voices/i_<phone> {k:"in", p:[people], at}` is who's on each phone, whatever they're playing.
+- `voices/z_hub {id, ph, g, mode, A, T, at}` is what's been chosen: `who`, `draw`, `go` or `off`; `rand` or `own`; everyone in the hat; and the
+  teams or sides. Phones see `go` and put themselves on the right team (`hbAdopt()`), or go off to the court.
+- `games/tv.js` reads the same note, so whoever was drawn goes on the side they were drawn on.
+- People who share a phone are always kept together. The quiz master sits out the quiz but not the side games. Test: `w88`.
+
+**The booster pack.** Cards with `pack: "booster"` stay out of the deal until every other card's been played, or the question master opens the
+pack early (`G.boost`). Test: `w89`.
 
 ## Side games (24 Dec): pickleball, Bauble Smash and Carols
 

@@ -1,8 +1,8 @@
 /* ---------- the list of cards on the question master's screen ----------
    Ways to find a card quickly (music, pictures, ours, still to play, or any word on it) and an Edit button to put a mistake right (Matt,
    24 Dec). The cards stay in the family's private database, and only the question master can change them. */
-const DKL={f:"all",q:"",ed:null},DKF=[["all","All"],["music","🎵 Music"],["picture","🖼️ Picture"],["ours","★ Ours"],["left","Still to play"]];
-function dkShow(id,k,used){if(DKL.ed===id)return true;const f=DKL.f;if((f==="music"||f==="picture")&&kindOf(k)!==f||f==="ours"&&!isOurs(k)||f==="left"&&used.includes(id))return false;return!DKL.q||norm([k.link,k.clue,...(k.q||[]),...(k.a||[]),...(k.m||[]).map(m=>(m?.t||"")+" "+(m?.ar||""))].join(" ")).includes(norm(DKL.q))}
+const DKL={f:"all",q:"",ed:null},DKF=[["all","All"],["music","🎵 Music"],["picture","🖼️ Picture"],["ours","★ Ours"],["left","Still to play"],["boost","📦 Booster pack"]];
+function dkShow(id,k,used){if(DKL.ed===id)return true;const f=DKL.f;if((f==="music"||f==="picture")&&kindOf(k)!==f||f==="ours"&&!isOurs(k)||f==="boost"&&!k.pack||f==="left"&&used.includes(id))return false;return!DKL.q||norm([k.link,k.clue,...(k.q||[]),...(k.a||[]),...(k.m||[]).map(m=>(m?.t||"")+" "+(m?.ar||""))].join(" ")).includes(norm(DKL.q))}
 const dkFind=()=>`<div class="cfind"><input id="cq" type="search" placeholder="Find a card…" aria-label="Find a card" autocomplete="off" enterkeyhint="search"><div class="opts">${DKF.map(([k,n])=>`<button type="button" class="chip${DKL.f===k?" on":""}" data-act="cfilt" data-v="${k}">${n}</button>`).join("")}</div></div>`;
 document.addEventListener("input",e=>{if(e.target.id==="cq"){DKL.q=e.target.value.trim();lastCl="";draw()}});
 function dkForm(id,k){const t=kindOf(k),one=(n,v,l,m)=>`<label>${l}<input data-n="${n}" maxlength="${m}" autocomplete="off" value="${esc(v||"")}"></label>`,two=(n,v,l)=>`<label>${l}<textarea data-n="${n}" rows="2" maxlength="220">${esc(v||"")}</textarea></label>`;

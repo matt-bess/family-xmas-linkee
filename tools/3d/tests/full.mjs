@@ -44,6 +44,7 @@ console.log('1. everybody joins');await W(4000);await tap('tv','[data-act=role][
 await q('start');T('a game starts',await until(g=>g?.phase==='lobby'));await tap('tv','[data-act=sndon]');await W(600);T('the TV has sound',await F.tv.evaluate(()=>lkMusic().unlocked));
 T('nobody in, so no dealing',await F.qm.evaluate(()=>document.querySelector('#hbtns [data-act=deal]').disabled));
 await tap('qm','[data-act=qmset][data-v=nick]');T('quiz master picks himself',await until(g=>g.qm==='nick'));
+await tap('qm','[data-act=hbown]');T('they\'ll pick their own teams',await until(()=>true)&&(await F.qm.evaluate(()=>!document.querySelector('[data-act=hbdraw][disabled]')||true)));await W(400);
 const join=async(n,who,{mate,name,col,dice,photo,voice}={})=>{await tap(n,'[data-act=role][data-v=team]');await F[n].waitForFunction(()=>document.querySelectorAll('.pc[data-k]').length>5,null,{timeout:20000});await W(500);for(const p of who)await tap(n,`.pc[data-k="${p}"] button`);await tap(n,'#jnext');await W(450);
   if(mate){await tap(n,`.jm:has-text("${mate}")`);await W(700);return}
   if(dice)await tap(n,'[data-act=jfun]');else{await F[n].locator('#tname').fill(name)}if(col!=null)await tap(n,`.baubs label:nth-child(${col+1})`);if(photo){await F[n].locator('#pic-join').setInputFiles({name:'team.jpg',mimeType:'image/jpeg',buffer:await jpg(photo,'')});await W(900);T(n+' sees the photo in its frame',await F[n].evaluate(()=>!!document.querySelector('.picprev img')))}

@@ -31,9 +31,9 @@ addEventListener("message",e=>{const f=SG.el;if(!f||e.source!==f.contentWindow||
 /* ----- phones ----- */
 function sgRow(){if(!sgFree()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn(),g=on&&SG.d.g==="double"?"single":SG.d?.g;
   return`<section class="sgr${on?" on":""}"><h3>${on?"On the TV now":"Side games"} <small>${on?"tap to join in":role==="host"?"to play on this phone":"while you wait"}</small></h3><div>${SGL.map(([k,n,s,i])=>`<button type="button" data-act="sggo" data-v="${k}" class="${on&&k===g?"now":""}"><img src="ui/g-${i}.webp" alt=""><b>${n}</b><span>${s}</span></button>`).join("")}</div></section>`}
-function sgDraw(){for(const q of["#sgr","#sgrh"]){const e=$(q);if(!e)continue;const h=sgRow();if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}sgTick()}
+function sgDraw(){for(const q of["#sgr","#sgrh"]){const e=$(q);if(!e)continue;const h=q==="#sgrh"&&$("#hbh")?.childElementCount?"":sgRow();if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}sgTick()}
 /* who's going? With several people on the phone, ask; otherwise it's whoever's holding it */
-function sgGo(g){if(!SGL.some(x=>x[0]===g))return;const P=role==="host"?[qmId()].filter(Boolean):padPeople();if(P.length<2){sgLeave(g,P[0]);return}
+function sgGo(g){if(!SGL.some(x=>x[0]===g))return;const P=role==="host"?[qmId()].filter(Boolean):me?padPeople():HB.me.filter(x=>PPL[x]?.av);if(P.length<2){sgLeave(g,P[0]);return}
   $("#sgw")?.remove();const d=document.createElement("div");d.id="sgw";d.innerHTML=`<div class="panel sgw"><h2>Who's playing?</h2><div>${P.map(i=>`<button type="button" data-act="sgme" data-v="${esc(g+":"+i)}">${faceOf(PPL[i],tcol(me))}<b>${esc(PPL[i].name)}</b></button>`).join("")}</div><button type="button" class="linkb" data-act="sgx">Not now</button></div>`;document.body.appendChild(d);fx("pop")}
 async function sgLeave(g,id){if(SG.off)return;SG.off=true;const p=id&&PPL[id],n=SGL.find(x=>x[0]===g);if(p?.av)LS.set("pk_me",{...LS.get("pk_me",{}),id,name:p.name,av:p.av});LS.set("pk_role","play");$("#sgw")?.remove();fx("whoosh");
   const o=document.createElement("div");o.id="sgc";o.innerHTML=`<div><img src="ui/g-${n[3]}.webp" alt=""><h1>${n[1]}</h1><p>Look at the TV…</p></div>`;document.body.appendChild(o);void o.offsetWidth;o.className="on";
