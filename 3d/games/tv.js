@@ -1,12 +1,12 @@
 /* tv.js: the TV's side of the side games. Who's playing, which game, the score, and everybody's points. It's in charge: phones only say
    what their owner did. The match is worked out in pickle.js (or smash.js) and drawn by court.js. */
-import { createCourt } from "./court.js?v=20261224-10";
-import { Match, LEVELS, HELP, HL, K, PRO, xpAfter } from "./pickle.js?v=20261224-10";
-import { Smash } from "./smash.js?v=20261224-10";
-import { smashView } from "./smashview.js?v=20261224-10";
-import { hostNet } from "./net.js?v=20261224-10";
-import { rankOf } from "./ranks.js?v=20261224-10";
-import { carolGame } from "./carolview.js?v=20261224-10";
+import { createCourt } from "./court.js?v=20261224-11";
+import { Match, LEVELS, HELP, HL, K, PRO, xpAfter } from "./pickle.js?v=20261224-11";
+import { Smash } from "./smash.js?v=20261224-11";
+import { smashView } from "./smashview.js?v=20261224-11";
+import { hostNet } from "./net.js?v=20261224-11";
+import { rankOf } from "./ranks.js?v=20261224-11";
+import { carolGame } from "./carolview.js?v=20261224-11";
 
 const COLS = ["#19b0e6", "#46ac4d", "#f04323", "#f2b63a"], LV = ["easy", "medium", "hard"], now = () => performance.now(), PI = Math.PI;
 const XCOL = ["#19b0e6", "#46ac4d", "#f04323", "#f2b63a", "#b3238e", "#8dc740", "#7a5cd6", "#e86aa6"];
@@ -22,7 +22,7 @@ export async function startTV(X) {
   const el = (cls, html, ms) => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; hud.appendChild(d); if (ms) setTimeout(() => { d.classList.add("bye"); setTimeout(() => d.remove(), 450) }, ms); return d };
   /* two places to play: the court in the garden and the piano in the sitting room. Only one is open at a time, to keep the laptop cool */
   let C = null, P = null, K = null, E = null, swap = null; const common = () => ({ canvas: $("#cv"), root, people: X.people, dog: X.dog, v: X.BUILD, w: root.clientWidth || innerWidth, h: root.clientHeight || innerHeight, noMSAA: X.lite, sfx: (n, d) => snd.play(n, d) }), stage = () => C || P || E && E.sc, later = (ms, f) => stage() && stage().later(ms, f);
-  const openCourt = async () => { C = await createCourt({ ...common(), base: "gset/", tick: dt => { if (M) M.step(dt * ts); if (B) B.step(dt); if (ts < 1) ts = Math.min(1, ts + dt * 1.1) } }); V = smashView(C, X) }, openPiano = async () => { const { createPiano } = await import("./piano.js?v=20261224-10"); P = await createPiano({ ...common(), base: "pset/" }); K.P = P };
+  const openCourt = async () => { C = await createCourt({ ...common(), base: "gset/", tick: dt => { if (M) M.step(dt * ts); if (B) B.step(dt); if (ts < 1) ts = Math.min(1, ts + dt * 1.1) } }); V = smashView(C, X) }, openPiano = async () => { const { createPiano } = await import("./piano.js?v=20261224-11"); P = await createPiano({ ...common(), base: "pset/" }); K.P = P };
   function arena(k) { const at = E ? E.id : P ? "piano" : C ? "court" : ""; if (swap) return swap.then(() => arena(k)); if (at === k) return null; root.classList.add("curt"); swap = (async () => { await new Promise(r => setTimeout(r, 420)); M = null; B = null; if (C) { V.stop(); C.dispose(); C = V = null } if (P) { K.stop(); P.dispose(); P = K.P = null } if (E) { const e = E; E = null; try { e.g.stop && e.g.stop(); e.g.close && e.g.close(); e.sc.dispose() } catch (x) { console.error(x) } } const cv = document.createElement("canvas"); cv.id = "cv"; $("#cv").replaceWith(cv); try { await (k === "piano" ? openPiano() : k === "court" ? openCourt() : openExtra(k)) } catch (e) { console.error(e); if (k !== "court") { S.game = "single"; E = null; await openCourt(); el("say", `${k === "piano" ? "The piano" : esc(xdef(k)?.n || "That game")} wouldn't open. Refresh this page and try again`, 5000) } } swap = null; root.classList.remove("curt") })(); return swap }
   await (placeOf(S.game) === "court" ? openCourt() : null);
   new ResizeObserver(() => { const s = stage(); if (s) s.size(root.clientWidth, root.clientHeight); K && K.P && K.place() }).observe(root);
@@ -109,7 +109,7 @@ export async function startTV(X) {
     if (m.k === "sw") { const at = m.T ? -(now() - m.T) / 1000 : -.16, o = { power: +m.p || 0, aim: +m.a || 0, lift: +m.l || 0 }; if (B && S.solo === p.id) { if (m.t) o.aim = 0; const r = B.swing({ at: B.t + at, ...o, ...(m.t ? { aim: sideAim(B.ball, B.t + at, B.w, B.hand, B.fore), loose: true } : typeof m.r === "number" ? { ang: Math.max(-1.4, Math.min(1.4, m.r)) } : {}) }); return r } if (M) { const me = M.pl.find(x => x.pid === p.id); if (me) { me.lag = lagOf(p); if (m.t && M.plan && M.plan.p === me) o.aim = motionAim(M.plan, M.t + at * ts, me); M.swing(me.id, { at: M.t + at * ts, ...o }) } } return }
     if (m.k === "cheer") { if (S.screen !== "smash" || S.solo !== p.id) { snd.play(m.v === "boo" ? "boo" : "cheer", { v: .5 }); (E ? E.g.cheer || (() => {}) : P ? P.all : C.cheerAll)(m.v === "boo" ? "laugh" : ["cheer", "clap", "jump"]); el("say", `${esc(q.w.name || "?")}: ${m.v === "boo" ? "Boo!" : esc(String(m.x || "Go on!").slice(0, 40))}`, 1800) } return }
     if (m.k === "dog") { E ? E.g.woof && E.g.woof(2) : (P || C).woof(2); return }
-    if (swap) return; if (m.k === "quit" && !idle) { M = null; B = null; if (E && E.g.stop) E.g.stop(); lobby(); tell(); return }
+    if (swap) return; if (m.k === "quit" && !idle) { if (E && S.screen === E.id && E.g.quit && E.g.quit(p)) { tell(); return } /* just that person, if the game can carry on without them */ M = null; B = null; if (E && E.g.stop) E.g.stop(); lobby(); tell(); return }
     if (!idle) return; if (m.k === "set") { const v = m.v; if (m.f === "game" && GAMES.includes(v)) { S.game = v; S.kind = kindOf(v); LS.set("pk_game", v) } else if (m.f === "kind") { if (!xdef(S.game)?.kinds.some(x => x.k === v)) return; S.kind = v; S.draft = null; LS.set("pk_kind_" + S.game, v) } else if (E && String(m.f)[0] === "x") { if (E.g.set && E.g.set(m)) { snd.play("pop"); E.g.refresh(); tell() } return } else if (m.f === "song") { if (K.set(m)) tell(); return } else if (m.f === "lvl" && LV.includes(v)) { S.lvl = v; LS.set("pk_lvl", v) } else if (m.f === "len" && ["quick", "full"].includes(v)) { S.len = v; LS.set("pk_len", v) } else if (m.f === "turns") { S.turns = !!v; LS.set("pk_turns", S.turns) } else if (m.f === "swap") S.swap++; else if (m.f === "sit") { const x = S.pl.find(z => z.pid === v); if (x) { x.out = !x.out; if (!x.out) { S.pl = S.pl.filter(z => z !== x); S.pl.unshift(x) } } } else return; snd.play("pop"); lobby(); tell() } else if (m.k === "start") { if (S.game === "carol") K.start(); else if (E) E.g.start(p.id); else if (S.game === "smash") smash(q.out ? playing()[0]?.pid : p.id); else match() } else if (m.k === "home") { lobby(); tell() } }
   /* with the phone as a bat there's no pointing, so it goes where the timing sends it: early pulls it across you, late pushes it away */
   const motionAim = (pn, at, p) => { const e = Math.max(-1, Math.min(1, (at - pn.H - p.bias) / M.win(p))), s = M.side[p.team] * p.hand * pn.fore; return Math.max(-1, Math.min(1, e * s * 1.25)) }, sideAim = (b, at, w, hand, fore) => b ? Math.max(-1, Math.min(1, (at - b.H - B.bias) / w * hand * fore * 1.25)) : 0;

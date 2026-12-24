@@ -1,7 +1,7 @@
 /* golf.js: crazy golf without any pictures. How a ball rolls, what it bounces off, and the scoring. Runs on the TV, and in node for checking
    that every hole can really be done. Everything's in the hole's own metres (see course.js); time is the hole's own clock, so the sails
    and the train are always where they should be. */
-import { HOLES } from "./course.js?v=20261224-10";
+import { HOLES } from "./course.js?v=20261224-11";
 export { HOLES };
 export const BR = .075, CUP = .15, G = 9.81, GR = 7, VMAX = 7.9, STEP = 1 / 240, MAXS = 6;
 /* how each surface slows a ball: [steady, more the faster it's going] */
@@ -43,7 +43,7 @@ export class Ball {
     if (this.st === "pipe") { this.wait -= dt; if (this.wait <= 0) { const p = h.pipe; this.st = "roll"; this.x = p.to[0]; this.z = p.to[1]; this.y = ground(h, this.x, this.z); this.air = false; this.vy = 0; this.vx = p.dir[0] * p.v + this.off * .3 * p.v; this.vz = p.dir[1] * p.v; this.say("out") } return }
     if (this.st === "held") { this.wait -= dt; if (this.wait <= 0) { this.st = "rest"; this.x = this.drop[0]; this.z = this.drop[1]; this.y = ground(h, this.x, this.z); this.vx = this.vz = 0; this.say("dropped"); this.say("stop") } return }
     const k = zoneAt(h, this.x, this.z), gr = GRIP[k] || GRIP.felt; if (k !== this.zn) { this.zn = k; this.say("zone", { z: k }) }
-    if (!this.air) { const [gx, gz] = slope(h, this.x, this.z), ax = -GR * gx, az = -GR * gz, sp = this.sp, late = 1 + Math.max(0, this.t - 9) * .5, f = (gr[0] + gr[1] * sp) * late, pull = Math.hypot(ax, az); if (sp < .035 && pull < gr[0] * late) { this.vx = this.vz = 0; this.stopT = (this.stopT || 0) + dt; if (this.stopT > .12) { this.st = "rest"; this.say("stop"); return } } else { this.stopT = 0; if (sp > 1e-5) { const d = Math.min(sp, f * dt); this.vx -= this.vx / sp * d; this.vz -= this.vz / sp * d } this.vx += ax * dt; this.vz += az * dt } }
+    if (!this.air) { const [gx, gz] = slope(h, this.x, this.z), ax = -GR * gx, az = -GR * gz, sp = this.sp, late = 1 + Math.max(0, this.t - 9) * .5, f = (gr[0] + gr[1] * sp) * late, pull = Math.hypot(ax, az), belt = h.belt && this.z < h.belt.z0 && this.z > h.belt.z1; if (belt && Math.abs(this.vz) < h.belt.v) this.vz += (this.vz > 0 ? 1 : -1) * 3 * dt; if (!belt && sp < .035 && pull < gr[0] * late) { this.vx = this.vz = 0; this.stopT = (this.stopT || 0) + dt; if (this.stopT > .12) { this.st = "rest"; this.say("stop"); return } } else { this.stopT = 0; if (sp > 1e-5) { const d = Math.min(sp, f * dt); this.vx -= this.vx / sp * d; this.vz -= this.vz / sp * d } this.vx += ax * dt; this.vz += az * dt } }
     else this.vy -= G * dt;
     const [g0x, g0z] = this.air ? [0, 0] : slope(h, this.x, this.z), rise = g0x * this.vx + g0z * this.vz; let nx = this.x + this.vx * dt, nz = this.z + this.vz * dt; this.dist += Math.hypot(this.vx, this.vz) * dt;
     [nx, nz] = this.hits(nx, nz, T);
