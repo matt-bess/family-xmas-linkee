@@ -1,12 +1,12 @@
 /* tv.js: the TV's side of the side games. Who's playing, which game, the score, and everybody's points. It's in charge: phones only say
    what their owner did. The match is worked out in pickle.js (or smash.js) and drawn by court.js. */
-import { createCourt } from "./court.js?v=20261224-7";
-import { Match, LEVELS, HELP, HL, K, PRO, xpAfter } from "./pickle.js?v=20261224-7";
-import { Smash } from "./smash.js?v=20261224-7";
-import { smashView } from "./smashview.js?v=20261224-7";
-import { hostNet } from "./net.js?v=20261224-7";
-import { rankOf } from "./ranks.js?v=20261224-7";
-import { carolGame } from "./carolview.js?v=20261224-7";
+import { createCourt } from "./court.js?v=20261224-8";
+import { Match, LEVELS, HELP, HL, K, PRO, xpAfter } from "./pickle.js?v=20261224-8";
+import { Smash } from "./smash.js?v=20261224-8";
+import { smashView } from "./smashview.js?v=20261224-8";
+import { hostNet } from "./net.js?v=20261224-8";
+import { rankOf } from "./ranks.js?v=20261224-8";
+import { carolGame } from "./carolview.js?v=20261224-8";
 
 const COLS = ["#19b0e6", "#46ac4d", "#f04323", "#f2b63a"], LV = ["easy", "medium", "hard"], now = () => performance.now(), PI = Math.PI;
 const POSS = n => n + (/s$/i.test(n) ? "'" : "'s"), list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " & " + a[a.length - 1];
@@ -19,7 +19,7 @@ export async function startTV(X) {
   const el = (cls, html, ms) => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; hud.appendChild(d); if (ms) setTimeout(() => { d.classList.add("bye"); setTimeout(() => d.remove(), 450) }, ms); return d };
   /* two places to play: the court in the garden and the piano in the sitting room. Only one is open at a time, to keep the laptop cool */
   let C = null, P = null, K = null, swap = null; const common = () => ({ canvas: $("#cv"), root, people: X.people, dog: X.dog, v: X.BUILD, w: root.clientWidth || innerWidth, h: root.clientHeight || innerHeight, noMSAA: X.lite, sfx: (n, d) => snd.play(n, d) }), later = (ms, f) => (C || P) && (C || P).later(ms, f);
-  const openCourt = async () => { C = await createCourt({ ...common(), base: "gset/", tick: dt => { if (M) M.step(dt * ts); if (B) B.step(dt); if (ts < 1) ts = Math.min(1, ts + dt * 1.1) } }); V = smashView(C, X) }, openPiano = async () => { const { createPiano } = await import("./piano.js?v=20261224-7"); P = await createPiano({ ...common(), base: "pset/" }); K.P = P };
+  const openCourt = async () => { C = await createCourt({ ...common(), base: "gset/", tick: dt => { if (M) M.step(dt * ts); if (B) B.step(dt); if (ts < 1) ts = Math.min(1, ts + dt * 1.1) } }); V = smashView(C, X) }, openPiano = async () => { const { createPiano } = await import("./piano.js?v=20261224-8"); P = await createPiano({ ...common(), base: "pset/" }); K.P = P };
   function arena(k) { const at = P ? "piano" : "court"; if (swap) return swap.then(() => arena(k)); if (at === k) return null; root.classList.add("curt"); swap = (async () => { await new Promise(r => setTimeout(r, 420)); M = null; B = null; if (C) { V.stop(); C.dispose(); C = V = null } if (P) { K.stop(); P.dispose(); P = K.P = null } const cv = document.createElement("canvas"); cv.id = "cv"; $("#cv").replaceWith(cv); try { await (k === "piano" ? openPiano() : openCourt()) } catch (e) { console.error(e); if (k === "piano") { S.game = "single"; await openCourt(); el("say", "The piano wouldn't open. Refresh this page and try again", 5000) } } swap = null; root.classList.remove("curt") })(); return swap }
   await (S.game === "carol" ? null : openCourt());
   new ResizeObserver(() => { const s = C || P; if (s) s.size(root.clientWidth, root.clientHeight); K && K.P && K.place() }).observe(root);
@@ -106,9 +106,9 @@ export async function startTV(X) {
 
   /* a few buttons that show when the mouse moves */
   const bar = document.createElement("div"); bar.className = "tvb"; bar.innerHTML = `<button data-b="full">Full screen</button><button data-b="mute">Sound off</button><button data-b="role">Change screen</button><button data-b="link">Back to Linkee</button>`; root.appendChild(bar); let bt = 0; root.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !e.movementX && !e.movementY) return; root.classList.add("mv"); clearTimeout(bt); bt = setTimeout(() => root.classList.remove("mv"), 2600) });
-  bar.addEventListener("click", e => { const b = e.target.closest("[data-b]")?.dataset.b; if (b === "full") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}) } else if (b === "mute") { snd.mute = !snd.mute; if (snd.mute) snd.loop(null); e.target.textContent = snd.mute ? "Sound on" : "Sound off" } else if (b === "role") { LS.set("pk_role", null); location.hash = ""; location.reload() } else if (b === "link") X.embed ? home() : location.href = "./index.html" });
+  bar.addEventListener("click", e => { const b = e.target.closest("[data-b]")?.dataset.b; if (b === "full") { if (X.embed) X.embed({ lk: "full" }); else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}) } else if (b === "mute") { snd.mute = !snd.mute; if (snd.mute) snd.loop(null); e.target.textContent = snd.mute ? "Sound on" : "Sound off" } else if (b === "role") { LS.set("pk_role", null); location.hash = ""; location.reload() } else if (b === "link") { if (X.embed) home(); else { net.bye(); setTimeout(() => { location.href = "./index.html" }, 350) } } });
   /* opened from Linkee (the page this one's sitting on top of): go back when everybody's finished, or when Linkee wants the TV */
   function home() { net.bye(); X.embed({ lk: "back" }) }
   if (X.embed) { bar.querySelector("[data-b=role]").remove(); addEventListener("message", e => { if (e.source === parent && e.data && e.data.lk === "close") net.bye() }); setInterval(() => { if (S.pl.length) { had = true; idle0 = now() } else if (!S.moved && now() - idle0 > (had ? left ? 3000 : 60000 : 120000)) { idle0 = now() + 1e9; home() } }, 700) } document.addEventListener("fullscreenchange", () => { bar.firstChild.textContent = document.fullscreenElement ? "Leave full screen" : "Full screen" });
   root.addEventListener("click", e => { snd.unlock(); const s = e.target.closest(".sndp"); if (s) s.remove() }); addEventListener("keydown", () => snd.unlock()); snd.ready.then(() => { const s = $(".sndp"); if (s && snd.on) s.remove() });
-  lobby(); tell(); const api = { S, get C() { return C || P }, get P() { return P }, K, net, get M() { return M }, get B() { return B }, V, xp, hi, sides, lobby, match, smash, got, tell, ev, setTs(v) { ts = v } }; window.__tv = api; return api }
+  lobby(); tell(); if (X.embed) { const up = () => X.embed({ lk: "ready" }); swap ? swap.then(() => setTimeout(up, 500)) : setTimeout(up, 500); root.addEventListener("click", () => X.embed({ lk: "click" })); setInterval(() => { if (S.game !== X.told) { X.told = S.game; X.embed({ lk: "game", g: S.game }) } }, 1500) } const api = { S, get C() { return C || P }, get P() { return P }, K, net, get M() { return M }, get B() { return B }, V, xp, hi, sides, lobby, match, smash, got, tell, ev, setTs(v) { ts = v } }; window.__tv = api; return api }

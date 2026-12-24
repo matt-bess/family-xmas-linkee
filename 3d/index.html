@@ -1167,6 +1167,13 @@ body[data-v=join] header.top{display:none}body[data-v=join] #app{padding-top:cal
 /* the simple scoreboard's head to heads */
 #flatx{position:fixed;inset:0;z-index:18;display:grid;align-content:center;justify-items:center;gap:2.4vh;padding:4vh 5vw;text-align:center;background:radial-gradient(circle at 50% 35%,#5d2aa6f2,#07151cfa 75%);color:#fff;font-family:var(--disp);text-transform:uppercase}#flatx p{margin:0;font:600 3.2vh var(--disp);letter-spacing:.2em;color:#ffd76a}#flatx h2{margin:0;font:700 11vh/1 var(--disp)}.fxs{font:500 4.4vh/1.2 var(--disp);max-width:80vw}.fxq{font:700 8.4vh/1.12 var(--disp);max-width:88vw;text-wrap:balance}.fxa{font:500 4.4vh/1.2 var(--disp);color:#ffd76a}.fxp{display:flex;flex-wrap:wrap;justify-content:center;gap:3vw;margin-top:2vh;--f:15vh;--q:3.2vh}.fxp>div{display:grid;justify-items:center;gap:1vh;padding:2.4vh 2.6vw;border-radius:3vh;background:#ffffff14;box-shadow:inset 0 -.8vh 0 var(--c)}.fxp>div.on{background:#ffcb6238;box-shadow:inset 0 0 0 .5vh #ffcb62}.fxp b{font:700 4.6vh/1 var(--disp)}.fxp em{font:600 3vh/1.1 var(--disp);font-style:normal;color:#ffd76a;min-height:1.1em}
 #win.fin2 .btns{position:sticky;bottom:-30px;z-index:3;justify-content:center;padding:16px 0 calc(16px + env(safe-area-inset-bottom));background:radial-gradient(closest-side,#2a1a05 60%,#2a1a0500)}
+/* the side games: a row of three on phones, and the page that opens over the living room on the TV */
+.sgr{max-width:460px;margin:2px auto 14px}.sgr h3{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;font:700 19px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;color:#ffd98a}.sgr h3 small{font:400 14px/1 var(--text);text-transform:none;letter-spacing:0;color:#fff;opacity:.8}.sgr>div{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.sgr button{display:grid;justify-items:center;gap:2px;min-width:0;padding:9px 4px 11px;border:0;border-radius:16px;background:linear-gradient(#1d6d93,#114a67);color:#fff;box-shadow:inset 0 1px 0 #ffffff55,0 5px 0 #0a2c3e,0 14px 22px -12px #000}.sgr button:nth-child(2){background:linear-gradient(#c23a1d,#8d2210);box-shadow:inset 0 1px 0 #ffffff55,0 5px 0 #511107,0 14px 22px -12px #000}.sgr button:nth-child(3){background:linear-gradient(#2d8a43,#1b5f2c);box-shadow:inset 0 1px 0 #ffffff55,0 5px 0 #0d3517,0 14px 22px -12px #000}.sgr button:active{transform:translateY(3px)}.sgr img{height:56px;width:auto;display:block}.sgr b{font:700 17px/1.05 var(--disp);text-transform:uppercase;text-shadow:0 1px 0 #0006}.sgr span{font:400 12px/1.2 var(--text);opacity:.9;padding:0 2px}.sgr button.now{outline:3px solid #ffd76a;outline-offset:2px}
+#sgw{position:fixed;inset:0;z-index:66;display:grid;place-items:center;padding:16px;background:#050d12d9;animation:sgin .2s}@keyframes sgin{from{opacity:0}}.sgw{width:min(92vw,420px);text-align:center}.sgw h2{margin:4px 0 0;color:#ffd98a}.sgw>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin:16px 0 10px;--f:74px}.sgw button:not(.linkb){border:0;border-radius:16px;background:#ffffff14;color:#fff;padding:10px 4px 11px;display:grid;justify-items:center;gap:6px}.sgw b{font:600 18px/1 var(--disp)}
+#tvg{position:fixed;inset:0;width:100%;height:100%;border:0;background:#07151c;z-index:70;opacity:0}#tvg.on{opacity:1}
+#sgc{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#17506e,#07151c 72%);opacity:0;transition:opacity .38s;pointer-events:none}#sgc.on{opacity:1;pointer-events:auto}#sgc>div{text-align:center;color:#fff}#sgc img{height:min(20vh,24vw);width:auto;margin:0 1.4vw;animation:sgb 1s ease-in-out infinite alternate}#sgc img:nth-child(2){animation-delay:-.5s}#sgc img:nth-child(3){animation-delay:-.25s}@keyframes sgb{to{transform:translateY(-12%) rotate(4deg)}}#sgc h1{margin:.3em 0 0;font:700 min(14vw,13vh)/1 var(--disp);text-transform:uppercase;color:#ffd76a;text-shadow:0 .05em 0 #5a3206}#sgc p{margin:.5em 0 0;font:600 min(5.4vw,4vh)/1.2 var(--disp)}
+.choice.side{--c:#19b0e6;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;text-decoration:none}.choice.side i{display:flex;gap:2px}.choice.side i img{height:40px;width:auto}
+@media (prefers-reduced-motion:reduce){#sgc img{animation:none}}
 </style>
 </head><body>
 <div id="sky" aria-hidden="true"><div class="snow"><b style="--x:45.2%;--s:4.2px;--o:0.86;--d:7.3s;--dl:-5.1s;--dx:7px"></b><b style="--x:19.0%;--s:5.2px;--o:0.64;--d:8.1s;--dl:-1.9s;--dx:-2px"></b><b style="--x:30.3%;--s:2.4px;--o:0.80;--d:8.5s;--dl:-0.4s;--dx:-5px"></b><b style="--x:96.5%;--s:4.6px;--o:0.71;--d:5.8s;--dl:-0.2s;--dx:3px"></b><b style="--x:6.3%;--s:2.1px;--o:0.84;--d:8.0s;--dl:-7.8s;--dx:-10px"></b><b style="--x:44.1%;--s:5.4px;--o:0.66;--d:8.2s;--dl:-5.0s;--dx:12px"></b><b style="--x:8.5%;--s:4.6px;--o:0.60;--d:7.8s;--dl:-9.3s;--dx:-25px"></b><b style="--x:70.8%;--s:3.3px;--o:0.51;--d:6.4s;--dl:-0.7s;--dx:19px"></b><b style="--x:10.8%;--s:2.4px;--o:0.55;--d:5.3s;--dl:-0.2s;--dx:13px"></b><b style="--x:0.1%;--s:2.8px;--o:0.86;--d:7.3s;--dl:-9.8s;--dx:-5px"></b><b style="--x:42.0%;--s:4.3px;--o:0.50;--d:8.4s;--dl:-3.4s;--dx:-11px"></b><b style="--x:33.3%;--s:5.9px;--o:0.78;--d:5.6s;--dl:-2.5s;--dx:-24px"></b><b style="--x:1.1%;--s:3.9px;--o:0.64;--d:8.4s;--dl:-1.9s;--dx:2px"></b><b style="--x:19.1%;--s:4.9px;--o:0.47;--d:8.2s;--dl:-1.2s;--dx:-4px"></b><b style="--x:99.0%;--s:2.0px;--o:0.83;--d:9.9s;--dl:-5.9s;--dx:26px"></b><b style="--x:2.0%;--s:2.7px;--o:0.90;--d:8.0s;--dl:-5.8s;--dx:-28px"></b></div></div>
@@ -1196,7 +1203,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-12";
+const BUILD="20261224-13";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -1513,7 +1520,7 @@ function bootFail(h){app.innerHTML=`<section class="panel pick"><h2>Can't open t
 })();
 function start(){
   if(started)return;started=true;gate=false;
-  gRef=db.doc("game/state");loadOwn();loadPeople();
+  gRef=db.doc("game/state");loadOwn();loadPeople();sgSub();
   const timer=setTimeout(()=>{if(!gReady)note("Still connecting. Check this phone's signal.")},10000);
   listen(gRef,s=>{
     if(!s.metadata.fromCache){gReady=true;clearTimeout(timer);note("")}
@@ -1767,7 +1774,8 @@ Object.assign(VIEWS,{
     ${me?`<button class="choice" data-act="role" data-v="team" style="--c:${tcol(me)}"><b>Back to ${esc(clip(me.name))}</b><span>Your team on this phone</span><img class="art" src="ui/buzz-${me.col|0}-on.webp" alt=""></button>
     <button class="choice low" data-act="newteam" style="--c:#f04323"><b>A different team</b><span>Leave ${esc(clip(me.name))}, then start or join another</span></button>`:`<button class="choice" data-act="role" data-v="team" style="--c:#f04323"><b>Play as a team</b><span>Your buzzer, your answers, and things to throw</span><img class="art" src="ui/buzz-2-on.webp" alt=""></button>`}
     <button class="choice" data-act="role" data-v="board" style="--c:#19b0e6"><b>The TV</b><span>The big screen. Best on a laptop plugged into the telly</span><img class="art" src="ui/bauble-0.webp" alt="" style="width:92px;right:14px"></button>
-    <button class="choice" data-act="${canHost?"role":"qmsign"}" data-v="host" style="--c:#46ac4d"><b>Question master</b><span>${canHost?"Deal, reveal and judge":"Sign in with Google to run the game"}</span><img class="art" src="ui/t-pud.webp" alt="" style="width:96px;right:12px"></button></section>`,
+    <button class="choice" data-act="${canHost?"role":"qmsign"}" data-v="host" style="--c:#46ac4d"><b>Question master</b><span>${canHost?"Deal, reveal and judge":"Sign in with Google to run the game"}</span><img class="art" src="ui/t-pud.webp" alt="" style="width:96px;right:12px"></button>
+    <a class="choice low side" href="games.html"><i>${SGL.map(x=>`<img src="ui/g-${x[3]}.webp" alt="">`).join("")}</i><div><b>Side games</b><span>Pickleball, Bauble Smash and carols</span></div></a></section>`,
   gate:()=>`<section class="pick"><p class="herot">Family Xmas</p><div class="hero">${signHTML({L:1,I:1,N:1,K:1,E1:1,E2:1})}</div><div class="panel"><h2>Family code, please</h2><form id="gatef" autocomplete="off"><label for="gcode" style="margin:10px 0 12px;text-transform:none;font:400 16px/1.45 var(--text)">Type the code the question master gave you. You only need to do this once on each phone.</label>
     <input id="gcode" maxlength="24" placeholder="Family code" required autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.1em">
     <button class="btn red" style="width:100%;margin-top:16px;min-height:60px;font-size:25px">Let me in</button></form>
@@ -1776,7 +1784,7 @@ Object.assign(VIEWS,{
   team:()=>`<div class="tm"><div class="thead"><span id="tfaces"></span><div class="nm">${esc(me?.name)}</div>${FSOK?`<button class="linkb" id="fsb" data-act="tvfull">Full screen</button>`:""}<button class="linkb" data-act="change">Change</button></div>
     <nav class="tabs">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-tab="${k}">${l}${k==="cards"?`<span class="badge" id="wbadge" hidden></span>`:""}</button>`).join("")}</nav>
     <div class="news" id="news"></div>
-    <div id="tplay"><button type="button" class="hap" id="hap" data-act="pad" hidden><img src="ui/m-face.webp" alt="" width="62" height="62"><div><b>Have a play</b><span>Dance, shout, call Marley over</span></div></button>${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck${dots}</p></div><div class="status" id="status"></div><div id="finbox"></div></div>
+    <div id="tplay"><button type="button" class="hap" id="hap" data-act="pad" hidden><img src="ui/m-face.webp" alt="" width="62" height="62"><div><b>Have a play</b><span>Dance, shout, call Marley over</span></div></button><div id="sgr"></div>${cardShell()}<div id="nextup" hidden><div class="ndeck" aria-hidden="true"><span></span><span></span><span></span></div><p>Shuffling the deck${dots}</p></div><div class="status" id="status"></div><div id="finbox"></div></div>
     <div id="tcards" hidden><section class="panel big1"><h3>Your sign</h3><div id="mine"></div></section>
       <section class="panel"><h3>Cards you've won <small id="wcount"></small></h3><div id="wonlist"></div></section>
       <section class="panel trade"><h3>Spare letters</h3><div id="trade"></div></section>
@@ -1789,7 +1797,7 @@ Object.assign(VIEWS,{
   board3:()=>`<div id="tv3" class="tv"><canvas id="gl"></canvas>${cardShell()}<div class="tick" id="tick"><div class="logo" aria-hidden="true">${SLOTS.map(s=>`<span style="--c:${COL[s]}">${s[0]}</span>`).join("")}</div><div class="news" id="news"></div><div id="sndbar"></div></div>
     <div id="mar" class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div><div class="qrs off" id="qrs"><b>Join in</b>${qrSVG()}</div><div class="tvm"><button data-act="tvfull">Full screen</button><button data-act="tvq" id="tvq">Picture: auto</button><button data-act="tvflat">Simple scoreboard</button><button data-act="change">Change screen</button></div><div class="tv3l" id="tv3l">Lighting the fire…</div></div>`,
   host:()=>`<div class="qm"><div class="news" id="news"></div><div class="qbar" id="qbar"></div>
-    <div class="qcols"><div><div class="cue" id="cue"></div><div id="finbox"></div></div>
+    <div class="qcols"><div><div class="cue" id="cue"></div><div id="finbox"></div><div id="sgrh"></div></div>
       <div><section class="panel qteams"><h3>Teams <button class="linkb" data-act="adj" id="adjb">Fix letters</button></h3><div id="board"></div></section>
         <section class="panel" style="margin-top:14px"><div id="hcard"></div><div id="hvtv" class="mute" style="margin-top:12px"></div><div id="hhvtv" class="mute" style="margin-top:10px"></div><div id="qmsw" style="margin-top:12px"></div><div class="tools"><button class="btn ghost small" data-act="start" data-arm="Tap again: wipes scores">New game</button><button class="btn ghost small" data-act="herep" id="herep">Sound here: off</button></div></section></div></div>
     <div class="qmore">
@@ -1881,7 +1889,7 @@ function draw(){
     if(key==="board")document.querySelector(".tv .tvgrid>section")?.classList.toggle("hasfin",!!fid)}
   showArm();
   fillPics();
-  if(vk==="board")fitTV();if(vk==="board3"){fit3();syncShow()}keepAwake();
+  if(vk==="board")fitTV();if(vk==="board3"){fit3();syncShow()}if(vk==="board"||vk==="board3")sgTick();keepAwake();
   updWin();
   updPicBtns();
   fxTick();
@@ -2110,7 +2118,7 @@ const SFXV={thunk:.5,bulb:.5,slap:.7,whoosh:.55,splat:.8,flip:.5,deal:.55,firewo
 const SFXR={bark:["bark","bark","bark2","woof"],step:["step","step2"],paw:["paw","paw2"]};
 function playSfx(n,o={}){loadSfx();const b=SFXB[n];if(!ac||ac.state!=="running"||!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=o.r||1;g.gain.value=(o.v??SFXV[n]??.8);s.connect(g).connect(ac.destination);if(o.loop)s.loop=true;s.start();return{s,g}}
 const PENTA=[1,1.122,1.26,1.498,1.682,2];
-function tvSfx(n,o={}){if(n==="beat"){beat(!!o.on);return}if(n==="partymus"){partyMus(!!o.on);return}try{const alt=SFXR[n],m=alt?alt[Math.random()*alt.length|0]:{bulbs:"bulb"}[n]||n,r=m==="bulb"?PENTA[(o.i|0)%6]:m==="thunk"||m==="ice"?1+(Math.random()-.5)*.16:m==="splat"||m==="whoosh"||m==="firework"||m==="bounce"?1+(Math.random()-.5)*.3:alt?.94+Math.random()*.12:1;if(playSfx(m,{r,v:o.v===undefined?undefined:(SFXV[m]??.8)*o.v}))return;const f={whoosh:"whoosh",splat:"splat",bang:"bang",crash:"crash",fanfare:"fanfare",roll:"roll",cheer:"cheer",pop:"pop",chime:"chime",dock:"chime",join:"bells",freeze:"fizzle",finale:"fanfare",fizzle:"fizzle",sparkle:"pop"}[m];if(f)fx(f)}catch(e){}}
+function tvSfx(n,o={}){if(SG.el)return;if(n==="beat"){beat(!!o.on);return}if(n==="partymus"){partyMus(!!o.on);return}try{const alt=SFXR[n],m=alt?alt[Math.random()*alt.length|0]:{bulbs:"bulb"}[n]||n,r=m==="bulb"?PENTA[(o.i|0)%6]:m==="thunk"||m==="ice"?1+(Math.random()-.5)*.16:m==="splat"||m==="whoosh"||m==="firework"||m==="bounce"?1+(Math.random()-.5)*.3:alt?.94+Math.random()*.12:1;if(playSfx(m,{r,v:o.v===undefined?undefined:(SFXV[m]??.8)*o.v}))return;const f={whoosh:"whoosh",splat:"splat",bang:"bang",crash:"crash",fanfare:"fanfare",roll:"roll",cheer:"cheer",pop:"pop",chime:"chime",dock:"chime",join:"bells",freeze:"fizzle",finale:"fanfare",fizzle:"fizzle",sparkle:"pop"}[m];if(f)fx(f)}catch(e){}}
 /* a quiet ticking heartbeat while somebody's answering */
 function tension(on){clearTimeout(tenseT);if(tenseSrc){try{const x=tenseSrc,t=ac.currentTime;x.g.gain.setTargetAtTime(0,t,.12);setTimeout(()=>{try{x.s.stop()}catch(e){}},600)}catch(e){}tenseSrc=null}if(on)tenseT=setTimeout(()=>{if(G?.buzzer&&live()&&musOn<0)tenseSrc=playSfx("tense",{loop:true,v:.34})||null},2300)}
 /* a heartbeat under "Wait for it…" in quick draw */
@@ -2121,7 +2129,7 @@ const PTYM=["party"];let ptySrc=null,ptyT=0,ptyN=null;function partyMus(on){clea
 /* the fire, crackling away quietly all the time: one long recording, each go fading into the next so there's never a gap. Quieter
    during a question, and silent while a music clip or a voice is playing */
 const amb={cur:null,vol:0,t:0};
-function ambientStep(){const b=SFXB.fire,on=built==="board3"&&window.SHOW&&ac&&ac.state==="running"&&!document.hidden&&!calmSnd();loadSfx();
+function ambientStep(){const b=SFXB.fire,on=built==="board3"&&window.SHOW&&ac&&ac.state==="running"&&!document.hidden&&!calmSnd()&&!SG.el;loadSfx();
   const want=!on||!b?0:musOn>=0?0:G&&live()?G.buzzer?.03:.08:!G||G.phase==="lobby"||G.phase==="over"?.24:.13;
   if(want>0&&b&&(!amb.cur||ac.currentTime>amb.cur.end-1.6)){const s=ac.createBufferSource(),f=ac.createGain();s.buffer=b;if(!amb.g){amb.g=ac.createGain();amb.g.gain.value=0;amb.g.connect(ac.destination)}s.connect(f).connect(amb.g);const t=ac.currentTime,d=b.duration;f.gain.setValueAtTime(0,t);f.gain.linearRampToValueAtTime(1,t+1.4);f.gain.setValueAtTime(1,t+d-1.5);f.gain.linearRampToValueAtTime(0,t+d-.05);s.start();amb.cur={s,end:t+d}}
   if(amb.g&&amb.vol!==want){amb.vol=want;amb.g.gain.setTargetAtTime(want,ac.currentTime,.5)}}
@@ -2337,7 +2345,7 @@ function updTeam(){
   if($("#bcap").dataset.h!==cap){$("#bcap").innerHTML=cap;$("#bcap").dataset.h=cap}
   const st=lv&&out?"ice":lv&&(mine||sent||qp>=0)?"held":b.disabled?"idle":"live";if(w.dataset.s!==st){w.dataset.s=st;w.classList.remove("ice","held","idle","live");w.classList.add(st)}
   const bl=mine?"You're up!":qp>=0&&lv?ord(qp+2)+" in line":"LINKEE!";if(b.textContent!==bl)b.textContent=bl;
-  youUp(mine);hhPhone();stPhone();padTick();noteSub();showNew();iceTick(out&&lv&&tab==="play");
+  youUp(mine);hhPhone();stPhone();padTick();sgDraw();noteSub();showNew();iceTick(out&&lv&&tab==="play");
   const won=(t?.won||[]).slice().reverse(),wb=$("#wbadge");
   wb.hidden=!won.length;wb.textContent=won.length;
   const mh=teamOf(me.id)?rowHTML(me.id,{bare:true}):`<p class="mute">Your letters appear once the question master adds you to the game.</p>`;if($("#mine").dataset.h!==mh){$("#mine").innerHTML=mh;$("#mine").dataset.h=mh}
@@ -2390,6 +2398,7 @@ function updHost(){
   const q=G?.phase==="q"?(G.cr?"Cracker card! ":"")+(!G.shown?"The card's flipped and blank. Reveal question 1 when you're ready.":G.clue?"The clue's out. Wait for a LINKEE, or bin the card.":G.shown===4?"All four are up. Reveal the clue if they're stuck.":G.kind==="music"?"Clip "+G.shown+" is playing on the TV.":G.kind==="picture"?"Picture "+G.shown+" is up.":"Question "+G.shown+" is up. Read it out."):"";
   const bz=G?.buzzer&&G.teams[G.buzzer]&&live()?G.teams[G.buzzer]:null,c=G?.cardId&&G.phase!=="lobby"?cards[G.cardId]:null;
   $("#hstat").textContent=!gReady?"Connecting…":!G?"No game running. Start one, then each team joins.":G.phase==="lobby"?`${nT} team${nT===1?"":"s"} in · ${nC} cards in the box`:G.phase==="back"?"Face down on the TV, playing for "+lname(G.letter)+". Flip it when you're ready."+(G.cr?" It's a cracker card: the winner gets the letter twice.":""):q||statusText();
+  if(sgOn()&&!bz)$("#hstat").textContent=sgFree()?"Side games are on the TV. Deal to go back.":"Side games are on the TV. Carry on to go back.";
   $("#hstat").hidden=!!bz;const hq=bz?null:hhHost()||stHost();if(hq){$("#hstat").textContent=hq.hstat;if(!hhT)hhTick(200)}
   const K=(k)=>`<kbd>${k}</kbd>`;let b="";
   if(gReady&&!bz){if(!G)b=B("start","Start a new game");else switch(G.phase){
@@ -2424,7 +2433,7 @@ function updHost(){
     if(hm.dataset.h!==hh){hm.innerHTML=hh;hm.dataset.h=hh}}
   $("#herep").textContent=hostPlay?"Sound here: on":"Sound here: off";
   const vt=G?.vtv!==false,vh=G?`LINKEE voices play on <button class="chip ${vt?"on":""}" data-act="vtv" data-v="1">the TV</button> <button class="chip ${vt?"":"on"}" data-act="vtv" data-v="0">team phones</button>`:"";
-  const hv=G?`Surprises between cards <button class="chip ${G.hh!==false?"on":""}" data-act="hhset" data-v="1">now and then</button> <button class="chip ${G.hh===false?"on":""}" data-act="hhset" data-v="0">only when I say</button><br>Phones can play about between cards <button class="chip ${G.nopad!==true?"on":""}" data-act="padset" data-v="1">yes</button> <button class="chip ${G.nopad===true?"on":""}" data-act="padset" data-v="0">no</button><br>Play one now ${Object.entries(HHG).map(([k,g])=>`<button class="chip" data-act="duel" data-v="${k}" ${hhCan()&&!(G.duel&&!G.duel.given)&&!(G.steal&&!G.steal.given)?"":"disabled"}>${esc(g.n)}</button>`).join(" ")} <button class="chip" data-act="steal" ${stCan()?"":"disabled"}>Marley steals a letter</button>${hhWhy()}`:"";if($("#hhvtv").dataset.h!==hv){$("#hhvtv").innerHTML=hv;$("#hhvtv").dataset.h=hv}if($("#hvtv").dataset.h!==vh){$("#hvtv").innerHTML=vh;$("#hvtv").dataset.h=vh}
+  sgDraw();const hv=G?`${sgSwitch()}Surprises between cards <button class="chip ${G.hh!==false?"on":""}" data-act="hhset" data-v="1">now and then</button> <button class="chip ${G.hh===false?"on":""}" data-act="hhset" data-v="0">only when I say</button><br>Phones can play about between cards <button class="chip ${G.nopad!==true?"on":""}" data-act="padset" data-v="1">yes</button> <button class="chip ${G.nopad===true?"on":""}" data-act="padset" data-v="0">no</button><br>Play one now ${Object.entries(HHG).map(([k,g])=>`<button class="chip" data-act="duel" data-v="${k}" ${hhCan()&&!(G.duel&&!G.duel.given)&&!(G.steal&&!G.steal.given)?"":"disabled"}>${esc(g.n)}</button>`).join(" ")} <button class="chip" data-act="steal" ${stCan()?"":"disabled"}>Marley steals a letter</button>${hhWhy()}`:"";if($("#hhvtv").dataset.h!==hv){$("#hhvtv").innerHTML=hv;$("#hhvtv").dataset.h=hv}if($("#hvtv").dataset.h!==vh){$("#hvtv").innerHTML=vh;$("#hvtv").dataset.h=vh}
   $("#adjb").textContent=adjust?"Done fixing":"Fix letters";
   $("#tcount").textContent=nT?"("+nT+")":"";
   const thh=nT?Object.entries(G.teams).map(([id,t])=>`<div class="citem"><div style="display:flex;align-items:center;gap:10px;--f:36px">${faces(id)}${esc(t.name)}</div><button class="linkb" data-act="rm" data-v="${id}" data-arm="Tap again to remove">Remove</button></div>`).join(""):`<p class="mute">Nobody's joined yet.</p>`;if($("#hteams").dataset.h!==thh){$("#hteams").innerHTML=thh;$("#hteams").dataset.h=thh}
@@ -2960,7 +2969,7 @@ function edDraw(act){const P=KIT.P,a=ED.av;$("#edt").innerHTML=EDT.map(([k,n])=>
 function edClose(){$("#ed")?.remove();document.body.classList.remove("editing");ED=null;castStop();const f=$("#joinf");if(f)f.dataset.sig="";draw()}
 
 /* buttons that belong to all this. Returns true when it's dealt with */
-function castClick(a,v){if(padClick(a,v)||recClick(a,v)||qsClick(a,v)||dkClick(a,v))return true;switch(a){
+function castClick(a,v){if(padClick(a,v)||sideClick(a,v)||recClick(a,v)||qsClick(a,v)||dkClick(a,v))return true;switch(a){
   case"jmate":joinMate(v);return true;case"hhtake":hhl.take=hhD()?.id;hhk="";hhPhone();return true;
   case"newteam":newTeam();return true;
   case"jback":if(jstep)jgoto(jstep-1);else{role=null;LS.set("lk_role",null);jsel.clear();castStop();draw()}return true;
@@ -3072,6 +3081,52 @@ async function dkSave(id){const f=$("#cedit"),k=cards[id],m=$("#cemsg");if(!f||!
   try{await db.doc("cards/"+id).update(u);cards[id]={...k,...u};DKL.ed=null;lastCl="";draw();toast("Saved: "+u.link)}catch(e){m.textContent="That didn't save. Try again."}}
 function dkClick(a,v){switch(a){case"cfilt":DKL.f=v;document.querySelectorAll(".cfind .chip").forEach(b=>b.classList.toggle("on",b.dataset.v===v));lastCl="";draw();return true;
   case"cedit":DKL.ed=v;openCards.add(v);lastCl="";draw();$("#cedit")?.scrollIntoView({block:"nearest"});return true;case"cecancel":DKL.ed=null;lastCl="";draw();return true;case"cesave":dkSave(v);return true}return false}
+
+/* ---------- the side games, from inside Linkee ----------
+   Pickleball, Bauble Smash and the carols have a page of their own (games.html). A phone can go there from the waiting room, or once a game's
+   been won. The TV opens the same page on top of the living room by itself, and comes back when everybody's finished or a card's dealt.
+   voices/z_tv {show: "games" or "linkee", g, at, tv} says what the TV's showing, or what somebody's asked it to show. */
+const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Carols","Round the piano","carol"]];
+const SG={d:null,first:true,ask:null,el:null,key:"",seen:0,t:0,hb:0,sub:false,g:"single"};
+const sgFree=()=>!G||G.phase==="lobby"||G.phase==="over",sgOn=()=>SG.d?.show==="games"&&Math.abs(Date.now()-SG.d.at)<200000;
+/* anything the question master does to a game that's under way brings Linkee back */
+const sgKey=()=>sgFree()?"free":[G.deal,G.phase,G.shown|0,G.clue?1:0,G.buzzer||"",G.duel?.id||"",G.steal?.id||""].join();
+const sgPut=o=>db.doc("voices/z_tv").set({...o,at:SG.seen=Date.now()}).catch(()=>{});
+function sgSub(){if(SG.sub||!db)return;SG.sub=true;listen(db.doc("voices/z_tv"),s=>{const d=s.exists?s.data():null,first=SG.first;SG.first=false;SG.d=d;if(role==="board"&&d&&d.at!==SG.seen)SG.ask={d,first};draw()})}
+
+/* ----- the TV ----- */
+function sgTick(){if(role!=="board"){if(SG.el)sgShut(false);return}
+  if(SG.ask&&(gReady||window.DEMO)){const{d,first}=SG.ask;SG.ask=null;SG.seen=d.at;if(d.show!=="games")sgShut(true);else if(!SG.el&&!(first&&Math.abs(Date.now()-d.at)>150000)&&(sgFree()||d.force))sgOpen(d.g)}
+  if(SG.el&&SG.key!==sgKey())sgShut(true)}
+const sgCurtain=t=>{let o=$("#sgc");if(!o){o=document.createElement("div");o.id="sgc";document.body.appendChild(o);void o.offsetWidth}o.innerHTML=`<div>${SGL.map(x=>`<img src="ui/g-${x[3]}.webp" alt="">`).join("")}<h1>${t}</h1></div>`;o.className="on";return o};
+function sgOpen(g){g=SGL.some(x=>x[0]===g)||g==="double"?g:"single";SG.g=g;SG.key=sgKey();sgCurtain("Side games");
+  const f=document.createElement("iframe");f.id="tvg";f.allow="autoplay; fullscreen; screen-wake-lock";f.title="Side games";if(window.DEMO){window.__hub=parent.__hub;f.name=window.name+"g"}SG.el=f;document.body.classList.add("sgon");
+  /* the living room stops being drawn once it's covered up, and its music and fire stop too */
+  setTimeout(()=>{if(SG.el!==f)return;f.src="games.html?in=1&g="+g+"#tv";document.body.appendChild(f);try{SHOW?.pause?.(true);partyMus(false);beat(false)}catch(e){}},420);
+  clearTimeout(SG.t);SG.t=setTimeout(()=>{if(SG.el===f&&!f.classList.contains("on")){sgShut(true);toast("The side games wouldn't open. Refresh this page and try again.",1)}},45000);
+  clearInterval(SG.hb);SG.hb=setInterval(()=>sgPut({show:"games",g:SG.g,tv:1}),60000);sgPut({show:"games",g,tv:1})}
+function sgShut(say){const f=SG.el;if(!f)return;SG.el=null;clearInterval(SG.hb);clearTimeout(SG.t);sgCurtain("Back to Linkee");try{f.contentWindow?.postMessage({lk:"close"},location.origin)}catch(e){}if(say)sgPut({show:"linkee",tv:1});
+  setTimeout(()=>{f.remove();document.body.classList.remove("sgon");try{SHOW?.pause?.(false)}catch(e){}draw();setTimeout(()=>{const o=$("#sgc");if(o&&!SG.el){o.classList.remove("on");setTimeout(()=>{if(!SG.el)o.remove()},500)}},260)},700)}
+addEventListener("message",e=>{const f=SG.el;if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const k=e.data?.lk;
+  if(k==="ready"){f.classList.add("on");setTimeout(()=>{if(SG.el===f){const o=$("#sgc");if(o){o.classList.remove("on");setTimeout(()=>{if(SG.el===f&&!o.classList.contains("on"))o.remove()},500)}}},200)}
+  else if(k==="back")sgShut(true);else if(k==="game")SG.g=e.data.g;else if(k==="click")unlockSound();
+  else if(k==="full")try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){}});
+
+/* ----- phones ----- */
+function sgRow(){if(!sgFree()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn(),g=on&&SG.d.g==="double"?"single":SG.d?.g;
+  return`<section class="sgr${on?" on":""}"><h3>${on?"On the TV now":"Side games"} <small>${on?"tap to join in":role==="host"?"to play on this phone":"while you wait"}</small></h3><div>${SGL.map(([k,n,s,i])=>`<button type="button" data-act="sggo" data-v="${k}" class="${on&&k===g?"now":""}"><img src="ui/g-${i}.webp" alt=""><b>${n}</b><span>${s}</span></button>`).join("")}</div></section>`}
+function sgDraw(){for(const q of["#sgr","#sgrh"]){const e=$(q);if(!e)continue;const h=sgRow();if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}sgTick()}
+/* who's going? With several people on the phone, ask; otherwise it's whoever's holding it */
+function sgGo(g){if(!SGL.some(x=>x[0]===g))return;const P=role==="host"?[qmId()].filter(Boolean):padPeople();if(P.length<2){sgLeave(g,P[0]);return}
+  $("#sgw")?.remove();const d=document.createElement("div");d.id="sgw";d.innerHTML=`<div class="panel sgw"><h2>Who's playing?</h2><div>${P.map(i=>`<button type="button" data-act="sgme" data-v="${esc(g+":"+i)}">${faceOf(PPL[i],tcol(me))}<b>${esc(PPL[i].name)}</b></button>`).join("")}</div><button type="button" class="linkb" data-act="sgx">Not now</button></div>`;document.body.appendChild(d);fx("pop")}
+async function sgLeave(g,id){if(SG.off)return;SG.off=true;const p=id&&PPL[id],n=SGL.find(x=>x[0]===g);if(p?.av)LS.set("pk_me",{...LS.get("pk_me",{}),id,name:p.name,av:p.av});LS.set("pk_role","play");$("#sgw")?.remove();fx("whoosh");
+  const o=document.createElement("div");o.id="sgc";o.innerHTML=`<div><img src="ui/g-${n[3]}.webp" alt=""><h1>${n[1]}</h1><p>Look at the TV…</p></div>`;document.body.appendChild(o);void o.offsetWidth;o.className="on";
+  if(!sgOn())await Promise.race([sgPut({show:"games",g}),new Promise(r=>setTimeout(r,1200))]);setTimeout(()=>{location.href="games.html?g="+g+"#play"},280)}
+addEventListener("pageshow",e=>{if(e.persisted&&SG.off)location.reload()});
+/* the question master can put either one on the TV whenever he likes */
+const sgSwitch=()=>`On the TV <button class="chip ${sgOn()?"":"on"}" data-act="sgtv" data-v="linkee">Linkee</button> <button class="chip ${sgOn()?"on":""}" data-act="sgtv" data-v="games">Side games</button><br>`;
+function sideClick(a,v){switch(a){case"sggo":sgGo(v);return true;case"sgme":{const i=v.indexOf(":");sgLeave(v.slice(0,i),v.slice(i+1));return true}case"sgx":$("#sgw")?.remove();return true;
+  case"sgtv":sgPut(v==="games"?{show:"games",g:SG.d?.g||"single",force:1}:{show:"linkee"});SG.d={show:v,g:SG.d?.g||"single",at:Date.now()};draw();return true}return false}
 
 function tradeHTML(){
   const t=me&&G?.teams?.[me.id];

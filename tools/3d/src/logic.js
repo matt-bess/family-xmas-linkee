@@ -16,7 +16,7 @@ function updTeam(){
   if($("#bcap").dataset.h!==cap){$("#bcap").innerHTML=cap;$("#bcap").dataset.h=cap}
   const st=lv&&out?"ice":lv&&(mine||sent||qp>=0)?"held":b.disabled?"idle":"live";if(w.dataset.s!==st){w.dataset.s=st;w.classList.remove("ice","held","idle","live");w.classList.add(st)}
   const bl=mine?"You're up!":qp>=0&&lv?ord(qp+2)+" in line":"LINKEE!";if(b.textContent!==bl)b.textContent=bl;
-  youUp(mine);hhPhone();stPhone();padTick();noteSub();showNew();iceTick(out&&lv&&tab==="play");
+  youUp(mine);hhPhone();stPhone();padTick();sgDraw();noteSub();showNew();iceTick(out&&lv&&tab==="play");
   const won=(t?.won||[]).slice().reverse(),wb=$("#wbadge");
   wb.hidden=!won.length;wb.textContent=won.length;
   const mh=teamOf(me.id)?rowHTML(me.id,{bare:true}):`<p class="mute">Your letters appear once the question master adds you to the game.</p>`;if($("#mine").dataset.h!==mh){$("#mine").innerHTML=mh;$("#mine").dataset.h=mh}
@@ -69,6 +69,7 @@ function updHost(){
   const q=G?.phase==="q"?(G.cr?"Cracker card! ":"")+(!G.shown?"The card's flipped and blank. Reveal question 1 when you're ready.":G.clue?"The clue's out. Wait for a LINKEE, or bin the card.":G.shown===4?"All four are up. Reveal the clue if they're stuck.":G.kind==="music"?"Clip "+G.shown+" is playing on the TV.":G.kind==="picture"?"Picture "+G.shown+" is up.":"Question "+G.shown+" is up. Read it out."):"";
   const bz=G?.buzzer&&G.teams[G.buzzer]&&live()?G.teams[G.buzzer]:null,c=G?.cardId&&G.phase!=="lobby"?cards[G.cardId]:null;
   $("#hstat").textContent=!gReady?"Connecting…":!G?"No game running. Start one, then each team joins.":G.phase==="lobby"?`${nT} team${nT===1?"":"s"} in · ${nC} cards in the box`:G.phase==="back"?"Face down on the TV, playing for "+lname(G.letter)+". Flip it when you're ready."+(G.cr?" It's a cracker card: the winner gets the letter twice.":""):q||statusText();
+  if(sgOn()&&!bz)$("#hstat").textContent=sgFree()?"Side games are on the TV. Deal to go back.":"Side games are on the TV. Carry on to go back.";
   $("#hstat").hidden=!!bz;const hq=bz?null:hhHost()||stHost();if(hq){$("#hstat").textContent=hq.hstat;if(!hhT)hhTick(200)}
   const K=(k)=>`<kbd>${k}</kbd>`;let b="";
   if(gReady&&!bz){if(!G)b=B("start","Start a new game");else switch(G.phase){
@@ -103,7 +104,7 @@ function updHost(){
     if(hm.dataset.h!==hh){hm.innerHTML=hh;hm.dataset.h=hh}}
   $("#herep").textContent=hostPlay?"Sound here: on":"Sound here: off";
   const vt=G?.vtv!==false,vh=G?`LINKEE voices play on <button class="chip ${vt?"on":""}" data-act="vtv" data-v="1">the TV</button> <button class="chip ${vt?"":"on"}" data-act="vtv" data-v="0">team phones</button>`:"";
-  const hv=G?`Surprises between cards <button class="chip ${G.hh!==false?"on":""}" data-act="hhset" data-v="1">now and then</button> <button class="chip ${G.hh===false?"on":""}" data-act="hhset" data-v="0">only when I say</button><br>Phones can play about between cards <button class="chip ${G.nopad!==true?"on":""}" data-act="padset" data-v="1">yes</button> <button class="chip ${G.nopad===true?"on":""}" data-act="padset" data-v="0">no</button><br>Play one now ${Object.entries(HHG).map(([k,g])=>`<button class="chip" data-act="duel" data-v="${k}" ${hhCan()&&!(G.duel&&!G.duel.given)&&!(G.steal&&!G.steal.given)?"":"disabled"}>${esc(g.n)}</button>`).join(" ")} <button class="chip" data-act="steal" ${stCan()?"":"disabled"}>Marley steals a letter</button>${hhWhy()}`:"";if($("#hhvtv").dataset.h!==hv){$("#hhvtv").innerHTML=hv;$("#hhvtv").dataset.h=hv}if($("#hvtv").dataset.h!==vh){$("#hvtv").innerHTML=vh;$("#hvtv").dataset.h=vh}
+  sgDraw();const hv=G?`${sgSwitch()}Surprises between cards <button class="chip ${G.hh!==false?"on":""}" data-act="hhset" data-v="1">now and then</button> <button class="chip ${G.hh===false?"on":""}" data-act="hhset" data-v="0">only when I say</button><br>Phones can play about between cards <button class="chip ${G.nopad!==true?"on":""}" data-act="padset" data-v="1">yes</button> <button class="chip ${G.nopad===true?"on":""}" data-act="padset" data-v="0">no</button><br>Play one now ${Object.entries(HHG).map(([k,g])=>`<button class="chip" data-act="duel" data-v="${k}" ${hhCan()&&!(G.duel&&!G.duel.given)&&!(G.steal&&!G.steal.given)?"":"disabled"}>${esc(g.n)}</button>`).join(" ")} <button class="chip" data-act="steal" ${stCan()?"":"disabled"}>Marley steals a letter</button>${hhWhy()}`:"";if($("#hhvtv").dataset.h!==hv){$("#hhvtv").innerHTML=hv;$("#hhvtv").dataset.h=hv}if($("#hvtv").dataset.h!==vh){$("#hvtv").innerHTML=vh;$("#hvtv").dataset.h=vh}
   $("#adjb").textContent=adjust?"Done fixing":"Fix letters";
   $("#tcount").textContent=nT?"("+nT+")":"";
   const thh=nT?Object.entries(G.teams).map(([id,t])=>`<div class="citem"><div style="display:flex;align-items:center;gap:10px;--f:36px">${faces(id)}${esc(t.name)}</div><button class="linkb" data-act="rm" data-v="${id}" data-arm="Tap again to remove">Remove</button></div>`).join(""):`<p class="mute">Nobody's joined yet.</p>`;if($("#hteams").dataset.h!==thh){$("#hteams").innerHTML=thh;$("#hteams").dataset.h=thh}
