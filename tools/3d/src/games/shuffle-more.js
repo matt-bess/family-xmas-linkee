@@ -64,7 +64,7 @@ export class Last extends Game {
   aims(S) { const l = S.filter(on).map(p => p.y).sort((a, b) => a - b); return [[0, B.L - .26], [0, l.length ? Math.min(B.L - .22, l[0] + .22) : B.L - .32]] } }
 
 /* the computer, for any of them: pick somewhere to put it, or somebody to hit, try a few in its head, and throw the best of them as well as it can */
-export const LV = { easy: { n: 3, foe: .2, x: .080, p: .090, a: .012 }, medium: { n: 5, foe: .35, x: .060, p: .062, a: .008 }, hard: { n: 10, foe: .45, x: .036, p: .038, a: .005 } };
+export const LV = { easy: { n: 1, foe: .10, x: .100, p: .185, a: .014 }, medium: { n: 2, foe: .30, x: .075, p: .145, a: .009 }, hard: { n: 5, foe: .40, x: .050, p: .100, a: .006 } };
 export function ponder(G, level = "medium", rnd = Math.random) {
   const c = LV[level] || LV.medium, me = G.side, gs = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.0, copy = () => G.S.map(p => ({ ...p })), T = G.aims(G.S, me, rnd), foe = G.S.filter(p => on(p) && p.side !== me && p.y > YF); let best = null;
   for (let i = 0; i < c.n; i++) { const o = foe.length && rnd() < c.foe ? foe[Math.floor(rnd() * foe.length)] : null, t = T[Math.floor(rnd() * T.length)], s = rnd() < .6 ? 0 : rnd() * 1.6 - .8, x = clamp((o ? o.x + (rnd() - .5) * .04 : t[0] + (G.kind === "last" ? (rnd() - .5) * .3 : 0)) - s * .20, -XM, XM), p = o ? .58 + rnd() * .2 : pTo(t[1]) + (rnd() - .5) * .012, shot = { x, ang: 0, s, v: speed(p), p }, S = copy(); shoot(S, { ...shot, side: me, who: "?" }, false); const v = G.good(S, me) + rnd() * .15; if (!best || v > best.v0) best = { ...shot, v0: v } }
