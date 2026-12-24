@@ -101,7 +101,7 @@ export async function createShow(o) {
       c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(vec3(.0031308),c));
       c+=(h(vUv*vec2(1920.,1080.)+fract(uT)*61.)-.5)*.012;gl_FragColor=vec4(c,1.);}`, post);
   const RTs = { main: null, b: [] };
-  const mkRT = (w, h, ms, d) => new T.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: T.HalfFloatType, samples: ms, depthBuffer: d, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false });
+  const mkRT = (w, h, ms, d) => new T.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: T.HalfFloatType, samples: ms, depthBuffer: d, resolveDepthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false });
   function sizeRT() {
     const Q = QUAL[q.i], pr = prOf(q.i), w = Math.round(W * pr), h = Math.round(H * pr), ms = o.noMSAA ? 0 : Q.ms;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false); canvas.style.width = "100%"; canvas.style.height = "100%";

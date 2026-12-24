@@ -1,12 +1,12 @@
 /* tv.js: the TV's side of the side games. Who's playing, which game, the score, and everybody's points. It's in charge: phones only say
    what their owner did. The match is worked out in pickle.js (or smash.js) and drawn by court.js. */
-import { createCourt } from "./court.js?v=20261224-3";
-import { Match, LEVELS, HELP, HL, K, PRO, xpAfter } from "./pickle.js?v=20261224-3";
-import { Smash } from "./smash.js?v=20261224-3";
-import { smashView } from "./smashview.js?v=20261224-3";
-import { hostNet } from "./net.js?v=20261224-3";
-import { rankOf } from "./ranks.js?v=20261224-3";
-import { carolGame } from "./carolview.js?v=20261224-3";
+import { createCourt } from "./court.js?v=20261224-4";
+import { Match, LEVELS, HELP, HL, K, PRO, xpAfter } from "./pickle.js?v=20261224-4";
+import { Smash } from "./smash.js?v=20261224-4";
+import { smashView } from "./smashview.js?v=20261224-4";
+import { hostNet } from "./net.js?v=20261224-4";
+import { rankOf } from "./ranks.js?v=20261224-4";
+import { carolGame } from "./carolview.js?v=20261224-4";
 
 const COLS = ["#19b0e6", "#46ac4d", "#f04323", "#f2b63a"], LV = ["easy", "medium", "hard"], now = () => performance.now(), PI = Math.PI;
 const POSS = n => n + (/s$/i.test(n) ? "'" : "'s"), list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " & " + a[a.length - 1];
@@ -19,7 +19,7 @@ export async function startTV(X) {
   const el = (cls, html, ms) => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; hud.appendChild(d); if (ms) setTimeout(() => { d.classList.add("bye"); setTimeout(() => d.remove(), 450) }, ms); return d };
   /* two places to play: the court in the garden and the piano in the sitting room. Only one is open at a time, to keep the laptop cool */
   let C = null, P = null, K = null, swap = null; const common = () => ({ canvas: $("#cv"), root, people: X.people, dog: X.dog, v: X.BUILD, w: root.clientWidth || innerWidth, h: root.clientHeight || innerHeight, noMSAA: X.lite, sfx: (n, d) => snd.play(n, d) }), later = (ms, f) => (C || P) && (C || P).later(ms, f);
-  const openCourt = async () => { C = await createCourt({ ...common(), base: "gset/", tick: dt => { if (M) M.step(dt * ts); if (B) B.step(dt); if (ts < 1) ts = Math.min(1, ts + dt * 1.1) } }); V = smashView(C, X) }, openPiano = async () => { const { createPiano } = await import("./piano.js?v=20261224-3"); P = await createPiano({ ...common(), base: "pset/" }); K.P = P };
+  const openCourt = async () => { C = await createCourt({ ...common(), base: "gset/", tick: dt => { if (M) M.step(dt * ts); if (B) B.step(dt); if (ts < 1) ts = Math.min(1, ts + dt * 1.1) } }); V = smashView(C, X) }, openPiano = async () => { const { createPiano } = await import("./piano.js?v=20261224-4"); P = await createPiano({ ...common(), base: "pset/" }); K.P = P };
   function arena(k) { const at = P ? "piano" : "court"; if (swap) return swap.then(() => arena(k)); if (at === k) return null; root.classList.add("curt"); swap = (async () => { await new Promise(r => setTimeout(r, 420)); M = null; B = null; if (C) { V.stop(); C.dispose(); C = V = null } if (P) { K.stop(); P.dispose(); P = K.P = null } const cv = document.createElement("canvas"); cv.id = "cv"; $("#cv").replaceWith(cv); try { await (k === "piano" ? openPiano() : openCourt()) } catch (e) { console.error(e); if (k === "piano") { S.game = "single"; await openCourt(); el("say", "The piano wouldn't open. Refresh this page and try again", 5000) } } swap = null; root.classList.remove("curt") })(); return swap }
   await (S.game === "carol" ? null : openCourt());
   new ResizeObserver(() => { const s = C || P; if (s) s.size(root.clientWidth, root.clientHeight); K && K.P && K.place() }).observe(root);

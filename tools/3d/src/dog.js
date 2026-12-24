@@ -1,7 +1,8 @@
 /* dog.js: Marley. Sculpted from distance fields like the people, then covered in fur (thin layers of the same skin, each a little
    further out, with only the strands drawn) and hung on a skeleton. Poses are a few numbers each (how high the hips are, where the
    paws go); the legs work themselves out from the paws. He faces +z, his feet are at y = 0, and he's about 0.7 m tall with his head up. */
-export default function dog(T, K) {
+/* k: how coarse to sculpt him, and shells: how many layers of fur (1 and 10 on the scoreboard, where he comes up close) */
+export default function dog(T, K, { k: kd = 1, shells = 10 } = {}) {
   const { net, ell, cap, uni, spin, smax, cnv } = K, PI = Math.PI, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) };
   const rnd = (a, b) => a + Math.random() * (b - a), V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), both = f => [f(1), f(-1)];
 
@@ -36,15 +37,15 @@ export default function dog(T, K) {
     { f: headD, lo: [-.13, .43, .17], hi: [.13, .67, .52], h: .0100, skin: () => [[BI.head, 1]],
       col: (x, y, z) => { let c = mix(CHOC, DARK, smooth(.50, .47, y) * .5); c = mix(c, TAN, smooth(.36, .43, z) * .55); c = mix(c, DARK, smooth(.036, .016, Math.hypot(Math.abs(x) - .0445, y - .5555)) * smooth(.34, .38, z) * .8); return mix(c, GING, smooth(.60, .635, y) * .7) },
       fur: (x, y, z) => z > .36 ? .0030 : y > .60 ? .012 : .0065, flow: (x, y, z) => z > .33 ? [x * 4, .3, -1] : [x * 6, -.6, -.8] },
-    { f: jawD, lo: [-.05, .43, .30], hi: [.05, .52, .47], h: .0100, skin: () => [[BI.jaw, 1]], col: () => mix(CHOC, DARK, .45), fur: () => .004, flow: () => [0, -.4, -1] },
-    ...both(s => ({ f: earD(s), lo: [s > 0 ? .02 : -.20, .33, .18], hi: [s > 0 ? .20 : -.02, .65, .40], h: .0112, skin: along(["ea" + s, "eb" + s, "ec" + s], [.575, .50, .43]),
+    { thin: 1, f: jawD, lo: [-.05, .43, .30], hi: [.05, .52, .47], h: .0100, skin: () => [[BI.jaw, 1]], col: () => mix(CHOC, DARK, .45), fur: () => .004, flow: () => [0, -.4, -1] },
+    ...both(s => ({ thin: 1, f: earD(s), lo: [s > 0 ? .02 : -.20, .33, .18], hi: [s > 0 ? .20 : -.02, .65, .40], h: .0112, skin: along(["ea" + s, "eb" + s, "ec" + s], [.575, .50, .43]),
       col: (x, y, z) => { const g = smooth(.52, .40, y) * .75 + smooth(.57, .61, y) * .6 + .25 * Math.max(0, Math.sin(z * 210 + y * 40)); return mix(mix(CHOC, DARK, .10), GING, clamp(g)) }, fur: (x, y) => lerp(.017, .028, smooth(.55, .40, y)), flow: () => [0, -1, 0] })),
     { f: tuftD, lo: [-.11, .575, .19], hi: [.11, .69, .40], h: .0105, skin: () => [[BI.head, 1]], col: (x, y, z) => mix(GING, C("#bb8351"), smooth(.64, .68, y) * .6), fur: (x, y, z) => z > .345 ? .015 : .023, flow: (x, y, z) => [Math.sin(z * 80 + x * 40) * .9 + x * 16, -.25, Math.cos(x * 95) * .8 + (z - .29) * 9] },
-    { f: tailD, lo: [-.06, .31, -.42], hi: [.06, .58, -.20], h: .0115, skin: along(["t1", "t2", "t3"], [.39, .46, .53]), col: (x, y) => mix(CHOC, GING, smooth(.46, .56, y) * .55), fur: (x, y, z) => .030, flow: () => [0, -.35, -1] }];
+    { thin: 1, f: tailD, lo: [-.06, .31, -.42], hi: [.06, .58, -.20], h: .0115, skin: along(["t1", "t2", "t3"], [.39, .46, .53]), col: (x, y) => mix(CHOC, GING, smooth(.46, .56, y) * .55), fur: (x, y, z) => .030, flow: () => [0, -.35, -1] }];
 
-  const SH = 10;
+  const SH = shells;
   let GEO = null; const geo = () => GEO || (GEO = (() => { const P = [], N = [], CO = [], F = [], FL = [], SI = [], SW = [], S = [], I = [];
-    PARTS.forEach(q => { const g = net(q.f, q.lo, q.hi, q.h), p = g.attributes.position.array, n = g.attributes.normal.array, ix = g.index.array, m = p.length / 3, meta = []; for (let i = 0; i < m; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], nn = [n[i * 3], n[i * 3 + 1], n[i * 3 + 2]], sk = q.skin(x, y, z).filter(w => w[1] > .001); while (sk.length < 4) sk.push([0, 0]); const fl = q.flow(x, y, z, nn), l = Math.hypot(...fl) || 1; meta.push({ c: q.col(x, y, z, nn), f: q.fur(x, y, z, nn), fl: fl.map(v => v / l), sk }) }
+    PARTS.forEach(q => { const g = net(q.f, q.lo, q.hi, q.h * (q.thin ? Math.min(kd, 1.2) : kd)), p = g.attributes.position.array, n = g.attributes.normal.array, ix = g.index.array, m = p.length / 3, meta = []; for (let i = 0; i < m; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], nn = [n[i * 3], n[i * 3 + 1], n[i * 3 + 2]], sk = q.skin(x, y, z).filter(w => w[1] > .001); while (sk.length < 4) sk.push([0, 0]); const fl = q.flow(x, y, z, nn), l = Math.hypot(...fl) || 1; meta.push({ c: q.col(x, y, z, nn), f: q.fur(x, y, z, nn), fl: fl.map(v => v / l), sk }) }
       for (let s = 0; s < SH; s++) { const o = P.length / 3; for (let i = 0; i < m; i++) { P.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); N.push(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]); const a = meta[i]; CO.push(...a.c); F.push(a.f); FL.push(...a.fl); a.sk.forEach(w => { SI.push(w[0]); SW.push(w[1]) }); S.push(s / (SH - 1)) } for (const k of ix) I.push(k + o) } g.dispose() });
     const g = new T.BufferGeometry(), at = (n, a, k) => g.setAttribute(n, new T.BufferAttribute(a, k)); at("position", new Float32Array(P), 3); at("normal", new Float32Array(N), 3); at("color", new Float32Array(CO), 3); at("aFur", new Float32Array(F), 1); at("aFlow", new Float32Array(FL), 3); at("aS", new Float32Array(S), 1); at("skinIndex", new Uint16Array(SI), 4); at("skinWeight", new Float32Array(SW), 4); g.setIndex(new T.BufferAttribute(new Uint32Array(I), 1)); return g })());
 
