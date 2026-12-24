@@ -2,12 +2,13 @@
    Everybody picks who they are once. Then the question master chooses what to play, and either the TV draws the teams or people pick their own
    (Matt, 24 Dec). It can all be done again for the next game.
    voices/i_<phone> {k: "in", p: [people], at, mv, ma} is who's on each phone, whatever they're playing.
-   voices/z_hub {id, ph: who | draw | go | off, g, mode: rand | own, A: [everyone in the hat], T: [{id, n, c, v, p}], at} is what's been chosen. */
-const HBG=[["linkee","Linkee","The quiz"],...SGL.map(x=>[x[0],x[1],x[2]])],HB={d:null,sub:false,in:{},un:null,me:LS.get("lk_pl",[]),sent:"",sentAt:0,g:"linkee",n:0,dbl:false,off:new Set(),ran:"",open:false,ad:LS.get("lk_hbad",0),mv:{},t:0,kx:{}};
+   voices/z_hub {id, ph: who | draw | go | off, g, mode: rand | own, A: [everyone in the hat], T: [{id, n, c, v, p}], at, fr} is what's been
+   chosen. fr is when everything was last cleared for a fresh start: a phone that was here before that forgets who was on it. */
+const HBG=[["linkee","Linkee","The quiz"],...SGL.map(x=>[x[0],x[1],x[2]])],HB={d:null,sub:false,in:{},un:null,me:LS.get("lk_pl",[]),sent:"",sentAt:0,g:"linkee",n:0,dbl:false,off:new Set(),ran:"",open:false,ad:LS.get("lk_hbad",0),mv:{},t:0,kx:{},lk_fr:+LS.get("lk_fr",0)||0,lk_frt:+LS.get("lk_frt",0)||0};
 /* a newer game and its kinds: singles, teams and so on. per: 0 means everybody, shared out between the sides */
 const hbX=g=>XG.find(e=>e.id===g),hbKind=g=>{const e=hbX(g);return e?e.kinds.find(k=>k.k===HB.kx[g])||e.kinds[0]:null},hbTwo=d=>d.g==="single"||d.g==="double"||!!hbX(d.g)&&(d.T||[]).length===2;
 if(!Array.isArray(HB.me))HB.me=[];
-const hbOn=()=>{const d=HB.d;return!!d&&d.ph!=="off"&&Math.abs(Date.now()-(+d.at||0))<10*36e5},hbPut=o=>{HB.d={...o,at:Date.now()};draw();return db.doc("voices/z_hub").set(JSON.parse(JSON.stringify(HB.d))).catch(()=>note("That didn't get through. Try again."))};
+const hbOn=()=>{const d=HB.d;return!!d&&d.ph!=="off"&&Math.abs(Date.now()-(+d.at||0))<10*36e5},hbPut=o=>{const fr=+o.fr||+HB.d?.fr||0;HB.d={...o,...(fr?{fr}:{}),at:Date.now()};draw();return db.doc("voices/z_hub").set(JSON.parse(JSON.stringify(HB.d))).catch(()=>note("That didn't get through. Try again."))};
 const hbSide=g=>g&&g!=="linkee",hbIds=a=>(Array.isArray(a)?a:[]).map(String).filter(okId);
 function hbSub(){if(HB.sub||!db)return;HB.sub=true;listen(db.doc("voices/z_hub"),s=>{const d=s.exists?s.data():null;if(d&&HB.d&&s.metadata.fromCache&&(+d.at||0)<(+HB.d.at||0))return;HB.d=d;HB.got=true;draw()})}
 /* who's on each phone. If somebody's on two, the newer one counts */
@@ -68,8 +69,13 @@ function hbGo(){const g=HB.g==="single"&&HB.dbl?"double":HB.g,U=hbIn(g),all=U.fl
   if(!T.length||g==="linkee"&&T.length<2){toast("There aren't enough people in yet.",1);return}
   const id=hbId();LS.set("lk_hbtodo",id);HB.ok="";hbPut({id,ph:"draw",g,...(K?{k:K.k}:{}),mode:"rand",A:all,T});scrollTo({top:0,behavior:"smooth"});clearTimeout(HB.w);HB.w=setTimeout(()=>{if(HB.d?.id===id&&HB.d.ph==="draw")hbPut({...HB.d,ph:"go"})},9000+all.length*250+hbCount({T})*1500)}
 function hbOwn(){const g=HB.g,id=hbId();LS.set("lk_hbtodo",id);HB.ok="";hbPut({id,ph:"go",g:g==="single"&&HB.dbl?"double":g,...(hbKind(g)?{k:hbKind(g).k}:{}),mode:"own"})}
-/* an empty room: every team and everybody's character gone, ready for people to arrive */
-function hbClear(){for(const id of Object.keys(teams))db.doc("teams/"+id).delete().catch(()=>{});for(const pid of Object.keys(HB.in))db.doc("voices/i_"+pid).delete().catch(()=>{});teams={};HB.in={};HB.sent="";HB.off.clear();HB.n=0;HB.g="linkee";HB.open=false;H.start();hbPut({id:hbId(),ph:"who"})}
+/* an empty room: every team and everybody's character gone, ready for people to arrive. all: every card goes back in the box too, and the
+   booster pack's shut */
+function hbClear(all){for(const id of Object.keys(teams))db.doc("teams/"+id).delete().catch(()=>{});for(const pid of Object.keys(HB.in))db.doc("voices/i_"+pid).delete().catch(()=>{});teams={};HB.in={};HB.sent="";HB.off.clear();HB.n=0;HB.g="linkee";HB.open=false;if(all&&G){G.deckUsed=[];G.used=[];G.boost=false;G.hhn=null}H.start();hbPut({id:hbId(),ph:"who",fr:Date.now()})}
+/* everything's been cleared for a fresh start. A phone forgets who was on it and their team, whenever it next hears, even if it was asleep at
+   the time. The TV takes the last game's photos off the wall */
+function hbFresh(){const f=+HB.d?.fr||0,k=role==="board"?"lk_frt":"lk_fr";if(!f||f<=HB[k])return;HB[k]=f;LS.set(k,f);if(role==="board"){LS.set("lk_wall",[]);hangTick.k="";SHOW?.unhang?.();return}
+  setMe(null);pendingId=null;HB.me=[];LS.set("lk_pl",[]);HB.sent="x";jsel.clear();jstep=0;castStop();$("#hbbye")?.remove();hbSay();setTimeout(draw)}
 /* once the draw's been seen, make it so */
 function hbDo(){const d=HB.d;if(role!=="host"||!d||d.ph!=="go"||HB.ok===d.id||LS.get("lk_hbtodo","")!==d.id||!gReady)return;HB.ok=d.id;LS.set("lk_hbtodo","");
   if(hbSide(d.g)){sgPut({show:"games",g:d.g,force:1});return}
@@ -95,6 +101,6 @@ function hbClick(a,v){switch(a){
   case"hbtog":if(HB.g==="linkee"&&v===qmId()){toast("You're the quiz master. You can play in the side games.");return true}HB.off.has(v)?HB.off.delete(v):HB.off.add(v);draw();return true;
   case"hbgame":HB.g=v;fx("pop");draw();return true;case"hbn":HB.n=+v;draw();return true;case"hbdbl":HB.dbl=v==="1";draw();return true;case"hbkind":HB.kx[HB.g]=v;draw();return true;
   case"hbdraw":hbGo();return true;case"hbown":hbOwn();return true;case"hbmove":hbMove(v);return true;case"hbopen":HB.open=!HB.open;draw();if(HB.open)scrollTo({top:0,behavior:"smooth"});return true}return false}
-function hbTick(){hbList();if(role==="board"){hbTV();return}/* whoever this phone's team page says is on it. After a draw that's only its own people, even if the others' phones haven't answered yet */if(me&&role==="team"){const w=dvP(dvOf(me.id)[DK]),p=w.length?plOf(me.id).filter(x=>w.includes(x)):me.mine?[]:mineP();if(p.length&&p.join()!==HB.me.join()){HB.me=p;LS.set("lk_pl",p)}}hbAdopt();hbSay();if(role==="host"){/* with nobody in yet, people say who they are first and teams come after */if(gReady&&HB.got&&G?.phase==="lobby"&&!Object.keys(teams).length&&teamsReady&&!hbOn())hbPut({id:hbId(),ph:"who"});hbDo();hbHost()}else if(built==="hubw"&&hbWait())hbPhone();
+function hbTick(){hbList();hbFresh();if(role==="board"){hbTV();return}/* whoever this phone's team page says is on it. After a draw that's only its own people, even if the others' phones haven't answered yet */if(me&&role==="team"){const w=dvP(dvOf(me.id)[DK]),p=w.length?plOf(me.id).filter(x=>w.includes(x)):me.mine?[]:mineP();if(p.length&&p.join()!==HB.me.join()){HB.me=p;LS.set("lk_pl",p)}}hbAdopt();hbSay();if(role==="host"){/* with nobody in yet, people say who they are first and teams come after */if(gReady&&HB.got&&G?.phase==="lobby"&&!Object.keys(teams).length&&teamsReady&&!hbOn())hbPut({id:hbId(),ph:"who"});hbDo();hbHost()}else if(built==="hubw"&&hbWait())hbPhone();
   /* on the team's list of phones, whichever got there first: this one, or the team itself */
   if(role==="team"&&me&&teams[me.id]&&HB.d?.ph==="go"&&HB.d.g==="linkee"&&(HB.d.T||[]).some(t=>t.id===me.id)&&!dvOf(me.id)[DK]&&Date.now()-(HB.dvt||0)>2500){HB.dvt=Date.now();setTimeout(draw,2700);db.doc("teams/"+me.id).update({["dv."+DK]:{p:HB.me,at:Date.now()}}).catch(()=>{})}}

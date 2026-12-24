@@ -18,7 +18,9 @@ r('<meta name="theme-color" content="#0c1b22">','<meta name="theme-color" conten
 r('</style>\n</head><body>','</style>\n<style>\n'+rd('theme.css').replace("body:not([data-role=flat])","body").replace('body[data-role=board]{overflow:hidden;background:#000}','body.tv3d{overflow:hidden;background:#000}')+rd('theme2.css')+rd('cast.css')+rd('mates.css')+rd('quick.css')+rd('steal.css')+rd('side.css')+rd('reveal.css')+rd('hub.css')+'</style>\n</head><body>')
 snow=re.search(r'<div class="snow">(.*?)</div>',s).group(0)
 # scanned off the TV: the family code comes along after the #, so nobody has to type it. It's taken straight off the address, and nothing of the game shows
-EARLY='''<script>window.INCODE="";(function(){var m=/^#in=([A-Za-z0-9]{1,20})$/.exec(location.hash);if(!m)return;window.INCODE=m[1].toUpperCase();try{history.replaceState(null,"",location.pathname+location.search);sessionStorage.setItem("lk_intro","1")}catch(e){}var d=document.createElement("div");d.id="rvp0";d.innerHTML="<h1>Hello!</h1>";document.body.appendChild(d)})();</script>\n'''
+# (kept for the tab until the reveal's over, in case the page has to fetch a newer copy of itself). A TV stays plain until it knows whether the reveal's on
+EARLY='''<script>window.INCODE="";(function(){var m=/^#in=([A-Za-z0-9]{1,20})$/.exec(location.hash),c=m?m[1].toUpperCase():"",d=document.createElement("div");try{if(m){history.replaceState(null,"",location.pathname+location.search);sessionStorage.setItem("lk_in",c);sessionStorage.setItem("lk_intro","1")}else c=sessionStorage.getItem("lk_in")||""}catch(e){}window.INCODE=c;if(c){document.title="Hello";d.id="rvp0";d.innerHTML="<h1>One moment…</h1>";document.body.appendChild(d);return}
+try{if(/"board"/.test(localStorage.getItem("lk_role")||"")&&!/^demo/.test(window.name)){d.id="rvt0";document.body.appendChild(d);setTimeout(function(){d.remove()},9000)}}catch(e){}})();</script>\n'''
 r('<div id="intro" aria-hidden="true">','<div id="sky" aria-hidden="true">'+snow+'</div>\n'+EARLY+'<div id="intro" aria-hidden="true">')
 r('try{skip=sessionStorage.getItem("lk_intro")==="1"||matchMedia','try{skip=/[?&]demo/.test(location.search)||/^demo/.test(window.name)||/"board"/.test(localStorage.getItem("lk_role")||"")||sessionStorage.getItem("lk_intro")==="1"||matchMedia')
 # ---- demo: a stand-in database when the page is opened inside demo.html
@@ -103,7 +105,7 @@ r('try{const bm=await createImageBitmap(f),s=Math.min(bm.width,bm.height),url=',
 r('picAt:pendingPicAt}:{})})}','picAt:pendingPicAt}:{}),...(jsel.size?{pl:[...jsel]}:{})})}'); r('me={id,name,col,voice};LS.set("lk_team",me);ownTried=false;','me={id,name,col,voice,...(jsel.size?{pl:[...jsel]}:{})};teams[id]=teams[id]||{name,col,voice,vat:now,cat:now,at:now,...(jsel.size?{pl:[...jsel]}:{})};LS.set("lk_team",me);ownTried=false;')
 r('.set({name:me.name,col:me.col|0,voice,vat:now,at:now})','.set({name:me.name,col:me.col|0,voice,vat:now,cat:now,at:now,...(Array.isArray(me.pl)?{pl:me.pl}:{})})')
 r('gRef=db.doc("game/state");loadOwn();','gRef=db.doc("game/state");loadOwn();loadPeople();sgSub();qvSub();rvSub();hbSub();')
-r('    if(member)start();else{gate=true;draw()}','    if(member)start();else if(window.INCODE&&!INCODE.used){INCODE.used=1;enterCode(window.INCODE).then(()=>{if(!started){$("#rvp0")?.remove();gate=true;draw()}})}else{gate=true;draw()}')
+r('    if(member)start();else{gate=true;draw()}','    if(member)start();else if(window.INCODE&&!INCODE.used){INCODE.used=1;enterCode(window.INCODE).then(()=>{if(!started){try{sessionStorage.removeItem("lk_in")}catch(e){}$("#rvp0")?.remove();gate=true;draw()}})}else{gate=true;draw()}')
 r('  updWin();\n  updPicBtns();\n  fxTick();\n}','  updWin();\n  updPicBtns();\n  fxTick();\n  rvTick();\n  hbTick();\n}')
 r('role==="team"?(me?"team":"join"):(role||"pick")','role==="team"?(me?"team":hbWait()?"hubw":"join"):(role||"pick")')
 r('    case"buzz":if(!G||!me)return;','''    case"ppl":pickPerson(v);return;

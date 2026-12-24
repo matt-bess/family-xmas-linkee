@@ -9,27 +9,33 @@
 .rvstr b::before{content:"";position:absolute;left:50%;top:-1.1vh;width:1.3vh;height:1.4vh;margin-left:-.65vh;border-radius:.3vh;background:#1c5b3b}
 .rvstr i.on b{background:radial-gradient(circle at 42% 34%,#fff 0,var(--c) 52%);box-shadow:0 0 2.4vh .5vh var(--c),0 0 7vh 1.6vh var(--c);animation:rvon .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes rvon{0%{transform:scale(.3)}55%{transform:scale(1.9)}100%{transform:scale(1)}}
-.rvcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-47%) rotate(-1deg);background:#fffaf0;color:#a5121d;border-radius:2.4vh;padding:2.4vh 5vh 2.6vh;box-shadow:0 0 0 1.1vh #b3161f,0 0 0 1.5vh #f0b93c,0 5vh 10vh rgba(0,0,0,.55);z-index:4;transition:transform .7s cubic-bezier(.6,-.35,.7,.4)}
-.rvcard h1{font:400 8.2vh/1 'Gochi Hand',cursive;margin:0 0 1.2vh;white-space:nowrap}.rvcard p{font:400 3.7vh/1.15 'Gochi Hand',cursive;margin:1.1vh 0 0;color:#22382c;white-space:nowrap}
-.rvqr svg{display:block;height:46vh;width:46vh;margin:0 auto}
-#rv:not([data-ph=scan]) .rvcard{transform:translate(-50%,-290%) rotate(-14deg)}#rv h1,#rvp h1,#rvp0 h1{text-transform:none;letter-spacing:0}
-.rvn{position:absolute;left:0;right:0;bottom:3.4vh;margin:0;font:400 5.4vh/1 'Gochi Hand',cursive;text-shadow:0 .3vh 1.6vh #000a;z-index:4}#rv:not([data-ph=scan]) .rvn{opacity:0}
+/* while people scan it, it's a plain code on a plain screen: nothing to say what's coming (Matt, 24 Dec) */
+#rvt0{position:fixed;left:0;top:0;right:0;bottom:0;z-index:890;background:#0d1117}#rv[data-ph=scan]{background:#0d1117}#rv #rvgl,#rv .rvstr{transition:opacity .8s}#rv[data-ph=scan] #rvgl,#rv[data-ph=scan] .rvstr{opacity:0}
+.rvcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-53%);background:#fff;border-radius:1.6vh;padding:2.6vh 2.6vh 2.8vh;z-index:4;transition:transform .7s cubic-bezier(.6,-.35,.7,.4)}
+.rvcard p{font:500 2.9vh/1.2 var(--text);margin:1.4vh 0 0;color:#0d1117;white-space:nowrap}
+.rvqr svg{display:block;height:54vh;width:54vh;margin:0 auto}
+#rv:not([data-ph=scan]) .rvcard{transform:translate(-50%,-290%)}#rv h1,#rvp h1,#rvp0 h1{text-transform:none;letter-spacing:0}
+.rvn{position:absolute;left:0;right:0;bottom:5vh;margin:0;font:500 3.8vh/1 var(--text);color:#d5dce4;z-index:4}#rv:not([data-ph=scan]) .rvn{opacity:0}
 .rvn.go,.rvhud .go{animation:rvpop .5s cubic-bezier(.2,1.7,.4,1)}@keyframes rvpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 .rvhud{position:absolute;left:0;right:0;top:9.8vh;z-index:4;opacity:0;transition:opacity .3s}#rv[data-ph=gift] .rvhud{opacity:1}.rvhud h1{font:400 12.5vh/1 'Gochi Hand',cursive;margin:0;color:#ffe08a;text-shadow:0 .5vh 0 #7a1016,0 .8vh 3vh #000c}  .rvhud p{font:400 5vh/1.1 'Gochi Hand',cursive;margin:.6vh 0 0;text-shadow:0 .3vh 1.6vh #000c}
 .rvmc{position:absolute;left:0;right:0;top:9vh;margin:0;font:400 17vh/1 'Gochi Hand',cursive;color:#fff4d2;text-shadow:0 .7vh 0 #b3161f,0 1.2vh 5vh #000c;z-index:5;transform:scale(0);opacity:0}#rv.mc .rvmc{transform:scale(1) rotate(-2deg);opacity:1;transition:transform .6s cubic-bezier(.2,1.8,.4,1),opacity .15s}
-.rvsnd{position:absolute;right:2vw;bottom:3vh;margin:0;padding:1.3vh 2.4vh;border-radius:99px;background:#46ac4d;font:400 3.2vh/1 'Gochi Hand',cursive;color:#fff;z-index:5;box-shadow:0 .6vh 2vh #0008}.rvsnd[hidden]{display:none}
+.rvsnd{position:absolute;right:2vw;bottom:3vh;margin:0;padding:1.3vh 2.4vh;border-radius:99px;background:#46ac4d;font:400 3.2vh/1 'Gochi Hand',cursive;color:#fff;z-index:5;box-shadow:0 .6vh 2vh #0008}.rvsnd[hidden]{display:none}#rv[data-ph=scan] .rvsnd{background:none;box-shadow:none;color:#7f8b97;font:400 2.2vh/1 var(--text)}
 .rvfl{position:absolute;left:0;top:0;right:0;bottom:0;background:#fff8e4;opacity:0;pointer-events:none;z-index:9;transition:opacity .5s ease-in}#rv.white .rvfl{opacity:1}
 body.rvon{overflow:hidden}body.rvon #tv3 .tvm{display:none}
 /* on phones */
 #rvp,#rvp0{position:fixed;left:0;top:0;right:0;bottom:0;z-index:940;background:radial-gradient(120% 70% at 50% 42%,#25507f 0,#0f2a4c 48%,#071528 100%);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;transition:opacity .65s ease,transform .7s ease}
 #rvp.bye{opacity:0;transform:scale(1.22);pointer-events:none}
+#rvp0,#rvp[data-ph=scan]{background:#0d1117}#rvp[data-ph=scan] .rvsky,#rvp[data-ph=scan] .rvg{display:none}
 #rvp h1,#rvp0 h1{font:400 clamp(46px,15vw,84px)/1 'Gochi Hand',cursive;margin:0;color:#ffe08a;text-shadow:0 4px 0 #7a1016,0 8px 26px #000a;position:relative}#rvp .s{font:400 clamp(22px,6.4vw,32px)/1.15 'Gochi Hand',cursive;margin:10px 0 0;position:relative}
 .rvsky{position:absolute;left:0;top:0;right:0;bottom:0;opacity:.75;pointer-events:none}
 .rvg{flex:0 1 auto;min-height:0;margin:2vh 0;position:relative;display:grid;place-items:center}.rvg img{width:min(78vw,50vh,420px);transform-origin:50% 88%;transition:transform .10s;filter:drop-shadow(0 18px 26px #0009);-webkit-user-drag:none;pointer-events:none}
-#rvp[data-ph=scan] .rvg{animation:rvsw 3.4s ease-in-out infinite}#rvp[data-ph=gift] .rvg{animation:rvhi .9s ease-in-out infinite}@keyframes rvsw{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}@keyframes rvhi{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#rvp[data-ph=gift] .rvg{animation:rvhi .9s ease-in-out infinite}@keyframes rvhi{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 #rvp[data-ph=open] .rvg img{transform:scale(2.4)!important;opacity:0;transition:transform .7s cubic-bezier(.3,0,.6,1),opacity .5s .15s}
-.rvb{min-height:92px;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}.rvb .btn{min-height:64px;padding:0 30px;font-size:26px}.rvb small{font:400 16px/1.35 var(--text);opacity:.86;max-width:300px}.rvb .ok{font:400 24px/1.2 'Gochi Hand',cursive;color:#b9ec7c}
+.rvb{min-height:92px;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}.rvb .btn{min-height:64px;padding:0 30px;font-size:26px}.rvb small{font:400 16px/1.35 var(--text);opacity:.86;max-width:300px}.rvb .ok{font:500 18px/1.2 var(--text);color:#8fd18a}
+#rvp0 h1,#rvp[data-ph=scan] h1{font:600 clamp(34px,10.4vw,56px)/1.1 var(--text);color:#fff;text-shadow:none}#rvp[data-ph=scan] .s{font:400 clamp(19px,5.4vw,26px)/1.3 var(--text);color:#c3ccd6}#rvp[data-ph=scan] .rvb{margin-top:40px}#rvp[data-ph=scan] .rvb small{color:#8b97a3}
+#rvp[data-ph=scan] .rvb .btn{background:#fff;color:#0d1117;box-shadow:none;transform:none;border-radius:99px;min-height:58px;padding:0 40px;font:600 20px var(--text);text-transform:none;letter-spacing:0}
 .rvc{position:absolute;left:50%;top:52%;width:0;height:0;pointer-events:none}.rvc i{position:absolute;width:13px;height:9px;border-radius:2px;animation:rvcf 2.1s cubic-bezier(.15,.7,.4,1) var(--d) both}@keyframes rvcf{0%{transform:none;opacity:1}55%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1}100%{transform:translate(calc(var(--x)*1.15),60vh) rotate(calc(var(--r)*2));opacity:.9}}
+#rvp .rvqm{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));margin:auto;width:max-content;color:#6f7b87;font-size:14px}#rvp:not([data-ph=scan]) .rvqm{display:none}
 @media (max-height:520px){#rvp{flex-direction:row;flex-wrap:wrap;gap:0 24px}.rvg img{width:min(36vw,58vh)}}
 /* on the question master's screen */
 .rvhp{background:linear-gradient(160deg,#b3161f,#7d0d17);color:#fff;border-radius:18px;padding:16px 18px 18px;margin:0 0 14px;box-shadow:0 0 0 3px #f0b93c inset,0 8px 24px #0005}.rvhp h3{font:400 30px/1.05 'Gochi Hand',cursive;margin:0 0 6px;color:#ffe08a;text-transform:none;letter-spacing:0}.rvhp p{margin:0 0 12px;font-size:16px;line-height:1.4;color:#fff}.rvhp .btn{width:100%;min-height:58px;font-size:22px;margin:0 0 6px}.rvhp .linkb{color:#ffe9b8;padding:8px 0}.rvagain{text-align:center;margin:0 0 8px}
