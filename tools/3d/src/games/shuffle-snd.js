@@ -18,4 +18,4 @@ export function pubSounds(H, build) {
   const end = () => { amb.forEach(a => a.stop(.8)); amb = []; if (sl) { sl.stop(.2); sl = null } };
   P.start = () => { on = true; load(); clearInterval(iv); iv = setInterval(() => { if (!on) return; load(); if (S.mute) { if (amb.length) end() } else if (!amb.length && (buf.pub || buf.fire)) begin() }, 700) };
   P.stop = () => { on = false; clearInterval(iv); end() };
-  return P }
+  Object.defineProperty(P, "dbg", { get: () => ({ have: Object.keys(buf), amb: amb.length, slide: sl && sl.g.gain.value, on }) }); return P }

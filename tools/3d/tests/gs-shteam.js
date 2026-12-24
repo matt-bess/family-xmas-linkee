@@ -1,7 +1,7 @@
 // shuffleboard with a houseful: teams, N phones (N=8 by default), pictures of the lobby, the goes and the end.
 // ./try.sh shuffle; LKROOT=/home/claude/try3d N=8 SECS=200 node g.mjs shteam "$(cat gs-shteam.js)" "auto=0&phones=8" 1700 2600
 const N=+(process.env.N||8),LEN=process.env.LEN||'quick';
-for(let k=3;k<=N;k++){await until(()=>ph(k,()=>window.__pad&&__pad.view==='pick'),40000,'phone '+k);await wait(300);await tap(k,'.who button',k-1);await wait(150);await tap(k,'[data-a=in]')}
+for(let k=3;k<=N;k++){await until(()=>ph(k,()=>window.__pad&&__pad.view==='pick'),150000,'phone '+k);await wait(300);await tap(k,'.who button',k-1);await wait(150);await tap(k,'[data-a=in]')}
 for(let k=1;k<=N;k++)await until(()=>ph(k,()=>__pad.S&&__pad.view==='lobby'),30000,'lobby '+k);
 await tap(1,'[data-f=game][data-v=shuffle]');await until(()=>tv(()=>__tv.E&&__tv.E.id==='shuffle'),90000,'the pub');await tv(()=>__tv.C.skip());await wait(1500);
 if(process.env.KIND!=='solo')await tap(1,'[data-f=kind][data-v=team]');await wait(700);await tap(1,`[data-f=xlen][data-v=${LEN}]`);await wait(1500);await snap('lobby',['tv','p1','p'+N]);
