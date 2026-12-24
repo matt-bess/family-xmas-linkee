@@ -1,4 +1,8 @@
-"""bake.py: turn the course into something a browser can draw quickly, with the path-traced light baked in"""
+"""bake.py: turn the course into something a browser can draw quickly, with the path-traced light baked in.
+python3 bake.py          everything, about 27 minutes
+python3 bake.py fast     a rough draft, about 3
+python3 bake.py geo      stop after the models, and keep the last light map
+python3 bake.py flats    only make the snow and the carpets again, from what's already in the folder (half a minute)"""
 import sys
 sys.argv = ['world.py', 'bake'] + sys.argv[1:]
 from world import *
@@ -44,11 +48,66 @@ def merged(g):
     return o
 
 
+
+
+def thin_snow():
+    """the snow as the game has it: every point beside the holes, where it meets the rails, and only one in three each way where it's just
+    snow. Its shading comes from the light map, so nobody can tell. Where thick meets thin, both use the same points, so there are no cracks"""
+    n = 3
+    near = (LD < .95) | ((np.abs(GX - hx) < 3.5) & (GZ - hz < -3.7) & (GZ - hz > -7.0))
+    lo = H < -.2
+    bz, bx_ = (NZ - 1) // n, (NX - 1) // n
+    fine = np.zeros((bz + 2, bx_ + 2), bool)
+    for j in range(bz):
+        for i in range(bx_):
+            q = np.s_[j * n:j * n + n + 1, i * n:i * n + n + 1]
+            fine[j + 1, i + 1] = near[q].any() or lo[q].any()
+    F = []
+    vid = lambda j, i: j * NX + i
+
+    def cell(j, i):
+        a = (vid(j, i), vid(j + 1, i), vid(j + 1, i + 1), vid(j, i + 1))
+        if max(H.flat[k] for k in a) >= -.2:
+            F.extend([(a[0], a[1], a[2]), (a[0], a[2], a[3])])
+    for j in range(NZ - 1):
+        for i in range(NX - 1):
+            J_, I_ = j // n, i // n
+            if J_ >= bz or I_ >= bx_ or fine[J_ + 1, I_ + 1]:
+                cell(j, i)
+    for J_ in range(bz):
+        for I_ in range(bx_):
+            if fine[J_ + 1, I_ + 1]:
+                continue
+            j, i = J_ * n, I_ * n
+            # round the edge, with the points in between only where the neighbour has them
+            side = lambda f: range(1, n) if f else ()
+            E = [vid(j, i)] + [vid(j + k, i) for k in side(fine[J_ + 1, I_] or I_ == 0 and False)] + [vid(j + n, i)] + [vid(j + n, i + k) for k in side(fine[J_ + 2, I_ + 1] or J_ == bz - 1 and (NZ - 1) % n)] + [vid(j + n, i + n)] + [vid(j + n - k, i + n) for k in side(fine[J_ + 1, I_ + 2] or I_ == bx_ - 1 and (NX - 1) % n)] + [vid(j, i + n)] + [vid(j, i + n - k) for k in side(fine[J_, I_ + 1])]
+            if len(E) == 4:
+                F.extend([(E[0], E[1], E[2]), (E[0], E[2], E[3])])
+            else:
+                c = vid(j + 1, i + 1)                      # a point inside, to fan out from
+                F.extend((c, E[k], E[(k + 1) % len(E)]) for k in range(len(E)))
+    F = np.array(F, np.int64)
+    dz, dx = np.gradient(H.astype(np.float64), DX)
+    N = np.stack([-dx, np.ones_like(dx), -dz], -1).reshape(-1, 3)
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    P = np.stack([GX, H, GZ], -1).reshape(-1, 3).astype(np.float32)
+    # all facing up
+    a, b, c = P[F[:, 0]], P[F[:, 1]], P[F[:, 2]]
+    up = np.cross(b - a, c - a)[:, 1]
+    F[up < 0] = F[up < 0][:, ::-1]
+    return P, N.astype(np.float32), F.astype(np.uint32)
+
+
+ONLY = 'flats' in sys.argv
 GROUPS = ['h%d' % i for i in range(9)] + ['sc']
 flats = [o for g in G for o in G[g] if o.name.split('.')[0] in ('felt', 'snow')]
 for g in GROUPS:
     G[g] = [o for o in G[g] if o not in flats]
 show(False)
+if ONLY:
+    GROUPS = []
+    G = defaultdict(list)
 J = {g: merged(g) for g in GROUPS + [g for g in G if g.startswith('d:')]}
 stamp('joined')
 cycles(24 if FAST else 128)
@@ -165,6 +224,13 @@ def put_mesh(v, i):
     return {'v': put(b), 'nv': len(v), 'i': put(zz(i.ravel(), 32)), 'ni': int(i.size)}
 
 
+if ONLY:                                                    # keep the models that are there already
+    import gzip
+    old = json.load(open(OUT + 'world.json'))
+    raw = gzip.decompress(open(OUT + 'world.bin', 'rb').read())
+    for k in ('groups', 'dyn'):
+        for g, r in old[k].items():
+            meta[k][g] = {'v': put(raw[r['v']:r['v'] + r['nv'] * 14]), 'nv': r['nv'], 'i': put(raw[r['i']:r['i'] + r['ni'] * 4]), 'ni': r['ni']}
 for g in GROUPS:
     L = bake(J[g], 32 if FAST else 160, 'DIFFUSE')
     v, i = pack(J[g], L)
@@ -215,6 +281,10 @@ for o in flats:
         parts = [(g, T[mi == 0]), (g + 'i', T[mi == 1])]
     else:
         parts = [(g, T)]
+    if g == 'snow':
+        P, N, T = thin_snow()
+        parts = [(g, T)]
+        stamp('snow', len(T), 'triangles')
     for nm, t in parts:
         used = np.unique(t)
         rm = np.full(len(P), -1, np.int64)
@@ -230,7 +300,7 @@ open(OUT + 'world.bin', 'wb').write(squeezed)
 json.dump(meta, open(OUT + 'world.json', 'w'), separators=(',', ':'))
 stamp('written', len(blob) // 1024, 'KB, squeezed to', len(squeezed) // 1024, 'KB')
 
-if 'geo' in sys.argv:
+if 'geo' in sys.argv or ONLY:
     sys.exit()
 # ------------------------------------------------------------------------------------------------ the light on the ground, seen from straight above
 for o in s.objects:
