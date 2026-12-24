@@ -1,7 +1,7 @@
 /* smash.js: Bauble Smash, a minute on your own against the clock. A snowman pops balls out of his hat; hit them into the baubles hanging
    across the court. Small ones score more, a run of hits multiplies everything, and the last ten seconds count double.
    Like pickle.js this only works things out. Metres and seconds; the player stands at the near end, facing -z. */
-import { Path, HELP, G, learn } from "./pickle.js?v=20261224-11";
+import { Path, HELP, G, learn } from "./pickle.js?v=20261224-12";
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t;
 export const PLANE = -2.3, WIRE = 3.95, SMAN = [0, 0, -5.4], STAND = 5.75;
 export const KINDS = { big: { r: .42, pts: 10 }, mid: { r: .35, pts: 25 }, small: { r: .25, pts: 50 }, star: { r: .33, pts: 100, life: 5 } };

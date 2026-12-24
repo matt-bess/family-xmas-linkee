@@ -1219,6 +1219,8 @@ body.rvon{overflow:hidden}body.rvon #tv3 .tvm{display:none}
 .rvsky{position:absolute;left:0;top:0;right:0;bottom:0;opacity:.75;pointer-events:none}
 .rvg{flex:0 1 auto;min-height:0;margin:2vh 0;position:relative;display:grid;place-items:center}.rvg img{width:min(78vw,50vh,420px);transform-origin:50% 88%;transition:transform .10s;filter:drop-shadow(0 18px 26px #0009);-webkit-user-drag:none;pointer-events:none}
 #rvp[data-ph=gift] .rvg{animation:rvhi .9s ease-in-out infinite}@keyframes rvhi{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+/* a finger swiping up, for phones that can't be shaken */
+.rvup{display:none;position:absolute;left:50%;bottom:4%;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:radial-gradient(circle,#fff 0 34%,#fff8 36% 60%,#fff0 70%);animation:rvupk 1s cubic-bezier(.3,0,.3,1) infinite}#rvp.sw .rvup{display:block}#rvp.sw .rvg{animation:none}@keyframes rvupk{0%{transform:translateY(0) scale(.8);opacity:0}18%{opacity:1;transform:translateY(0)}80%{opacity:1;transform:translateY(-210px)}100%{opacity:0;transform:translateY(-240px)}}
 #rvp[data-ph=open] .rvg img{transform:scale(2.4)!important;opacity:0;transition:transform .7s cubic-bezier(.3,0,.6,1),opacity .5s .15s}
 .rvb{min-height:92px;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}.rvb .btn{min-height:64px;padding:0 30px;font-size:26px}.rvb small{font:400 16px/1.35 var(--text);opacity:.86;max-width:300px}.rvb .ok{font:500 18px/1.2 var(--text);color:#8fd18a}
 #rvp0 h1,#rvp[data-ph=scan] h1{font:600 clamp(34px,10.4vw,56px)/1.1 var(--text);color:#fff;text-shadow:none}#rvp[data-ph=scan] .s{font:400 clamp(19px,5.4vw,26px)/1.3 var(--text);color:#c3ccd6}#rvp[data-ph=scan] .rvb{margin-top:40px}#rvp[data-ph=scan] .rvb small{color:#8b97a3}
@@ -1289,7 +1291,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-20";
+const BUILD="20261224-21";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -3220,7 +3222,8 @@ function dkClick(a,v){switch(a){case"cfilt":DKL.f=v;document.querySelectorAll(".
 /* ---------- the side games, from inside Linkee ----------
    Pickleball, Bauble Smash and the carols have a page of their own (games.html). A phone can go there from the waiting room, or once a game's
    been won. The TV opens the same page on top of the living room by itself, and comes back when everybody's finished or a card's dealt.
-   voices/z_tv {show: "games" or "linkee", g, at, tv} says what the TV's showing, or what somebody's asked it to show. */
+   voices/z_tv {show: "games" or "linkee", g, at, tv, by} says what the TV's showing (tv: 1, and by which screen), or what somebody's asked
+   it to show. */
 /* the newer games, from games/extra.json (build_page.py puts them in) */
 const XG=[{"id":"golf","n":"Crazy golf","s":"Nine holes in the garden","pic":"golf","ask":"Who's teeing off?","css":true,"max":4,"min":1,"kinds":[{"k":"single","n":"Singles","sides":4,"per":1},{"k":"pairs","n":"Foursomes","sides":2,"per":2}]}];
 const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Carols","Round the piano","carol"],...XG.map(e=>[e.id,e.n,e.s,e.pic])];
@@ -3228,13 +3231,20 @@ const SG={d:null,first:true,ask:null,el:null,key:"",seen:0,t:0,hb:0,sub:false,g:
 const sgFree=()=>!G||G.phase==="lobby"||G.phase==="over",sgOn=()=>SG.d?.show==="games"&&Math.abs(Date.now()-SG.d.at)<200000;
 /* anything the question master does to a game that's under way brings Linkee back */
 const sgKey=()=>sgFree()?"free":[G.deal,G.phase,G.shown|0,G.clue?1:0,G.buzzer||"",G.duel?.id||"",G.steal?.id||""].join();
-const sgPut=o=>db.doc("voices/z_tv").set({...o,at:SG.seen=Date.now()}).catch(()=>{});
+/* this screen, if it's a TV. The same one after a refresh */
+const TVID=(()=>{let v="";try{v=sessionStorage.getItem(NS+"lk_tvid")||"";if(!v)sessionStorage.setItem(NS+"lk_tvid",v=Math.random().toString(36).slice(2,9))}catch(e){}return v||Math.random().toString(36).slice(2,9)})();
+const sgPut=o=>db.doc("voices/z_tv").set({...o,...(o.tv?{by:TVID}:{}),at:SG.seen=Date.now()}).catch(()=>{});
 function sgSub(){if(SG.sub||!db)return;SG.sub=true;listen(db.doc("voices/z_tv"),s=>{const d=s.exists?s.data():null,first=SG.first;SG.first=false;SG.d=d;if(role==="board"&&d&&d.at!==SG.seen)SG.ask={d,first};draw()})}
 
 /* ----- the TV ----- */
 function sgTick(){if(role!=="board"){if(SG.el)sgShut(false);return}
-  if(SG.ask&&(gReady||window.DEMO)){const{d,first}=SG.ask;SG.ask=null;SG.seen=d.at;if(d.show!=="games")sgShut(true);else if(!SG.el&&!(first&&Math.abs(Date.now()-d.at)>150000)&&(sgFree()||d.force))sgOpen(d.g)}
+  /* (what another screen says it's doing is its own business: this one only does what the phones ask) */
+  if(SG.ask&&(gReady||window.DEMO)){const{d,first}=SG.ask,oth=!!d.tv&&d.by!==TVID;SG.ask=null;SG.seen=d.at;if(d.show!=="games"){if(oth)SG.oat=0;else{SG.nx=0;sgShut(true)}}else if(oth&&!first){SG.nx=0;SG.oat=Date.now()}else if(!SG.el&&!(Date.now()-(SG.oat||0)<20000)&&!(first&&Math.abs(Date.now()-d.at)>150000)&&(d.force||sgFree()&&!rvPh()))sgWant(d)}
   if(SG.el&&SG.key!==sgKey())sgShut(true)}
+/* the game can be open as the TV in more than one place (a forgotten tab, say), and only one of them can have the side games. The one that
+   fills its screen goes straight in. One in a window waits a moment to see if another screen has them, and a tab nobody's looking at waits longer */
+const sgBig=()=>!!document.fullscreenElement||innerHeight>=screen.height-8;
+function sgWant(d){const k=SG.nx=d.at,ms=window.DEMO&&!parent.__two?0:document.hidden?7000:sgBig()?0:700+Math.random()*1300,go=()=>{if(SG.nx!==k||SG.el||role!=="board")return;SG.nx=0;/* the question master wants the games, so the reveal's over */if(rvPh())rvPut({ph:"off",once:true});sgOpen(d.g)};ms?setTimeout(go,ms):go()}
 const sgCurtain=t=>{let o=$("#sgc");if(!o){o=document.createElement("div");o.id="sgc";document.body.appendChild(o);void o.offsetWidth}o.innerHTML=`<div>${SGL.map(x=>`<img src="ui/g-${x[3]}.webp" alt="">`).join("")}<h1>${t}</h1></div>`;o.className="on";return o};
 function sgOpen(g){g=SGL.some(x=>x[0]===g)||g==="double"?g:"single";SG.g=g;SG.key=sgKey();sgCurtain("Side games");
   const f=document.createElement("iframe");f.id="tvg";f.allow="autoplay; fullscreen; screen-wake-lock";f.title="Side games";if(window.DEMO){window.__hub=parent.__hub;f.name=window.name+"g"}SG.el=f;document.body.classList.add("sgon");
@@ -3245,12 +3255,12 @@ function sgOpen(g){g=SGL.some(x=>x[0]===g)||g==="double"?g:"single";SG.g=g;SG.ke
 function sgShut(say){const f=SG.el;if(!f)return;SG.el=null;clearInterval(SG.hb);clearTimeout(SG.t);sgCurtain("Back to Linkee");try{f.contentWindow?.postMessage({lk:"close"},location.origin)}catch(e){}if(say)sgPut({show:"linkee",tv:1});
   setTimeout(()=>{f.remove();document.body.classList.remove("sgon");try{SHOW?.pause?.(false)}catch(e){}draw();setTimeout(()=>{const o=$("#sgc");if(o&&!SG.el){o.classList.remove("on");setTimeout(()=>{if(!SG.el)o.remove()},500)}},260)},700)}
 addEventListener("message",e=>{const f=SG.el;if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const k=e.data?.lk;
-  if(k==="ready"){f.classList.add("on");setTimeout(()=>{if(SG.el===f){const o=$("#sgc");if(o){o.classList.remove("on");setTimeout(()=>{if(SG.el===f&&!o.classList.contains("on"))o.remove()},500)}}},200)}
-  else if(k==="back")sgShut(true);else if(k==="game")SG.g=e.data.g;else if(k==="click")unlockSound();
+  if(k==="ready"){f.classList.add("on");sgPut({show:"games",g:SG.g,tv:1});setTimeout(()=>{if(SG.el===f){const o=$("#sgc");if(o){o.classList.remove("on");setTimeout(()=>{if(SG.el===f&&!o.classList.contains("on"))o.remove()},500)}}},200)}
+  else if(k==="back")sgShut(true);else if(k==="taken")sgShut(false);else if(k==="game")SG.g=e.data.g;else if(k==="click")unlockSound();
   else if(k==="full")try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){}});
 
 /* ----- phones ----- */
-function sgRow(){if(!sgFree()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn(),g=on&&SG.d.g==="double"?"single":SG.d?.g;
+function sgRow(){if(rvPh()||!sgFree()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn(),g=on&&SG.d.g==="double"?"single":SG.d?.g;
   return`<section class="sgr${on?" on":""}"><h3>${on?"On the TV now":"Side games"} <small>${on?"tap to join in":role==="host"?"to play on this phone":"while you wait"}</small></h3><div data-n="${SGL.length}">${SGL.map(([k,n,s,i])=>`<button type="button" data-act="sggo" data-v="${k}" class="${on&&k===g?"now":""}"><img src="ui/g-${i}.webp" alt=""><b>${n}</b><span>${s}</span></button>`).join("")}</div></section>`}
 function sgDraw(){for(const q of["#sgr","#sgrh"]){const e=$(q);if(!e)continue;const h=q==="#sgrh"&&$("#hbh")?.childElementCount?"":sgRow();if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}sgTick()}
 /* who's going? With several people on the phone, ask; otherwise it's whoever's holding it */
@@ -3364,7 +3374,7 @@ function rvStep(){const e=$("#rv");if(!e)return;const now=Date.now(),dt=Math.min
   $("#rvs").querySelectorAll("i").forEach((x,i)=>{const h=H[i]||0;x.style.transform=h>.05?`translateY(${(-6-26*h*Math.random()).toFixed(0)}px) rotate(${((Math.random()-.5)*50*h).toFixed(0)}deg)`:""});
   /* everyone going flat out opens it in 12 seconds. One or two on their own will get there, but slowly; and the longer it goes on, the easier it gets */
   const avg=Math.min(1,sum/n*1.3);if(sum>.06){if(!RV.t0)RV.t0=now;const el=(now-RV.t0)/1000,k=Math.max(.28,avg)*(1+Math.max(0,el-13)/9);RV.p=Math.min(1,RV.p+dt/12*k)}
-  RV.g?.heat(sum>.06?Math.max(.25,avg):0);RV.g?.progress(RV.p);let i=0;while(i<RVT.length-1&&RV.p>=RVT[i+1][0])i++;if(RV.t0&&sum<=.06&&RV.p<.95&&now-(RV.lt||now)>1600)i=-1;if(sum>.06)RV.lt=now;const T=i<0?["","Keep shaking!","It won't open itself"]:RVT[i],k=T[1];
+  RV.g?.heat(sum>.06?Math.max(.25,avg):0);RV.g?.progress(RV.p);let i=0;while(i<RVT.length-1&&RV.p>=RVT[i+1][0])i++;if(RV.t0&&sum<=.06&&RV.p<.95&&now-(RV.lt||now)>1600)i=-1;if(sum>.06)RV.lt=now;/* nothing's come from anybody yet: most likely their phones can't feel it */if(!RV.t0&&now-RV.gt>7000)i=-2;const T=i===-2?["","Swipe up on your phone!","Fast, over and over"]:i<0?["","Keep shaking!","It won't open itself"]:RVT[i],k=T[1];
   if(RV.big!==k){RV.big=k;const h=$("#rvh1"),p=$("#rvp1");h.textContent=T[1];p.textContent=T[2];for(const x of[h,p]){x.classList.remove("go");void x.offsetWidth;x.classList.add("go")}}
   rvRate(RV.p);if(RV.p>=1&&!RV.open){rvPut({ph:"open"})}}
 function rvBurst(){if(RV.open)return;RV.open=true;const e=$("#rv"),end=()=>{e.classList.add("white");tvSfx("sparkle");setTimeout(()=>{RV.out=true;rvPut({ph:"done"});try{SHOW?.pause?.(false);SHOW?.arrive?.()}catch(x){}setTimeout(()=>rvShut(true),240)},560)};
@@ -3384,16 +3394,25 @@ const lerpN=(a,b,t)=>a+(b-a)*t;
 function rvSend(force){const ph=rvPh(),id=RV.d?.id;if(!ph||!id||!db)return;const now=Date.now();if(!force&&(ph!=="gift"||now-RVM.sent<600)){if(ph==="gift"&&!RVM.w)RVM.w=setTimeout(()=>{RVM.w=0;rvSend()},620-(now-RVM.sent));return}RVM.sent=now;const h=now-RVM.t>700?0:Math.round(RVM.h*100)/100;db.doc("voices/r_"+PID).set({rv:id,h,n:RVM.n,ok:RVM.on,at:now}).catch(()=>{});if(h>0&&!RVM.w)RVM.w=setTimeout(()=>{RVM.w=0;if(Date.now()-RVM.t>700)RVM.h=0;rvSend()},640)}
 /* a quiet jingle and rustle from the phone itself */
 let rvB=null;function rvJingle(h){try{if(!ac||ac.state!=="running")return;if(!rvB){const n=ac.sampleRate*.12|0;rvB=ac.createBuffer(1,n,ac.sampleRate);const d=rvB.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2)}const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=rvB;f.type="bandpass";f.frequency.value=2600+2600*Math.random();f.Q.value=.8;g.gain.value=.16+.30*h;s.connect(f).connect(g).connect(ac.destination);s.start(t);for(const m of[1,1.49,2.03]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=(2300+500*Math.random())*m;q.gain.setValueAtTime(.030*(.4+h),t);q.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(q).connect(ac.destination);o.start(t);o.stop(t+.24)}}catch(e){}}
-const RVP={scan:["You're in.","Keep your eyes on the TV."],gift:["Shake it!","Or flick it up the screen"],open:["It's open!","Look at the TV…"]};
+/* (a phone that can't feel itself being shaken, or hasn't been allowed to, is told to swipe) */
+const RVP={scan:["You're in.","Keep your eyes on the TV."],gift:["Shake it!","Or swipe up the screen"],swipe:["Swipe it up!","Fast, over and over"],open:["It's open!","Look at the TV…"]};
 const RVTOUCH=matchMedia("(pointer:coarse)").matches||!!window.DEMO;/* a laptop that hasn't said what it's for gets asked, and so does whoever's running it */
+/* if the TV never says it's finished (or this phone never hears), nobody's left looking at "It's open!" */
+let rvOw=0;function rvOver(){const on=rvPh()==="open";if(!on){clearTimeout(rvOw);rvOw=0;return}if(rvOw||role==="board")return;rvOw=setTimeout(()=>{rvOw=0;if(rvPh()!=="open")return;if(role==="host")rvPut({ph:"done"});else{RV.d={...RV.d,ph:"done"};draw()}},role==="host"?13000:11000)}
+/* the reveal, the draw and the side games are run by three small notes. A phone whose live connection has gone quiet asks for them itself,
+   and if it was behind it starts its connection again. (iPhones do go quiet, above all after looking at another tab) */
+let ntOn=0,ntAt=0;async function checkNotes(force){if(window.DEMO||ntOn||!started||document.hidden||!auth?.currentUser)return;const now=Date.now(),lim=rvPh()||HB.d?.ph==="draw"?3500:sgFree()?10000:45000;if(force!==true&&(now-lastSnapAt<lim||now-ntAt<lim))return;ntOn=1;ntAt=now;
+  try{const j=await Promise.all(["z_rv","z_hub","z_tv"].map(k=>rest("voices/"+k).catch(()=>null))),nw=(x,d)=>{if(!x?.fields)return null;const o=fsm(x.fields);return(+o.at||0)>(+d?.at||0)?o:null};let late=false,o=nw(j[0],RV.d);if(o){RV.d=o;RV.got=late=true}if(o=nw(j[1],HB.d)){HB.d=o;HB.got=late=true}if(o=nw(j[2],SG.d)){SG.d=o;late=true;if(role==="board"&&o.at!==SG.seen)SG.ask={d:o,first:false}}if(late){reconnect();draw()}}catch(e){}finally{ntOn=0}}
+setInterval(checkNotes,1500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>checkNotes(true),350)});
 function rvPhone(){const ph=role==="team"||!role&&!RV.skip&&(RVTOUCH||window.INCODE)?rvPh():"";let e=$("#rvp");
   const z=$("#rvp0");if(RV.got||!window.INCODE){const t=ph==="scan"?"Hello":"Family Xmas Linkee";if(document.title!==t)document.title=t}if(RV.got&&!ph)try{sessionStorage.removeItem("lk_in")}catch(x){}if(!ph&&z&&RV.got){z.remove();if(!role&&window.INCODE){role="team";LS.set("lk_role",role);setTimeout(draw)}}
   if(!ph){if(e&&!e.classList.contains("bye")){const d=RV.d?.ph;e.classList.add("bye");buzzHap(d==="done"?[60,40,160]:10);setTimeout(()=>{e.remove();if(d==="done"){if(!role){role="team";LS.set("lk_role",role)}if(me&&teamsReady&&!teams[me.id]&&!G?.teams?.[me.id])setMe(null);/* and says who's on it again */if(!me){HB.me=[];LS.set("lk_pl",[]);HB.sent="x";hbSay();jsel.clear();jstep=0}}draw()},d==="done"?700:250)}return}
   if(RVM.id!==RV.d.id){RVM.id=RV.d.id;RVM.n=0;RVM.h=0;if(!rvAsk())rvMotion();rvSend(true)}
-  if(!e){$("#rvp0")?.remove();e=document.createElement("div");e.id="rvp";e.innerHTML=`<div class="rvsky">${document.querySelector("#sky")?.innerHTML||""}</div><h1></h1><p class="s"></p><div class="rvg"><img src="ui/gift.webp" alt="A present"></div><div class="rvb"></div><button type="button" class="linkb rvqm" data-act="rvpick">Setting this up? Tap here</button><div class="rvc"></div>`;document.body.appendChild(e);
-    let y=null;e.addEventListener("pointerdown",x=>{y=[x.clientX,x.clientY,x.timeStamp];unlockSound?.()});e.addEventListener("pointermove",x=>{if(!y)return;const d=Math.hypot(x.clientX-y[0],x.clientY-y[1]),t=Math.max(8,x.timeStamp-y[2]);if(d>26){rvPush(Math.min(1,.25+d/t*.42),9);y=[x.clientX,x.clientY,x.timeStamp]}x.preventDefault()});for(const k of["pointerup","pointercancel"])e.addEventListener(k,()=>{y=null});e.addEventListener("touchmove",x=>x.preventDefault(),{passive:false})}
-  if(e.dataset.ph!==ph){const was=e.dataset.ph;e.dataset.ph=ph;const[h,s]=RVP[ph];e.querySelector("h1").textContent=h;e.querySelector(".s").textContent=s;if(ph==="gift"){buzzHap([90,60,90]);fx("bells")}if(ph==="open"&&was){buzzHap([60,40,60,40,300]);fx("fanfare");rvBits(e.querySelector(".rvc"))}}
-  const b=e.querySelector(".rvb"),sc=ph==="scan",t=ph==="open"?"":RVM.on||sc&&RVM.ok===false?sc?`<b class="ok">✓ All set</b>`:"":rvAsk()?RVM.ok===false?`<small>This phone won't share its movement, so flick the present instead.</small>`:`<button type="button" class="btn go" data-act="rvok">${sc?"I'm ready":"Get ready to shake"}</button><small>Tap Allow if your phone asks.</small>`:"";if(b.dataset.h!==t){b.innerHTML=t;b.dataset.h=t}}
+  if(!e){$("#rvp0")?.remove();e=document.createElement("div");e.id="rvp";e.innerHTML=`<div class="rvsky">${document.querySelector("#sky")?.innerHTML||""}</div><h1></h1><p class="s"></p><div class="rvg"><img src="ui/gift.webp" alt="A present"><i class="rvup" aria-hidden="true"></i></div><div class="rvb"></div><button type="button" class="linkb rvqm" data-act="rvpick">Setting this up? Tap here</button><div class="rvc"></div>`;document.body.appendChild(e);
+    let y=null;e.addEventListener("pointerdown",x=>{y=[x.clientX,x.clientY,x.timeStamp];unlockSound?.();if(!x.target.closest?.("button"))rvPush(.3,9)});e.addEventListener("pointermove",x=>{if(!y)return;const d=Math.hypot(x.clientX-y[0],x.clientY-y[1]),t=Math.max(8,x.timeStamp-y[2]);if(d>26){rvPush(Math.min(1,.25+d/t*.42),9);y=[x.clientX,x.clientY,x.timeStamp]}x.preventDefault()});for(const k of["pointerup","pointercancel"])e.addEventListener(k,()=>{y=null});e.addEventListener("touchmove",x=>x.preventDefault(),{passive:false})}
+  {const[h,s]=RVP[ph==="gift"&&!RVM.on?"swipe":ph],a=e.querySelector("h1"),b=e.querySelector(".s");if(a.textContent!==h)a.textContent=h;if(b.textContent!==s)b.textContent=s;e.classList.toggle("sw",ph==="gift"&&!RVM.on)}
+  if(e.dataset.ph!==ph){const was=e.dataset.ph;e.dataset.ph=ph;if(ph==="gift"){buzzHap([90,60,90]);fx("bells")}if(ph==="open"&&was){buzzHap([60,40,60,40,300]);fx("fanfare");rvBits(e.querySelector(".rvc"))}}
+  const b=e.querySelector(".rvb"),sc=ph==="scan",t=ph==="open"?"":RVM.on||sc&&RVM.ok===false?sc?`<b class="ok">✓ All set</b>`:"":rvAsk()?RVM.ok===false?"":`<button type="button" class="btn go" data-act="rvok">${sc?"I'm ready":"Or tap here, then shake"}</button><small>Tap Allow if your phone asks.</small>`:"";if(b.dataset.h!==t){b.innerHTML=t;b.dataset.h=t}}
 function rvBits(e){if(!e||calm())return;const C=["#ffb52e","#f04323","#19b0e6","#8dc740","#b3238e","#fff"];e.innerHTML=Array.from({length:46},(_,i)=>`<i style="--x:${(Math.random()*100-50).toFixed(0)}vw;--y:${(-20-Math.random()*70).toFixed(0)}vh;--r:${(Math.random()*900-450).toFixed(0)}deg;--d:${(Math.random()*.25).toFixed(2)}s;background:${C[i%6]}"></i>`).join("")}
 
 /* ---------- the question master ---------- */
@@ -3401,7 +3420,7 @@ const rvCan=()=>!G||G.phase==="lobby"||G.phase==="over";
 function rvHost(){const e=$("#rvh");if(!e)return;const ph=rvPh(),n=rvN(),done=RV.d?.ph==="done"&&Date.now()-RV.d.at<3*36e5;let h="";
   if(!ph)h=!rvCan()?"":done||RV.d?.ph==="off"&&RV.d.once&&Date.now()-RV.d.at<3*36e5?`<p class="rvagain"><button type="button" class="linkb" data-act="rvgo">Do the big reveal again</button></p>`:`<section class="rvhp"><h3>The big reveal</h3><p>The TV shows one plain code to scan, and phones wait on a plain screen, so nobody knows what's coming. Then you bring out a giant present and they all shake it open. Any teams that are in now are cleared first.</p><button type="button" class="btn" data-act="rvgo">Put the code on the TV</button></section>`;
   else if(ph==="scan")h=`<section class="rvhp on"><h3>${n?n===1?"1 phone's in":n+" phones are in":"The code's on the TV"}</h3><p>${n?"When everybody's in, bring out the present.":"Ask everyone to point their phone's camera at it. They don't need to type anything."}</p><button type="button" class="btn" data-act="rvgift" ${n?"":"disabled"}>Bring out the present</button><button type="button" class="linkb" data-act="rvoff" data-arm="Tap again to stop">Stop the reveal</button></section>`;
-  else if(ph==="gift")h=`<section class="rvhp on"><h3>Shake, shake, shake!</h3><p>It takes about 12 seconds if everybody's shaking. ${RVM.on?"Your phone counts too.":""}</p>${RVM.on?"":`<button type="button" class="btn ghost" data-act="rvme">Let me shake as well</button>`}<button type="button" class="btn" data-act="rvopen" data-arm="Tap again to open it">Open it now</button><button type="button" class="linkb" data-act="rvoff" data-arm="Tap again to stop">Stop the reveal</button></section>`;
+  else if(ph==="gift")h=`<section class="rvhp on"><h3>Shake, shake, shake!</h3><p>${(x=>x?`${x} of ${n} ${n===1?"phone":"phones"} ${x===1?"is":"are"} shaking it. `:"Nobody's phone is shaking it yet. Swiping up the screen works too. ")(Object.values(RV.in).filter(x=>x.n>0).length)}One's enough to open it.${RVM.on?" Yours counts too.":""}</p>${RVM.on?"":`<button type="button" class="btn ghost" data-act="rvme">Let me shake as well</button>`}<button type="button" class="btn" data-act="rvopen" data-arm="Tap again to open it">Open it now</button><button type="button" class="linkb" data-act="rvoff" data-arm="Tap again to stop">Stop the reveal</button></section>`;
   else h=`<section class="rvhp on"><h3>It's open!</h3><p>Look at the TV…</p></section>`;
   if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}
 function rvClick(a){switch(a){
@@ -3417,7 +3436,7 @@ function rvAuto(){if(RV.au||role!=="board"||!RV.got||!rvReady()||rvPh()||window.
   if(had||G&&G.phase!=="lobby"||Object.keys(teams).length||Object.keys(G?.teams||{}).length||Object.values(HB.in).some(x=>x.p.some(i=>i!==q))||sgOn())return;
   RV.au=1;(joinCode?Promise.resolve(joinCode):db.doc("members/"+authUid).get().then(s=>String(s.data()?.code||""))).then(c=>{if(c&&!rvPh()&&role==="board")rvPut({id:"r"+Date.now().toString(36),ph:"scan",c,tag:rvTag()})}).catch(()=>{}).then(()=>{RV.au=0;RV.aw=Date.now();draw()})}
 const rvKnown=()=>RV.got&&(!!rvPh()||rvReady()&&!RV.au);
-function rvTick(){if(role==="board"&&!(Date.now()-(RV.aw||0)<5000))rvAuto();
+function rvTick(){rvOver();if(role==="board"&&!(Date.now()-(RV.aw||0)<5000))rvAuto();
   /* until the TV knows where to start, it's plain: the living room never shows for a moment before the reveal */
   if(role==="board"&&!RV.cv){RV.cv=1;if(!$("#rvt0")&&!rvKnown()&&(!window.DEMO||parent.__rvauto)){const o=document.createElement("div");o.id="rvt0";document.body.appendChild(o);setTimeout(()=>o.remove(),9000)}}
   if(role!=="board"||gate||rvKnown())$("#rvt0")?.remove();rvCount();if(role==="board")rvTV();else{const e=$("#rv");if(e){RV.out=false;rvShut()}rvPhone()}if(role==="host"){RVM.id=RV.d?.id||"";rvHost()}}
@@ -3441,7 +3460,7 @@ function hbList(){const want=role==="board"||role==="host";if(want===!!HB.un)ret
 const hbWho=()=>{const seen=new Set();return Object.entries(HB.in).sort((a,b)=>b[1].at-a[1].at).map(([pid,x])=>{const p=x.p.filter(i=>PPL[i]?.av&&!seen.has(i));p.forEach(i=>seen.add(i));return{pid,p,at:x.at}}).filter(x=>x.p.length).sort((a,b)=>a.at-b.at)};
 /* this phone tells everyone who's on it */
 const hbMine=()=>role==="host"?[qmId()].filter(Boolean):HB.me.filter(i=>PPL[i]);
-function hbSay(extra){if(!db||role==="board"||role==="host"&&!qmId())return;const p=hbMine(),k=p.join();if(!extra&&(k===HB.sent&&Date.now()-HB.sentAt<18e5||!p.length&&!HB.sent))return;HB.sent=k;HB.sentAt=Date.now();db.doc("voices/i_"+PID).set({k:"in",p,at:Date.now(),...(extra||{})}).catch(()=>{HB.sent=""})}
+function hbSay(extra){if(!db||role==="board"||role==="host"&&!qmId())return;const p=hbMine(),k=p.join();if(!extra&&(k===HB.sent&&Date.now()-HB.sentAt<18e5||!p.length&&!HB.sent))return;HB.sent=k;HB.sentAt=Date.now();/* (somebody running it and playing on one phone, in two tabs, counts as two) */db.doc("voices/i_"+(role==="host"?"q":"")+PID).set({k:"in",p,at:Date.now(),...(extra||{})}).catch(()=>{HB.sent=""})}
 
 /* ---------- phones ---------- */
 const hbWait=()=>!me&&role==="team"&&HB.me.length>0&&hbOn()&&!(HB.d.g==="linkee"&&HB.d.mode==="own");
