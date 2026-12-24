@@ -65,7 +65,7 @@ export class Match {
   /* ---------- hitting ---------- */
   /* a swing. at: when it happened, on this clock. power 0 to 1, aim -1 to 1 (which way across the court, as x), lift 0 to 1 (a scoop) */
   swing(id, { at = this.t, power = .6, aim = 0, lift = 0, auto = false } = {}) { const p = this.pl.find(q => q.id === id); if (!p || this.over) return "no"; if (p.cool > this.t && !auto) return "no";
-    if (this.phase === "ready") { if (this.sv.p !== p || this.t < this.readyAt) return "no"; this.serve(p, power, aim, lift); return "serve" }
+    if (this.phase === "ready") { if (this.sv.p !== p || this.t < this.readyAt || this.holdBall) return "no"; this.serve(p, power, aim, lift); return "serve" }
     const pn = this.plan; if (this.phase !== "rally" || !pn || pn.p !== p || pn.used) { p.cool = this.t + .25; p.sw = { t: this.t, k: "air", fore: 1 }; this.ev({ k: "air", p }); return "air" }
     const w = this.win(p), dt = at - pn.H - p.bias; if (dt < -w) { if (p.human && !auto && dt > -w - .16) learn(p, at - pn.H); p.cool = this.t + .30; p.sw = { t: this.t, k: "air", fore: pn.fore }; this.ev({ k: "early", p, dt }); return "early" } if (dt > w + .02) { if (p.human && !auto && dt < w + .3) learn(p, at - pn.H); return "late" }
     pn.used = true; if (p.human && !auto) learn(p, at - pn.H); pn.in = { e: clamp(dt / w, -1, 1), power: clamp(power), aim: clamp(aim, -1, 1), lift: clamp(lift), dt }; pn.do = Math.max(pn.H, this.t); p.sw = { t: Math.min(this.t, pn.do - .02), hit: pn.do, k: pn.Q[1] > 1.42 ? "smash" : pn.Q[1] < .42 ? "scoop" : "swing", fore: pn.fore }; return "hit" }
@@ -119,7 +119,8 @@ export class Match {
 
   /* ---------- time passing ---------- */
   step(dt) { if (this.over) { this.t += dt; this.walk(dt); return } this.t += dt; this.walk(dt); const t = this.t;
-    if (this.phase === "ready") { if (t >= this.readyAt && !this.told) { this.told = true; this.ev({ k: "toserve", p: this.sv.p }) } const p = this.sv.p; if (!p.human && t > this.readyAt + .55 + p.L.react) { const a = (this.rnd() * 2 - 1) * (.3 + p.L.aim * .6); this.told = false; this.serve(p, clamp(p.L.pace + .1 + (this.rnd() - .5) * .3), a, 0) } else if (p.human && t > this.readyAt + (this.o.autoServe || 14)) { this.told = false; this.serve(p, .5, 0, 0) } return }
+    /* the ball's still on its way back to the server (holdBall). There's a limit to how long anybody waits for a dog */
+    if (this.phase === "ready") { if (this.holdBall) { if (t < this.readyAt + 3) return; this.holdBall = null } if (t >= this.readyAt && !this.told) { this.told = true; this.ev({ k: "toserve", p: this.sv.p }) } const p = this.sv.p; if (!p.human && t > this.readyAt + .55 + p.L.react) { const a = (this.rnd() * 2 - 1) * (.3 + p.L.aim * .6); this.told = false; this.serve(p, clamp(p.L.pace + .1 + (this.rnd() - .5) * .3), a, 0) } else if (p.human && t > this.readyAt + (this.o.autoServe || 14)) { this.told = false; this.serve(p, .5, 0, 0) } return }
     this.told = false; if (this.phase === "point") { if (t > this.wait) { if (this.won !== undefined && this.won !== null) { this.over = true; this.phase = "over"; this.ev({ k: "game", team: this.won }) } else this.setup() } return }
     if (this.phase !== "rally") return; const P = this.path, u = t - P.t0, pn = this.plan;
     if (pn && pn.bot && !pn.used && pn.reach && t >= pn.H - .12) { const b = pn.bot; pn.used = true; pn.in = { e: b.e, power: b.power, aim: b.aim, lift: b.lift, bad: b.bad }; pn.do = Math.max(pn.H, t); pn.p.sw = { t: t, hit: pn.do, k: pn.Q[1] > 1.42 ? "smash" : pn.Q[1] < .42 ? "scoop" : "swing", fore: pn.fore } }

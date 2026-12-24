@@ -1,0 +1,8 @@
+await snap('nobody',['tv']);
+await until(()=>ph(1,()=>__pad.S&&__pad.view==='lobby'),30000,'lobby 1');await wait(600);await tv(()=>__tv.C.advance?0:0);await wait(1800);await snap('lobby',['tv','p1']);
+await bot(1,{});await tap(1,'[data-a=start]');await until(()=>ph(1,()=>__pad.view==='bat'),8000,'bat on phone 1');await wait(500);await snap('getready',['p1']);
+await tv(()=>{window.__m=[];const m=__tv.M,o=m.ev;m.ev=e=>{__m.push([+m.t.toFixed(2),e.k,e.p?e.p.name:'',e.why||'']);o(e)};let hb=0,k='';setInterval(()=>{const x=__tv.M;if(!x)return;const s=(x.holdBall?'hold':'-')+x.phase;if(s!==k){k=s;__m.push([+x.t.toFixed(2),s,'','dog '+__tv.C.MD.x.toFixed(1)+','+__tv.C.MD.z.toFixed(1)])}},30)});
+await until(()=>tv(()=>__tv.M.phase==='rally'),25000,'rally');await wait(2200);await snap('rally',['tv']);
+let shots=0;const t=Date.now();while(shots<2&&Date.now()-t<60000){const u=await ph(1,()=>{const g=__pad.go;return g?(g.T-__pad.N.tv())/1000:9});if(u<.62&&u>.2&&shots===0){await snap('coming',['p1']);shots=1}await wait(20);if(shots===1){const m=await ph(1,()=>document.querySelector('#msg')?.textContent||'');if(/Good|Perfect|early|late|soft/i.test(m)){await snap('hit',['p1']);shots=2}}}
+for(let n=0;n<3;n++){await until(()=>tv(()=>__tv.M&&__tv.M.phase==='point'),60000,'point');await wait(500);if(n===0)await snap('point',['tv']);await until(()=>tv(()=>__tv.C.MD.fetch.userData.held),6000,'marley has it');await wait(260);await snap('carry'+n,['tv']);await until(()=>tv(()=>!__tv.M||!__tv.M.holdBall),7000,'given');await snap('given'+n,['tv']);await until(()=>tv(()=>!__tv.M||__tv.M.phase==='rally'),12000,'on')}
+console.log(JSON.stringify(await tv(()=>__m.filter(x=>/point|hold|ready|toserve|hit/.test(x[1])).slice(0,60))));
