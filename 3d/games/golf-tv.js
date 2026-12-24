@@ -1,8 +1,8 @@
 /* golf-tv.js: crazy golf on the TV. Whose turn it is, the cameras, the scorecards and the calls. golf.js does the rolling, golf-scene.js the drawing. */
-import { HOLES, Ball, HELPG, STEP, BR, CUP, MAXS, whole, preview, ground, inside, nameFor, versus, golfXP, speedOf, mover } from "./golf.js?v=20261224-18";
-import { toWorld } from "./course.js?v=20261224-18";
-import { createCourse } from "./golf-scene.js?v=20261224-18";
-import { T, smooth } from "./stage.js?v=20261224-18";
+import { HOLES, Ball, HELPG, STEP, BR, CUP, MAXS, whole, preview, ground, inside, nameFor, versus, golfXP, speedOf, mover } from "./golf.js?v=20261224-19";
+import { toWorld } from "./course.js?v=20261224-19";
+import { createCourse } from "./golf-scene.js?v=20261224-19";
+import { T, smooth } from "./stage.js?v=20261224-19";
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), PCOL = ["#19b0e6", "#f04323", "#46ac4d", "#f2b63a"], TCOL = ["#19b0e6", "#f04323"];
 
 /* the way round each hole: how far every spot is from the cup, going round the corners. For where to aim to begin with, and whose turn it is */
