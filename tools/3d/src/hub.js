@@ -17,7 +17,7 @@ function hbList(){const want=role==="board"||role==="host";if(want===!!HB.un)ret
 const hbWho=()=>{const seen=new Set();return Object.entries(HB.in).sort((a,b)=>b[1].at-a[1].at).map(([pid,x])=>{const p=x.p.filter(i=>PPL[i]?.av&&!seen.has(i));p.forEach(i=>seen.add(i));return{pid,p,at:x.at}}).filter(x=>x.p.length).sort((a,b)=>a.at-b.at)};
 /* this phone tells everyone who's on it */
 const hbMine=()=>role==="host"?[qmId()].filter(Boolean):HB.me.filter(i=>PPL[i]);
-function hbSay(extra){if(!db||role==="board"||role==="host"&&!qmId())return;const p=hbMine(),k=p.join();if(!extra&&(k===HB.sent&&Date.now()-HB.sentAt<18e5||!p.length&&!HB.sent))return;HB.sent=k;HB.sentAt=Date.now();db.doc("voices/i_"+PID).set({k:"in",p,at:Date.now(),...(extra||{})}).catch(()=>{HB.sent=""})}
+function hbSay(extra){if(!db||role==="board"||role==="host"&&!qmId())return;const p=hbMine(),k=p.join();if(!extra&&(k===HB.sent&&Date.now()-HB.sentAt<18e5||!p.length&&!HB.sent))return;HB.sent=k;HB.sentAt=Date.now();/* (somebody running it and playing on one phone, in two tabs, counts as two) */db.doc("voices/i_"+(role==="host"?"q":"")+PID).set({k:"in",p,at:Date.now(),...(extra||{})}).catch(()=>{HB.sent=""})}
 
 /* ---------- phones ---------- */
 const hbWait=()=>!me&&role==="team"&&HB.me.length>0&&hbOn()&&!(HB.d.g==="linkee"&&HB.d.mode==="own");

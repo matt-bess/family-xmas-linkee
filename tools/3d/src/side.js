@@ -1,7 +1,8 @@
 /* ---------- the side games, from inside Linkee ----------
    Pickleball, Bauble Smash and the carols have a page of their own (games.html). A phone can go there from the waiting room, or once a game's
    been won. The TV opens the same page on top of the living room by itself, and comes back when everybody's finished or a card's dealt.
-   voices/z_tv {show: "games" or "linkee", g, at, tv} says what the TV's showing, or what somebody's asked it to show. */
+   voices/z_tv {show: "games" or "linkee", g, at, tv, by} says what the TV's showing (tv: 1, and by which screen), or what somebody's asked
+   it to show. */
 /* the newer games, from games/extra.json (build_page.py puts them in) */
 const XG=/*XG*/[];
 const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Carols","Round the piano","carol"],...XG.map(e=>[e.id,e.n,e.s,e.pic])];
@@ -9,13 +10,20 @@ const SG={d:null,first:true,ask:null,el:null,key:"",seen:0,t:0,hb:0,sub:false,g:
 const sgFree=()=>!G||G.phase==="lobby"||G.phase==="over",sgOn=()=>SG.d?.show==="games"&&Math.abs(Date.now()-SG.d.at)<200000;
 /* anything the question master does to a game that's under way brings Linkee back */
 const sgKey=()=>sgFree()?"free":[G.deal,G.phase,G.shown|0,G.clue?1:0,G.buzzer||"",G.duel?.id||"",G.steal?.id||""].join();
-const sgPut=o=>db.doc("voices/z_tv").set({...o,at:SG.seen=Date.now()}).catch(()=>{});
+/* this screen, if it's a TV. The same one after a refresh */
+const TVID=(()=>{let v="";try{v=sessionStorage.getItem(NS+"lk_tvid")||"";if(!v)sessionStorage.setItem(NS+"lk_tvid",v=Math.random().toString(36).slice(2,9))}catch(e){}return v||Math.random().toString(36).slice(2,9)})();
+const sgPut=o=>db.doc("voices/z_tv").set({...o,...(o.tv?{by:TVID}:{}),at:SG.seen=Date.now()}).catch(()=>{});
 function sgSub(){if(SG.sub||!db)return;SG.sub=true;listen(db.doc("voices/z_tv"),s=>{const d=s.exists?s.data():null,first=SG.first;SG.first=false;SG.d=d;if(role==="board"&&d&&d.at!==SG.seen)SG.ask={d,first};draw()})}
 
 /* ----- the TV ----- */
 function sgTick(){if(role!=="board"){if(SG.el)sgShut(false);return}
-  if(SG.ask&&(gReady||window.DEMO)){const{d,first}=SG.ask;SG.ask=null;SG.seen=d.at;if(d.show!=="games")sgShut(true);else if(!SG.el&&!(first&&Math.abs(Date.now()-d.at)>150000)&&(sgFree()||d.force))sgOpen(d.g)}
+  /* (what another screen says it's doing is its own business: this one only does what the phones ask) */
+  if(SG.ask&&(gReady||window.DEMO)){const{d,first}=SG.ask,oth=!!d.tv&&d.by!==TVID;SG.ask=null;SG.seen=d.at;if(d.show!=="games"){if(oth)SG.oat=0;else{SG.nx=0;sgShut(true)}}else if(oth&&!first){SG.nx=0;SG.oat=Date.now()}else if(!SG.el&&!(Date.now()-(SG.oat||0)<20000)&&!(first&&Math.abs(Date.now()-d.at)>150000)&&(d.force||sgFree()&&!rvPh()))sgWant(d)}
   if(SG.el&&SG.key!==sgKey())sgShut(true)}
+/* the game can be open as the TV in more than one place (a forgotten tab, say), and only one of them can have the side games. The one that
+   fills its screen goes straight in. One in a window waits a moment to see if another screen has them, and a tab nobody's looking at waits longer */
+const sgBig=()=>!!document.fullscreenElement||innerHeight>=screen.height-8;
+function sgWant(d){const k=SG.nx=d.at,ms=window.DEMO&&!parent.__two?0:document.hidden?7000:sgBig()?0:700+Math.random()*1300,go=()=>{if(SG.nx!==k||SG.el||role!=="board")return;SG.nx=0;/* the question master wants the games, so the reveal's over */if(rvPh())rvPut({ph:"off",once:true});sgOpen(d.g)};ms?setTimeout(go,ms):go()}
 const sgCurtain=t=>{let o=$("#sgc");if(!o){o=document.createElement("div");o.id="sgc";document.body.appendChild(o);void o.offsetWidth}o.innerHTML=`<div>${SGL.map(x=>`<img src="ui/g-${x[3]}.webp" alt="">`).join("")}<h1>${t}</h1></div>`;o.className="on";return o};
 function sgOpen(g){g=SGL.some(x=>x[0]===g)||g==="double"?g:"single";SG.g=g;SG.key=sgKey();sgCurtain("Side games");
   const f=document.createElement("iframe");f.id="tvg";f.allow="autoplay; fullscreen; screen-wake-lock";f.title="Side games";if(window.DEMO){window.__hub=parent.__hub;f.name=window.name+"g"}SG.el=f;document.body.classList.add("sgon");
@@ -26,12 +34,12 @@ function sgOpen(g){g=SGL.some(x=>x[0]===g)||g==="double"?g:"single";SG.g=g;SG.ke
 function sgShut(say){const f=SG.el;if(!f)return;SG.el=null;clearInterval(SG.hb);clearTimeout(SG.t);sgCurtain("Back to Linkee");try{f.contentWindow?.postMessage({lk:"close"},location.origin)}catch(e){}if(say)sgPut({show:"linkee",tv:1});
   setTimeout(()=>{f.remove();document.body.classList.remove("sgon");try{SHOW?.pause?.(false)}catch(e){}draw();setTimeout(()=>{const o=$("#sgc");if(o&&!SG.el){o.classList.remove("on");setTimeout(()=>{if(!SG.el)o.remove()},500)}},260)},700)}
 addEventListener("message",e=>{const f=SG.el;if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const k=e.data?.lk;
-  if(k==="ready"){f.classList.add("on");setTimeout(()=>{if(SG.el===f){const o=$("#sgc");if(o){o.classList.remove("on");setTimeout(()=>{if(SG.el===f&&!o.classList.contains("on"))o.remove()},500)}}},200)}
-  else if(k==="back")sgShut(true);else if(k==="game")SG.g=e.data.g;else if(k==="click")unlockSound();
+  if(k==="ready"){f.classList.add("on");sgPut({show:"games",g:SG.g,tv:1});setTimeout(()=>{if(SG.el===f){const o=$("#sgc");if(o){o.classList.remove("on");setTimeout(()=>{if(SG.el===f&&!o.classList.contains("on"))o.remove()},500)}}},200)}
+  else if(k==="back")sgShut(true);else if(k==="taken")sgShut(false);else if(k==="game")SG.g=e.data.g;else if(k==="click")unlockSound();
   else if(k==="full")try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){}});
 
 /* ----- phones ----- */
-function sgRow(){if(!sgFree()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn(),g=on&&SG.d.g==="double"?"single":SG.d?.g;
+function sgRow(){if(rvPh()||!sgFree()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn(),g=on&&SG.d.g==="double"?"single":SG.d?.g;
   return`<section class="sgr${on?" on":""}"><h3>${on?"On the TV now":"Side games"} <small>${on?"tap to join in":role==="host"?"to play on this phone":"while you wait"}</small></h3><div data-n="${SGL.length}">${SGL.map(([k,n,s,i])=>`<button type="button" data-act="sggo" data-v="${k}" class="${on&&k===g?"now":""}"><img src="ui/g-${i}.webp" alt=""><b>${n}</b><span>${s}</span></button>`).join("")}</div></section>`}
 function sgDraw(){for(const q of["#sgr","#sgrh"]){const e=$(q);if(!e)continue;const h=q==="#sgrh"&&$("#hbh")?.childElementCount?"":sgRow();if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}sgTick()}
 /* who's going? With several people on the phone, ask; otherwise it's whoever's holding it */
