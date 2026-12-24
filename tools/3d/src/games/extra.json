@@ -2,6 +2,6 @@
   {"id": "blank", "on": false, "n": "Blank", "s": "An empty game to copy", "pic": "smash", "ask": "Who's playing?", "css": false, "max": 8,
    "kinds": [{"k": "solo", "n": "Singles", "sides": 2, "per": 1}, {"k": "team", "n": "Teams", "sides": 2, "per": 0}]},
 
-  {"id": "golf", "on": false, "n": "Crazy golf", "s": "Nine holes in the garden", "pic": "golf", "ask": "Who's teeing off?", "css": true, "max": 4, "min": 1,
+  {"id": "golf", "on": true, "n": "Crazy golf", "s": "Nine holes in the garden", "pic": "golf", "ask": "Who's teeing off?", "css": true, "max": 4, "min": 1,
    "kinds": [{"k": "single", "n": "Singles", "sides": 4, "per": 1}, {"k": "pairs", "n": "Foursomes", "sides": 2, "per": 2}]}
 ]

@@ -119,7 +119,7 @@ draws the teams (`hbDraw()`) or people choose their own. It can be done again fo
 **The booster pack.** Cards with `pack: "booster"` stay out of the deal until every other card's been played, or the question master opens the
 pack early (`G.boost`). Test: `w89`.
 
-## Side games (24 Dec): pickleball, Bauble Smash and Carols
+## Side games (24 Dec): pickleball, Bauble Smash, Carols and crazy golf
 
 `3d/games.html` is one page for both ends: choose **The TV** on the laptop and **A player** on each phone (the QR code opens `#play`). `3d/games-demo.html` is the same thing with a made-up database: a TV and two phones in one page, playing by itself.
 
@@ -146,6 +146,18 @@ set `LATE=.25` when running `psim`, `bsim` or `csim` to check that still holds, 
 - The music is ours: every tune, chord and word is typed out in `art/carols/songs.py`, and `make_songs.py` turns it into the arrangement,
   the `gsong/*.mp3` and the note charts. All ten carols are out of copyright. To add one, add it to `songs.py` and run `make_songs.py`.
 - Scores are kept in `voices/pk_car`, next to the others.
+
+### Crazy golf (24 Dec)
+
+Nine holes round the snowy garden, for up to four people on their own balls, or two pairs taking turns with one (foursomes). It plugs in
+through `extra.json`, like any newer game.
+
+- `src/games/course.js` where everything is on each hole, for the physics, the models and the plan on the phones. `golf.js` how a ball rolls, bounces, jumps and drops, with the scoring: no drawing, so `golf/solve.mjs` can check that every hole can be done.
+- `golf-scene.js` the garden; `golf-tv.js` whose go it is, the cameras, the calls and the scorecards; `golf-pad.js` the phone as a putter (pull back and let go, or hold the button and swing it).
+- `tools/3d/golf/`: the models (`kit.py`, `links.py`, `yard.py`), the light (`world.py`) and `bake.py`, which path-traces the light into the models' colours and a light map, and writes `3d/golfset/`. About 27 minutes in full; `python3 bake.py fast` for a draft in three. `GOLFOUT=folder` writes somewhere else. Change a hole in `course.js` and it needs baking again.
+- Sounds: `art/sfx9.py`, `art/tunes3.py` (Jolly Old Saint Nicholas, 1870s, as a bossa nova) and `golf/words.py`.
+- Best rounds of nine are kept in `voices/pk_golf`.
+- Tests, from `tests/`: `./try.sh golf` makes a trial copy, then with `LKROOT=/home/claude/try3d`: `node g.mjs gs-golf.js` (a round of three; `NINE=1` for nine), `gs-golf-look.js` (every hole from the tee), `gs-golf-fx.js` (the special moments), `gs-golf-four.js` (foursomes, `"auto=0&phones=4"`), `gs-golf-drop.js`, `gs-golf-slow.js` (`"auto=0&rtc=0&lag=250"`), `gs-golf-swing.js`.
 
 ## Credits
 

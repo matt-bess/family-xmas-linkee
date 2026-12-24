@@ -3,7 +3,7 @@
 import { HOLES, BR, CUP, mover, sailAt, inside, MAXS } from "./golf.js";
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, versus = d => d === 0 ? "level" : d < 0 ? "−" + -d : "+" + d;
 export function pad(P, def) {
-  const g = {}, { esc } = P, $ = P.$, now = P.now; let cv = null, x = null, raf = 0, W = 0, HH = 0, dpr = 1, a = 0, p = 0, f = null, shot = -1, sent = -1, sentAt = 0, last = 0, lx = "", mode = "", seen = "", aimT = 0;
+  const g = {}, { esc } = P, $ = P.$, now = P.now; let cv = null, x = null, raf = 0, W = 0, HH = 0, dpr = 1, a = 0, p = 0, f = null, shot = -1, sent = -1, sentAt = 0, last = 0, lx = "", mode = "", seen = "", aimT = 0, hist = [];
   const me = () => P.S.turn === P.pid, ways = () => P.me.gput === "swing" ? "swing" : "pull";
 
   /* ---------- the waiting screen ---------- */
@@ -24,9 +24,9 @@ export function pad(P, def) {
 
   /* ---------- aiming ---------- */
   const can = () => me() && P.S.ph === "aim" && sent !== P.S.shot, pull = () => HH * .36;
-  function down(e) { if (!can()) return; e.preventDefault(); P.wake(); f = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, m: "", a0: a } }
-  function move(e) { if (!f || e.pointerId !== f.id) return; e.preventDefault(); const dx = e.clientX - f.x, dy = e.clientY - f.y; if (!f.m) { if (Math.hypot(dx, dy) < 9) return; f.m = ways() === "pull" && dy > Math.abs(dx) * .9 ? "pull" : "turn"; f.x = e.clientX; f.y = e.clientY; f.lx = e.clientX; return } if (f.m === "turn") { const d = e.clientX - f.lx, v = Math.abs(d); f.lx = e.clientX; a += d / W * (1.0 + Math.min(1.6, v * .10)); stream(); /* changed their mind: a firm pull down from here draws the putter back */ if (ways() === "pull" && dy > 46 && dy > Math.abs(dx) * 1.6) { f.m = "pull"; f.x = e.clientX; f.y = e.clientY } } else { const q = clamp(dy / pull()), o = Math.floor(p * 10); p = q; if (Math.floor(p * 10) !== o) P.buzz(5); stream() } }
-  function up(e) { if (gr && e.pointerId === gr.id) { swingOff(); return } if (!f || e.pointerId !== f.id) return; const was = f; f = null; if (was.m === "pull") { if (p > .035) putt(p); else { p = 0; stream(true) } } }
+  function down(e) { if (!can()) return; e.preventDefault(); P.wake(); hist = []; f = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, m: "", a0: a } }
+  function move(e) { if (!f || e.pointerId !== f.id) return; e.preventDefault(); const dx = e.clientX - f.x, dy = e.clientY - f.y; if (!f.m) { if (Math.hypot(dx, dy) < 9) return; f.m = ways() === "pull" && dy > Math.abs(dx) * .9 ? "pull" : "turn"; f.x = e.clientX; f.y = e.clientY; f.lx = e.clientX; return } if (f.m === "turn") { const d = e.clientX - f.lx, v = Math.abs(d); f.lx = e.clientX; a += d / W * (1.0 + Math.min(1.6, v * .10)); stream(); /* changed their mind: a firm pull down from here draws the putter back */ if (ways() === "pull" && dy > 46 && dy > Math.abs(dx) * 1.6) { f.m = "pull"; f.x = e.clientX; f.y = e.clientY } } else { const q = clamp(dy / pull()), o = Math.floor(p * 10), t = now(); p = q; hist.push([t, p]); while (hist.length > 2 && hist[1][0] < t - 70) hist.shift(); if (Math.floor(p * 10) !== o) P.buzz(5); stream() } }
+  function up(e) { if (gr && e.pointerId === gr.id) { swingOff(); return } if (!f || e.pointerId !== f.id) return; const was = f; f = null; if (was.m === "pull") { /* a finger slides a little as it lifts: go by where it was just before, unless they really were still moving */ if (hist.length && Math.abs(hist[0][1] - p) < .05) p = hist[0][1]; hist = []; if (p > .035) putt(p); else { p = 0; stream(true) } } }
   function cancel(e) { if (gr && e.pointerId === gr.id) swingOff(); if (f && e.pointerId === f.id) { f = null; p = 0; stream(true) } }
   const stream = force => { const t = now(); if (P.N?.state !== "fast") return; if (!force && t - last < 45) return; last = t; P.send({ k: "ga", s: P.S.shot, a: +a.toFixed(4), p: +p.toFixed(3), ...(gr ? { w: +(-gr.th).toFixed(3) } : {}) }) };
   function putt(v) { if (!can()) return; sent = P.S.shot; sentAt = now(); P.send({ k: "gp", s: P.S.shot, a: +a.toFixed(4), p: +v.toFixed(3) }); P.swish(v); P.buzz(25); seen = ""; g.state(P.S) }
