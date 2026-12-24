@@ -162,17 +162,30 @@ through `extra.json`, like any newer game.
 ### Shuffleboard at the Marley Arms
 
 Table shuffleboard in a snug pub on Christmas Eve: four stones a side, singles or teams of any size. The phone is the stone: slide it to line up,
-set some spin, flick it up the screen. How fast the flick is, is how hard it goes.
+then flick it up the screen. How fast the flick is, is how hard it goes (a gentle one stops well short, a big one sails off the end); curve the flick
+and the stone curls the same way.
 
-- `shuffle-rules.js` is the sliding, knocking, scoring and the computer player, with no pictures, so `tests/ssim.mjs` can play hundreds of games.
-  A shot is worked out in full the moment it's let go and handed over as a film, so the TV knows when to go slowly and where to look.
+There are three more games on the same table, picked under "Which game?" on a phone: nearest the star (a star lands somewhere new every round), three
+in a row (stop in a square to claim it, or to pinch it) and last one standing (everybody for themselves, one stone each, lose a bauble if you're off
+the board or furthest from the end). Which of them are offered is the `"more"` list in `extra.json`.
+
+- `shuffle-rules.js` is the sliding, knocking, scoring, how a flick's read (`reach`, `steady`, `curl`) and the computer player, with no pictures, so
+  `tests/ssim.mjs` can play hundreds of games. A shot is worked out in full the moment it's let go and handed over as a film, so the TV knows when to
+  go slowly and where to look. `shuffle-more.js` is the rules of the other three, and `shuffle-modes.js` how they're painted (the same few lines do the
+  board and the map) and what's said after each stone.
 - `shuffle-scene.js` is the pub, the stones, the people and Marley; `shuffle-tv.js` whose go it is, the camera, the map and the scoreboard;
   `shuffle-pad.js` the phone; `shuffle-snd.js` the sounds. Only the finished shot has to reach the TV.
+- Singles with more people than two is winner stays on: whoever's been waiting longest plays next, and somebody new goes to the back of the queue.
 - The pub (`pubset/`) is built and lit in Blender by `shuffle/pub.py` and `shuffle/bake.py` (about an hour on two cores). Its light is painted on in
   three layers, lamps, fire and fairy lights, that can be turned up and down. `shuffle/portrait.py` painted Marley, `shuffle/tree.py` the tree,
   `shuffle/sfx.py` made the sounds and `shuffle/landlady.py` the landlady (Kokoro TTS).
-- Tests: `tests/st.sh` shows the pub on its own; `tests/try.sh shuffle` and then `gs-shuffle.js` (singles), `gs-shteam.js` (eight people),
-  `gs-shone.js` (one against the computer) and `gs-shdrop.js` (phones and TVs that come and go). `sbot.js` is the pretend finger.
+- Tests, no pictures: `ssim.mjs` and `smore.mjs` (the rules), `scpu.mjs` and `scpu2.mjs` (how hard the computer is to beat), `shflick.mjs` (reading a
+  flick on a slow phone). With pictures: `tests/st.sh` shows the pub on its own; `./try.sh shuffle` makes a trial copy (`./shtry.sh` puts it in
+  `/home/claude/try-sh` with all three extra games on), then `LKROOT=<that folder> node g.mjs tag "$(cat gs-x.js)" "auto=0&phones=2" 1300 1000` with
+  `gs-shuffle.js` (singles), `gs-shteam.js` (eight people), `gs-shone.js` (one against the computer), `gs-shmore.js` (`GAME=star|row|last N=2..8`),
+  `gs-shlast.js` (somebody stopping half way), `gs-shqueue.js` (four at singles), `gs-shcurl.js` (curving), `gs-shdrop.js` (phones and TVs that come and
+  go) and `gs-shphones.js` (every size of phone). `wk-shuffle.mjs` is the iPhone's engine. `sbot.js` is the pretend finger. `GAME=shuffle node w91.mjs`
+  opens it from Linkee's chooser; on a slow machine it can draw the teams before the fifth pretend person has arrived, which isn't a fault.
 
 ## Credits
 

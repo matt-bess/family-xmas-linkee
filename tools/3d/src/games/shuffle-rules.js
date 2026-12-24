@@ -3,6 +3,8 @@
    A whole shot is worked out the moment it's let go and written down as a film (shoot()), so the TV knows what's coming: it can slow down
    for a near miss, pick a camera, or show it again. */
 export const B = { L: 5.2, W: .62, R: .036, Y0: .30, D3: .24, D2: .48, DF: 1.22 };             // D3, D2, DF: how far the lines are from the far end
+/* how deep each of the nine squares is in three in a row (all three rows fit in the scoring end) */
+export const GY = .36;
 export const Y3 = B.L - B.D3, Y2 = B.L - B.D2, YF = B.L - B.DF, XM = B.W / 2 - B.R - .008;
 export const K = { A: .62, E: .93, MU: .10, CURL: .058, W0: 4.6, DT: 1 / 240, FPS: 120 };           // A: how quickly they slow; CURL: how much spin bends them
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, R2 = B.R * 2;

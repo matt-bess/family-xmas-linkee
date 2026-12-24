@@ -3,7 +3,7 @@
      star   Nearest the star: a star lands somewhere new every round. Nearest to it scores 3, and each other one nearer than their best scores 1
      row    Three in a row: stop in a square and it's yours, until they stop in it. Get three in a line
      last   Last one standing: everybody for themselves, one stone each. Off the board, or furthest from the end, and you lose a bauble */
-import { B, YF, XM, Game, shoot, speed, pTo } from "./shuffle-rules.js";
+import { B, YF, XM, GY, Game, shoot, speed, pTo } from "./shuffle-rules.js";
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, on = p => p.on === 1;
 
 /* every kind of game has: rank(S) who'd count now; good(S, side) how pleased a side would be, for the computer player; aims(S, side, rnd) places
@@ -20,7 +20,7 @@ export class Star extends Game {
   get goals() { return [pTo(this.star[1])] }
   next() { super.next(); this.spot() } }
 
-const GY = .24, LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 export class Row extends Game {
   constructor(o) { super({ ...o, per: 5 }); this.kind = "row"; this.to = o.to || 2; this.sq = Array(9).fill(-1); this.line = null }
   /* the nine squares, counted from the far left: 0 1 2 along the end, 6 7 8 nearest us */
@@ -64,7 +64,7 @@ export class Last extends Game {
   aims(S) { const l = S.filter(on).map(p => p.y).sort((a, b) => a - b); return [[0, B.L - .26], [0, l.length ? Math.min(B.L - .22, l[0] + .22) : B.L - .32]] } }
 
 /* the computer, for any of them: pick somewhere to put it, or somebody to hit, try a few in its head, and throw the best of them as well as it can */
-export const LV = { easy: { n: 1, foe: .10, x: .100, p: .185, a: .014 }, medium: { n: 2, foe: .30, x: .075, p: .145, a: .009 }, hard: { n: 5, foe: .40, x: .050, p: .100, a: .006 } };
+export const LV = { easy: { n: 1, foe: .10, x: .120, p: .165, a: .014 }, medium: { n: 1, foe: .25, x: .080, p: .100, a: .009 }, hard: { n: 3, foe: .40, x: .055, p: .065, a: .006 } };
 export function ponder(G, level = "medium", rnd = Math.random) {
   const c = LV[level] || LV.medium, me = G.side, gs = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.0, copy = () => G.S.map(p => ({ ...p })), T = G.aims(G.S, me, rnd), foe = G.S.filter(p => on(p) && p.side !== me && p.y > YF); let best = null;
   for (let i = 0; i < c.n; i++) { const o = foe.length && rnd() < c.foe ? foe[Math.floor(rnd() * foe.length)] : null, t = T[Math.floor(rnd() * T.length)], s = rnd() < .6 ? 0 : rnd() * 1.6 - .8, x = clamp((o ? o.x + (rnd() - .5) * .04 : t[0] + (G.kind === "last" ? (rnd() - .5) * .3 : 0)) - s * .20, -XM, XM), p = o ? .58 + rnd() * .2 : pTo(t[1]) + (rnd() - .5) * .012, shot = { x, ang: 0, s, v: speed(p), p }, S = copy(); shoot(S, { ...shot, side: me, who: "?" }, false); const v = G.good(S, me) + rnd() * .15; if (!best || v > best.v0) best = { ...shot, v0: v } }
