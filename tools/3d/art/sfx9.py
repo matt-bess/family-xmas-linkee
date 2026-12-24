@@ -17,6 +17,8 @@ def main():
     n=int(.95*SR); t=T(.95); w=sum(np.sin(2*np.pi*f*t+.35*np.sin(2*np.pi*6.5*t))*g for f,g in ((988,.5),(1245,.45),(1480,.3)))*np.clip(t/.03,0,1)*(np.where(t<.24,1,np.where(t<.33,0,1)))*np.clip((.93-t)/.10,0,1); w+=bp(R.standard_normal(len(t)),1800,5200)*.10*(np.abs(w)>.02); save('toot',room(lp(w,5200),.10,.6,5200))
     t=T(.42); f=210*(1+1.5*np.exp(-t/.05))*(1+.10*np.sin(2*np.pi*17*t)*np.exp(-t/.18)); b=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t/.13); b+=.35*np.sin(2*np.pi*np.cumsum(f*2.01)/SR)*np.exp(-t/.08); save('boing',room(b,.05,.25,5200))
     save('jingle',room(jingle(1.25,14),.08,.5,9000))
+    # a ball rolling on carpet, two seconds that join up with themselves
+    n=int(2.4*SR); x=bp(R.standard_normal(n),160,620)+.35*bp(R.standard_normal(n),620,2200); k=int(.4*SR); w=np.linspace(0,1,k); y=x[k:].copy(); y[-k:]=y[-k:]*np.sqrt(1-w)+x[:k]*np.sqrt(w); save('rolling',np.concatenate([y,y[:int(.4*SR)]]),trim=False,fade=.001)
     d=2.7; b=np.zeros(int((d+1)*SR)); S=[60,62,64,67,69,72,74,76,79,81,84,86,88,91,93,96]
     for i in range(46): u=i/45; m=S[min(len(S)-1,int(u*len(S)))]+(12 if i%3==2 else 0); put(b,bell(N(m),1.1),u**.92*d,.16+.12*u)
     put(b,sweepnoise(d,lambda u:900+6500*u**1.6,lambda u:.8+0*u,lambda u:u**2.2),0,.22); save('rise',room(b,.18,1.2,8000))

@@ -19,6 +19,7 @@ COAL, CARROT = M('coal', '#14161a', .5, .3), M('carrot', '#ef7a1e', .6)
 LEAF, LEAF2 = M('leaf', '#1f4d2a', .8), M('leaf2', '#2c6b38', .8)
 GLOW, GLOW2 = M('glow', '#000', emit='#ffb860', estr=2.6), M('glow2', '#000', emit='#ffa040', estr=1.4)
 LAMP = M('lamp', '#000', emit='#ffd9a0', estr=9)
+NUM = M('num', '#000', emit='#fff3da', estr=.95)
 EMBER = M('ember', '#000', emit='#ff7a2a', estr=3.2)
 FELT = {}
 for h in C:
@@ -47,7 +48,7 @@ def cane(x, z, h=1.5, r=.075, side=1, turn=0, a=RED, b=WHITE, y=0, hook=.24, str
         q = hook * (1 - math.cos(t))
         pts.append((x + c * q, y + h - hook + hook * math.sin(t), z + sn * q))
     pts.append((x + c * 2 * hook, y + h - hook - .10, z + sn * 2 * hook))
-    striped('cane', pts, r, a, b, stripe)
+    striped('cane', pts, r, a, b, stripe, 10, 3)
 
 
 def lolly(x, z, h=.9, r=.26, a=RED, b=WHITE, y=.05, turn=0):
@@ -71,6 +72,7 @@ def gift(x, z, w, h, c, rb, turn=0, y=0, d=None):
 
 
 def lamp(x, z, y=0, h=2.1, e=70):
+    tall(x, z, .10)
     cy('lp', x, y - .05, z, .09, .14, IRON, 10, .06)
     cy('lp', x, y, z, .035, h, IRON, 8)
     cy('lp', x, y + h * .32, z, .055, .05, IRON, 8)
@@ -84,9 +86,16 @@ def lamp(x, z, y=0, h=2.1, e=70):
     point('lpt', p3(x, y + h + .16, z), e, (1, .74, .42), 'a', .12).visible_glossy = False
 
 
+def tall(x, z, r):
+    """remember where the tall thin things are, so the game's camera can look past them"""
+    o = S['o']
+    POSTS.append((round(x + o[0], 2), round(z + o[2], 2), r))
+
+
 def post(x, z, h=2.7):
+    tall(x, z, .08)
     n = 9
-    striped('post', [(x, -.05, z), (x, h, z)], .05, RED, WHITE, .2, 1, 8, .05)
+    striped('post', [(x, -.05, z), (x, h, z)], .05, RED, WHITE, .16, 8)
     sp('kn', x, h + .05, z, .085, GOLD, 10)
     sp('kc', x, h + .11, z, .07, SNOW2, 8, (1, .5, 1))
     sp('ft', x, .03, z, .17, SNOW2, 10, (1, .4, 1))
@@ -114,7 +123,7 @@ def sign(x, z, n, col, turn=.25):
     bx('sg', x, 1.02, z + .02, .50, .50, .06, col, .03, turn, seg=2)
     bx('sg', x, 1.02, z + .008, .57, .57, .05, WHITE, .035, turn, seg=2)
     sn, cs = math.sin(turn), math.cos(turn)
-    tx('sgn', str(n), x + .056 * sn, 1.02, z + .02 + .056 * cs, .42, WHITE, .008, turn)
+    tx('sgn', str(n), x + .056 * sn, 1.02, z + .02 + .056 * cs, .42, NUM, .008, turn)
     sp('sgs', x, 1.315, z + .01, .2, SNOW2, 12, (1.45, .32, .35), (0, 0, turn))
 
 
@@ -122,7 +131,7 @@ def snowman(x, z, h=1.2, turn=.2, sc=RED, hat=True, y=0, arms=True):
     ux, uz = math.sin(turn), math.cos(turn)
     sx, sz = uz, -ux
     for r, c in ((.36, .30), (.27, .80), (.20, 1.20)):
-        sp('sm', x, y + c * h, z, r * h, SNOW2, 20, (1, .92, 1))
+        sp('sm', x, y + c * h, z, r * h, SNOW2, 36, (1, .92, 1))
     q = lambda f, k, u: (x + ux * f * h + sx * k * h, y + u * h, z + uz * f * h + sz * k * h)
     for sg in (-1, 1):
         sp('eye', *q(.178, sg * .07, 1.25), .024 * h, COAL, 8)
@@ -319,7 +328,7 @@ def h4():
     lamp(-3.55, -2.6)
     lamp(1.75, -9.4)
     bx('ns', 2.6, .62, -.9, .85, .34, .05, WOOD, .02, -.2)
-    tx('nst', 'THIN ICE', 2.6 + .03, .62, -.9 + .035, .17, WHITE, .004, -.2)
+    tx('nst', 'THIN ICE', 2.6 + .03, .62, -.9 + .035, .17, NUM, .004, -.2)
     cy('nsp', 2.6, 0, -.93, .035, .6, WOOD2, 8)
     sp('nss', 2.6, .80, -.9, .2, SNOW2, 10, (2.2, .3, .3), (0, 0, -.2))
 
@@ -500,7 +509,7 @@ def h8():
         cy('ap', sg * .80, 0, zf, .06, 1.12, WOOD, 10)
         sp('aps', sg * .80, 1.14, zf, .085, SNOW2, 8, (1, .5, 1))
     bx('apb', 0, 1.02, zf, 1.72, .30, .07, WOOD, .02)
-    tx('apt', 'MARLEY', 0, 1.02, zf + .045, .23, WHITE, .008)
+    tx('apt', 'MARLEY', 0, 1.02, zf + .045, .23, NUM, .008)
     for sg in (-1, 1):
         bone(sg * .62, 1.02, zf + .05, .13, .35 * sg)
     sp('apn', 0, 1.18, zf, .3, SNOW2, 14, (2.7, .22, .22))
@@ -524,7 +533,7 @@ def h8():
         bone(x + .4, .07, z + .3, .15, R.uniform(0, 3), True)
     lamp(-2.85, -4.4)
     lamp(2.9, -6.6)
-    lamp(-1.6, .1)
+    lamp(-2.35, -1.7)
 
 
 BONE = M('bone', '#f3ead6', .7, .1)

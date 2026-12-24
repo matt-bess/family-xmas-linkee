@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="480" viewBox="0 0 288 240">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc96a"/><stop offset="1" stop-color="#23803a"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a48"/><stop offset="1" stop-color="#d22a12"/></linearGradient><radialGradient id="b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#eef4fa"/><stop offset="1" stop-color="#b3c6d8"/></radialGradient><clipPath id="pole"><rect x="172" y="16" width="13" height="164" rx="6"/></clipPath><clipPath id="ball"><circle cx="86" cy="156" r="43"/></clipPath></defs>
+<ellipse cx="150" cy="192" rx="134" ry="42" fill="#fff"/><ellipse cx="150" cy="187" rx="123" ry="34" fill="url(#g)"/>
+<path d="M36 178 a123 34 0 0 1 228 0 a123 30 0 0 0 -228 0z" fill="#fff" opacity=".22"/>
+<ellipse cx="178" cy="182" rx="32" ry="10.5" fill="#fff"/><ellipse cx="178" cy="183" rx="27" ry="8" fill="#0c1b22"/>
+<g clip-path="url(#pole)"><rect x="172" y="16" width="13" height="164" fill="#fff"/><g fill="#d8261b"><path d="M168 34l22-14v13l-22 14zM168 60l22-14v13l-22 14zM168 86l22-14v13l-22 14zM168 112l22-14v13l-22 14zM168 138l22-14v13l-22 14zM168 164l22-14v13l-22 14zM168 190l22-14v13l-22 14z"/></g></g>
+<circle cx="178.500" cy="15" r="9" fill="#f5c542" stroke="#8a5a10" stroke-width="2.500"/>
+<path d="M185 28 C210 18 226 40 256 30 L256 82 C226 92 210 70 185 80 Z" fill="url(#r)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<g stroke="#fff" stroke-width="4.500" stroke-linecap="round"><path d="M220 42v26M208.700 48.500l22.600 13M208.700 61.500l22.600-13"/></g>
+<ellipse cx="90" cy="198" rx="42" ry="9" fill="#0b3a18" opacity=".45"/>
+<circle cx="86" cy="156" r="43" fill="url(#b)"/><g clip-path="url(#ball)"><path d="M36 146 Q86 126 136 146 L136 172 Q86 152 36 172Z" fill="#1f9fe0"/><g stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M86 139v20M77.300 144l17.400 10M77.300 154l17.400-10"/><path d="M54 144v18M46.200 148.500l15.600 9M46.200 157.500l15.600-9"/><path d="M118 144v18M110.200 148.500l15.600 9M110.200 157.500l15.600-9"/></g></g>
+<circle cx="86" cy="156" r="43" fill="none" stroke="#fff" stroke-width="5"/><path d="M58 132a38 38 0 0 1 20-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+<g fill="none" stroke="#e8bd4a" stroke-width="7" stroke-linecap="round"><path d="M22 132c-5 15-5 32 1 47"/><path d="M8 144c-3 10-3 19 0 28" opacity=".6"/></g></svg>

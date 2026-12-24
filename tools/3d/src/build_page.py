@@ -4,6 +4,7 @@ import os
 H=os.path.dirname(os.path.abspath(__file__)); D=H+'/'; REPO=os.path.abspath(H+'/../../..')
 if os.path.exists(REPO+'/3d'): SRC,OUT=REPO+'/index.html',REPO+'/3d/index.html'                 # in the repo: tools/3d/src
 else: SRC,OUT='/home/claude/family-xmas-linkee/index.html','/home/claude/v3/index.html'      # in the workshop
+if os.environ.get('LKOUT'): OUT=os.environ['LKOUT']+'/index.html'                                # a trial copy somewhere else (tests/try.sh)
 BUILD=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] else '20261223-1'
 s=open(SRC,encoding='utf-8').read(); rd=lambda f:open(D+f,encoding='utf-8').read(); n=0
 def r(a,b,cnt=1):

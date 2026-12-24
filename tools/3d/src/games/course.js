@@ -8,7 +8,8 @@ export const ring = (x, z, r, n = 24, a0 = 0, a1 = 2 * PI) => Array.from({ lengt
 const box = (x, z, w, d) => [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]];
 
 /* out: the edge. blk: solid things {p: shape} or {x, z, r}, with what they are (k) and how bouncy (e). prof: how the ground goes up and down along z, [z, height].
-   hump: {x, z, rx, rz, h}. zone: a patch with its own grip. mov: moving things */
+   hump: {x, z, rx, rz, h}. zone: a patch with its own grip. mov: moving things. belt: inside
+   the windmill, where the floor carries a slow ball on out so it can't stop where nobody can see it */
 export const HOLES = [
   { id: "cane", n: "Candy Cane Lane", tip: "Straight up the middle", par: 2, felt: "#2f9a4a", at: [-9.6, 21.5, 0], tee: [0, 0], cup: [.3, -8.3],
     out: round([[-1, .95, .3], [1, .95, .3], [1, -9.3, .5], [-1, -9.3, .5]]),
@@ -21,7 +22,7 @@ export const HOLES = [
   { id: "mill", n: "The Windmill", tip: "Mind the sails", par: 3, felt: "#1f7fb8", at: [9.6, 21.5, 0], tee: [0, 0], cup: [.0, -9.1],
     out: [...round([[-1.05, .95, .3], [1.05, .95, .3], [1.05, -6.35, .2], [1.75, -6.75, .3], [1.75, -10.3, .8], [-1.75, -10.3, .8], [-1.75, -6.75, .3], [-1.05, -6.35, .2]])],
     blk: [{ p: [[-1.05, -4.1], [-.36, -4.1], [-.36, -5.7], [-1.05, -5.7]], k: "mill" }, { p: [[.36, -4.1], [1.05, -4.1], [1.05, -5.7], [.36, -5.7]], k: "mill" }],
-    mov: [{ k: "sail", x: 0, z: -3.86, hub: 1.62, len: 1.52, w: .36, per: 7.2, n: 4 }] },
+    belt: { z0: -4.0, z1: -5.85, v: .9 }, mov: [{ k: "sail", x: 0, z: -3.86, hub: 1.62, len: 1.52, w: .36, per: 7.2, n: 4 }] },
 
   { id: "pond", n: "The Frozen Pond", tip: "Gently, it's slippery", par: 3, felt: "#2f9a4a", at: [10.2, 6.2, 0], tee: [0, 0], cup: [-.1, -9.2],
     out: round([[-.95, .95, .3], [.95, .95, .3], [.95, -1.7, .4], [2.5, -2.5, .9], [2.9, -5.0, 1.2], [1.9, -6.9, .8], [.95, -7.5, .4], [.95, -10.1, .5], [-.95, -10.1, .5], [-.95, -7.5, .4], [-2.1, -6.8, .9], [-2.9, -4.7, 1.2], [-2.3, -2.4, .9], [-.95, -1.7, .4]]),

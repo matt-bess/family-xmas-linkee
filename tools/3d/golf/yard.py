@@ -240,7 +240,7 @@ m = C[2]['mov'][0]
 for k in range(4):
     a = 2 * math.pi * k / 4
     q = lambda r, w, zz=0: (math.sin(a) * r + math.cos(a) * w, -math.cos(a) * r + math.sin(a) * w, zz)
-    striped('sl', [q(.06, 0), q(m['len'], 0)], .034, RED, WHITE, .16, 1, 8, .04)
+    striped('sl', [q(.06, 0), q(m['len'], 0)], .034, RED, WHITE, .14, 8)
     for w in (-m['w'] / 2, m['w'] / 2):
         tu('sl', [q(.34, w, .01), q(m['len'] - .02, w, .01)], .014, WHITE, kind='POLY')
     for i in range(6):
@@ -321,7 +321,7 @@ sp('pghb', 0, .745, 0, .04, WHITE, 10)
 dyn('santa')                                # looking up at the ball, facing +z
 SKIN = M('skin', '#f0b48c', .6, .05)
 sp('sb', 0, .16, 0, .27, RED, 20, (1.05, .95, .85))
-sp('sh', 0, .50, .02, .165, SKIN, 18)
+sp('sh', 0, .50, .02, .165, SKIN, 40)
 for a, b, r in ((0, .41, .13), (-.09, .44, .10), (.09, .44, .10), (-.13, .52, .07), (.13, .52, .07), (0, .33, .10)):
     sp('sbd', a, b, .10, r, WHITE, 12, (1, 1, .8))
 for sg in (-1, 1):
@@ -356,7 +356,7 @@ sp('fgs', .24, 1.07, .02, .055, WHITE, 10, (1, 1, .35))
 
 dyn('putter')                               # the grip is at the middle, the head hangs down -y and faces +x
 cy('pts', 0, -.78, 0, .012, .72, M('steel3', '#cfd6de', .25, .9), 8)
-striped('ptg', [(0, -.22, 0), (0, .06, 0)], .022, RED, WHITE, .07, 1, 8, .02)
+striped('ptg', [(0, -.22, 0), (0, .06, 0)], .022, RED, WHITE, .06, 8)
 bx('pth', .012, -.795, .055, .045, .06, .20, M('head', '#2b333d', .35, .6), .015, seg=2)
 bx('ptf', .036, -.795, .055, .008, .05, .18, GOLD, .003)
 

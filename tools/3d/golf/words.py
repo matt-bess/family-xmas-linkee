@@ -25,7 +25,7 @@ R = np.random.default_rng(3)
 m = int(.45 * SR)
 h = sg.sosfilt(sg.butter(2, 2600, 'low', fs=SR, output='sos'), R.standard_normal(m) * np.exp(-np.arange(m) / SR / .10))
 h /= np.sqrt((h ** 2).sum())
-y = np.concatenate([x, np.zeros(m)])
+y = np.concatenate([x, np.zeros(m - 1)])
 y = y + .16 * sg.fftconvolve(x, h)[:len(y)]
 y = np.tanh(y / np.abs(y).max() * 1.5)
 y *= .9 / np.abs(y).max()

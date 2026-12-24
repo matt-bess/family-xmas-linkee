@@ -79,45 +79,69 @@ def tx(name, s, x, y, z, size, m, ext=.012, turn=0, font='Oswald-Bold.ttf', flat
     return o
 
 
-def striped(name, pts, r, a, b, stripe=.13, twist=1, ring=10, ds=.035, base=True):
-    """a stick of rock: a round bar along pts with the stripes winding round it"""
+def striped(name, pts, r, a, b, stripe=.13, ring=10, sub=1):
+    """a stick of rock: a round bar along pts with two stripes winding round it. Every ring of points is slid along the bar as it goes round,
+    so that the edges of the stripes are edges of the model: clean lines, and far fewer points. sub: rings to a stripe, for bars that bend"""
     P = [Vector(p3(*p)) for p in pts]
     L = [0]
     for i in range(1, len(P)):
         L.append(L[-1] + (P[i] - P[i - 1]).length)
-    n = max(2, int(L[-1] / ds))
+    tot = L[-1]
+
     def pos(s):
         for i in range(1, len(P)):
             if s <= L[i] or i == len(P) - 1:
-                t = (s - L[i - 1]) / max(1e-6, L[i] - L[i - 1])
-                return P[i - 1].lerp(P[i], t)
-    vs, fs, mi = [], [], []
-    up = None
-    for i in range(n + 1):
-        s = L[-1] * i / n
-        p = pos(s)
-        d = (pos(min(L[-1], s + .01)) - pos(max(0, s - .01))).normalized()
+                return P[i - 1].lerp(P[i], (s - L[i - 1]) / max(1e-6, L[i] - L[i - 1]))
+    m = max(2, int(tot / .02))
+    F, up = [], None                                       # which way is up, all along it
+    for i in range(m + 1):
+        s = tot * i / m
+        d = (pos(min(tot, s + .01)) - pos(max(0, s - .01))).normalized()
         if up is None:
             up = d.orthogonal().normalized()
         up = (up - d * up.dot(d)).normalized()
-        q = d.cross(up)
-        for j in range(ring):
+        F.append((pos(s), up.copy(), d.cross(up)))
+
+    def fr(s):
+        u = s / tot * m
+        i = min(m - 1, int(u))
+        t = u - i
+        return tuple(F[i][k].lerp(F[i + 1][k], t) for k in range(3))
+    ds = stripe / sub
+    n = int(math.ceil(tot / ds)) + 2 * sub
+    vs, fs, mi = [], [], []
+    for i in range(n + 1):
+        for j in range(ring + 1):
+            c, u, q = fr(min(tot, max(0, i * ds - 2 * stripe * j / ring)))
             t = 2 * math.pi * j / ring
-            vs.append(p + (up * math.cos(t) + q * math.sin(t)) * r)
+            vs.append(c + (u * math.cos(t) + q * math.sin(t)) * r)
+    w = ring + 1
     for i in range(n):
         for j in range(ring):
-            k = (j + 1) % ring
-            fs.append((i * ring + j, i * ring + k, (i + 1) * ring + k, (i + 1) * ring + j))
-            u = (L[-1] * (i + .5) / n / stripe + twist * (j + .5) / ring) % 2
-            mi.append(0 if u < 1 else 1)
-    fs.append(tuple(range(ring - 1, -1, -1)))
-    mi.append(0)
-    fs.append(tuple(n * ring + j for j in range(ring)))
-    mi.append(0)
+            fs.append((i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j))
+            mi.append((i // sub) % 2)
+    k = len(vs)
+    for s in (0, tot):
+        c, u, q = fr(s)
+        vs.extend(c + (u * math.cos(2 * math.pi * j / ring) + q * math.sin(2 * math.pi * j / ring)) * r for j in range(ring))
+    fs += [tuple(range(k + ring - 1, k - 1, -1)), tuple(range(k + ring, k + 2 * ring))]
+    mi += [0, 0]
     ob = mesh_ob(name, vs, fs, a, True)
     ob.data.materials.append(b)
     ob.data.polygons.foreach_set('material_index', mi)
+    tidy(ob)
     return ob
+
+
+def tidy(ob, d=1e-4):
+    """join points that are in the same place, and lose anything that's come to nothing"""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=d)
+    bmesh.ops.dissolve_degenerate(bm, dist=d, edges=bm.edges[:])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(ob.data)
+    bm.free()
 
 
 # ------------------------------------------------ the ground, the same as golf.js has it
@@ -236,40 +260,56 @@ def along(P, ds):
 RAIL = [(0, -.06), (0, .105), (.018, .142), (.055, .158), (.092, .142), (.110, .105), (.110, -.06)]
 
 
-def rail(h, a, b, stripe=.2, slant=.05, base=None, ds=.04, prof=RAIL):
-    """the rail round a hole, striped like rock"""
-    A, L = along(h['out'], ds)
-    k = max(2, 2 * round(L / stripe / 2))
-    stripe = L / k
+def rail(h, a, b, stripe=.2, slant=.62, base=None, sub=4, prof=RAIL):
+    """the rail round a hole, striped like rock. As with striped(), each ring of points slides along as it goes over, so the stripes are clean.
+    Where the ground steps up or down it's cut, and the ends are filled in"""
+    A, L = along(h['out'], .01)
+    n = len(A)
     f = base or (lambda x, z: ground(h, x, z))
+    Y = [f(p.x, p.y) for p, _, _ in A]
+    k = max(2, 2 * round(L / stripe / 2))
+    ds = L / k / sub
+    N, Q = k * sub, len(prof)
+    sh = [0]
+    for i in range(1, Q):
+        sh.append(sh[-1] + slant * math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]))
+
+    def at_(s, c):
+        u = (s % L) / L * n
+        i = int(u) % n
+        t = u - int(u)
+        p, q, y0, y1 = A[i], A[(i + 1) % n], Y[i], Y[(i + 1) % n]
+        if abs(y0 - y1) > .1:
+            t = round(t)
+        v = p[0].lerp(q[0], t) + (p[1].lerp(q[1], t)).normalized() * prof[c][0]
+        return (v.x, -v.y, y0 + (y1 - y0) * t + prof[c][1])
+    J = [(i + .5) / n * L for i in range(n) if abs(Y[i] - Y[(i + 1) % n]) > .1]
     vs, fs, mi = [], [], []
-    N, Q = len(A), len(prof)
-    for p, nr, s in A:
-        y = f(p.x, p.y)
-        for o, u in prof:
-            q = p + nr * o
-            vs.append((q.x, -q.y, y + u))
-    for i in range(N):
-        j = (i + 1) % N
-        jump = abs(vs[i * Q][2] - vs[j * Q][2]) > .1
-        for c in range(Q - 1):
-            if jump:
-                continue
-            fs.append((i * Q + c, j * Q + c, j * Q + c + 1, i * Q + c + 1))
-            u = ((A[i][2] + L / N / 2 + c * slant) / stripe) % 2
-            mi.append(0 if u < 1 else 1)
-        if jump:
-            for t in (i, j):
-                fs.append(tuple(t * Q + c for c in range(Q)))
-                mi.append(1)
+    if not J:
+        for i in range(N):
+            vs += [at_(i * ds - sh[c], c) for c in range(Q)]
+        for i in range(N):
+            j = (i + 1) % N
+            for c in range(Q - 1):
+                fs.append((i * Q + c, j * Q + c, j * Q + c + 1, i * Q + c + 1))
+                mi.append((i // sub) % 2)
+    for a0, b0 in zip(J, J[1:] + [J[0] + L]) if J else []:
+        e = .012
+        i0, i1, k0 = int(a0 / ds), int(math.ceil((b0 + sh[-1]) / ds)), len(vs) // Q
+        for i in range(i0, i1 + 1):
+            vs += [at_(min(b0 - e, max(a0 + e, i * ds - sh[c])), c) for c in range(Q)]
+        for i in range(i1 - i0):
+            for c in range(Q - 1):
+                q = (k0 + i) * Q + c
+                fs.append((q, q + Q, q + Q + 1, q + 1))
+                mi.append(((i + i0) // sub) % 2)
+        for t in (k0, k0 + i1 - i0):
+            fs.append(tuple(t * Q + c for c in range(Q)))
+            mi.append(1)
     ob = mesh_ob('rail', vs, fs, a, True, p3(0, 0, 0))
     ob.data.materials.append(b)
     ob.data.polygons.foreach_set('material_index', mi)
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(ob.data)
-    bm.free()
+    tidy(ob)
     ob.data.shade_smooth()
     return ob
 

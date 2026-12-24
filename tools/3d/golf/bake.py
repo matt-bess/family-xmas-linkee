@@ -4,8 +4,8 @@ sys.argv = ['world.py', 'bake'] + sys.argv[1:]
 from world import *
 
 import cv2, struct
-OUT = REPO + '/3d/golfset/'
 import os
+OUT = os.environ.get('GOLFOUT', REPO + '/3d/golfset') + '/'
 os.makedirs(OUT, exist_ok=True)
 FAST = 'fast' in sys.argv
 LX0, LX1, LZ0, LZ1 = -18.0, 18.0, -28.5, 27.5           # what the lightmap covers
@@ -147,10 +147,28 @@ def put(b):
     return o
 
 
+def zz(a, bits):
+    """differences from one to the next, small ones as small numbers, a plane of bytes at a time: it squeezes much better that way"""
+    t, u = (np.int16, np.uint16) if bits == 16 else (np.int32, np.uint32)
+    a = np.asarray(a).astype(np.int64)
+    d = np.diff(a, prepend=0).astype(t).astype(np.int64)
+    z = ((d << 1) ^ (d >> 63)).astype(u)
+    return b''.join(((z >> (8 * k)) & 255).astype(np.uint8).tobytes() for k in range(bits // 8))
+
+
+def put_mesh(v, i):
+    r = v.view(np.uint8).reshape(-1, 16)
+    q = r[:, :8].copy().view('<i2').reshape(-1, 4)
+    b = b''.join(zz(q[:, k], 16) for k in range(4))
+    for k in (8, 9, 10, 12, 13, 14):
+        b += np.diff(r[:, k].astype(np.int16), prepend=0).astype(np.uint8).tobytes()
+    return {'v': put(b), 'nv': len(v), 'i': put(zz(i.ravel(), 32)), 'ni': int(i.size)}
+
+
 for g in GROUPS:
     L = bake(J[g], 32 if FAST else 160, 'DIFFUSE')
     v, i = pack(J[g], L)
-    meta['groups'][g] = {'v': put(v.tobytes()), 'nv': len(v), 'i': put(i.tobytes()), 'ni': int(i.size)}
+    meta['groups'][g] = put_mesh(v, i)
     stamp('baked', g, len(v), 'points', len(i), 'triangles')
 
 # things that move: only their own shading (how open each bit is to the sky), because the game lights them live
@@ -167,13 +185,14 @@ for g in sorted(G):
         continue
     J[g].hide_render = False
     L = bake(J[g], 48, 'DIFFUSE')
-    L = np.clip(L, 0, 1)
+    L = .34 + .66 * np.clip(L, 0, 1)                      # never quite black, or what's just inside a brim darkens the face below it
     v, i = pack(J[g], L, False, scale=1 / 8000.0)
-    meta['dyn'][g[2:]] = {'v': put(v.tobytes()), 'nv': len(v), 'i': put(i.tobytes()), 'ni': int(i.size)}
+    meta['dyn'][g[2:]] = put_mesh(v, i)
     J[g].hide_render = True
 stamp('moving things done')
 meta['bulbs'] = [list(b) for b in BULBS]
 meta['trees'] = [list(t) for t in TREES]
+meta['posts'] = [list(p) for p in POSTS]
 meta['lm'] = [LX0, LX1, LZ0, LZ1]
 
 # the flat parts, lit from the lightmap: each hole's carpet, then the snow
@@ -203,9 +222,13 @@ for o in flats:
         p = P[used]
         fl[nm] = {'v': put(p.astype('<f4').tobytes()), 'nv': len(p), 'n': put(np.pad(np.round(N[used] * 127), ((0, 0), (0, 1))).astype(np.int8).tobytes()), 'i': put(rm[t].astype(np.uint32).tobytes()), 'ni': int(t.size)}
 meta['flat'] = fl
-open(OUT + 'world.bin', 'wb').write(blob)
+if os.path.exists(OUT + 'world.json'):                       # keep the last light map's brightness, in case it isn't being made again
+    meta['lmax'] = json.load(open(OUT + 'world.json')).get('lmax', 1.09)
+import gzip
+squeezed = gzip.compress(bytes(blob), 9, mtime=0)
+open(OUT + 'world.bin', 'wb').write(squeezed)
 json.dump(meta, open(OUT + 'world.json', 'w'), separators=(',', ':'))
-stamp('written', len(blob) // 1024, 'KB')
+stamp('written', len(blob) // 1024, 'KB, squeezed to', len(squeezed) // 1024, 'KB')
 
 if 'geo' in sys.argv:
     sys.exit()
@@ -241,11 +264,11 @@ cd.sensor_fit = 'HORIZONTAL'
 cd.ortho_scale = LX1 - LX0
 co.location = ((LX0 + LX1) / 2, -(LZ0 + LZ1) / 2, 30)
 s.camera = co
-W = 768 if FAST else 2304
+W = 768 if FAST else 1536
 s.render.resolution_x, s.render.resolution_y = W, round(W * (LZ1 - LZ0) / (LX1 - LX0))
 s.render.resolution_percentage = 100
 s.render.film_transparent = False
-cycles(24 if FAST else 72)
+cycles(24 if FAST else 56)
 s.cycles.use_adaptive_sampling = True
 s.render.image_settings.file_format = 'OPEN_EXR'
 s.render.image_settings.color_depth = '32'
