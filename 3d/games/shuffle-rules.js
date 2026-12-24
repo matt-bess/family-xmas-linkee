@@ -19,7 +19,7 @@ export const HELP = { easy: { p: .58, a: .30, x: .5, dead: .17 }, medium: { p: .
 /* the spin's in the flick. pts: the finger's way up the screen, [x, y] in pixels, y downwards. A curve through them all gives how much it turned on the
    way, to the right (+) or left; and the way it set off, which is where the stone's sent. own: how much this person's thumb always turns */
 export function curl(pts, help = "easy", own = 0) {
-  const h = HELP[help] || HELP.easy, a = pts[0], z = pts[pts.length - 1], H = a && z ? a[1] - z[1] : 0, none = { s: 0, turn: 0, lean: H > 0 ? Math.atan2(z[0] - a[0], H) : 0 }; if (pts.length < 5 || H < 40) return none;
+  const h = HELP[help] || HELP.easy, a = pts[0], z = pts[pts.length - 1], H = a && z ? a[1] - z[1] : 0, none = { s: 0, turn: 0, lean: H > 0 ? Math.atan2(z[0] - a[0], H) : 0 }; if (pts.length < 4 || H < 40) return none;
   let n = 0, S1 = 0, S2 = 0, S3 = 0, S4 = 0, X0 = 0, X1 = 0, X2 = 0; for (const [x, y] of pts) { const s = (a[1] - y) / H, q = x - a[0], s2 = s * s; n++; S1 += s; S2 += s2; S3 += s2 * s; S4 += s2 * s2; X0 += q; X1 += q * s; X2 += q * s2 }
   /* x = c0 + c1 s + c2 s² */ const D = n * (S2 * S4 - S3 * S3) - S1 * (S1 * S4 - S3 * S2) + S2 * (S1 * S3 - S2 * S2); if (Math.abs(D) < 1e-9) return none;
   const c1 = (n * (X1 * S4 - S3 * X2) - X0 * (S1 * S4 - S3 * S2) + S2 * (S1 * X2 - X1 * S2)) / D, c2 = (n * (S2 * X2 - X1 * S3) - S1 * (S1 * X2 - X1 * S2) + X0 * (S1 * S3 - S2 * S2)) / D, turn = Math.atan2(c1 + 2 * c2, H) - Math.atan2(c1, H), d = turn - own, w = clamp((Math.abs(d) - h.dead) / .50), s = Math.sign(d) * w;
@@ -104,7 +104,7 @@ export class Game {
 
 /* ---------- a computer player ---------- */
 /* it tries a few dozen shots in its head, keeps the one that leaves its side best off, and then throws it as well as somebody of its level would */
-export const CPU = { easy: { n: 2, foe: .2, x: .100, p: .110, a: .014 }, medium: { n: 3, foe: .35, x: .075, p: .078, a: .009 }, hard: { n: 7, foe: .45, x: .048, p: .048, a: .006 } };
+export const CPU = { easy: { n: 2, foe: .2, x: .100, p: .110, a: .014 }, medium: { n: 3, foe: .3, x: .080, p: .096, a: .011 }, hard: { n: 5, foe: .4, x: .055, p: .068, a: .007 } };
 export function think(G, level = "medium", rnd = Math.random) {
   const c = CPU[level] || CPU.medium, me = G.side, gs = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.0, copy = () => G.S.map(p => ({ ...p })), value = S => { const r = tally(S); let v = r.side === me ? r.pts * 1.0 : r.side >= 0 ? -r.pts * 1.0 : 0; for (const p of S) if (p.on === 1 && worth(p)) v += (p.side === me ? 1 : -1) * (.12 * worth(p)); return v };
   let best = null; const foe = G.S.filter(p => p.on === 1 && p.side !== me && worth(p));
