@@ -13,7 +13,7 @@ const hbSide=g=>g&&g!=="linkee",hbIds=a=>(Array.isArray(a)?a:[]).map(String).fil
 function hbSub(){if(HB.sub||!db)return;HB.sub=true;listen(db.doc("voices/z_hub"),s=>{const d=s.exists?s.data():null;if(d&&HB.d&&s.metadata.fromCache&&(+d.at||0)<(+HB.d.at||0))return;HB.d=d;HB.got=true;draw()})}
 /* who's on each phone. If somebody's on two, the newer one counts */
 function hbList(){const want=role==="board"||role==="host";if(want===!!HB.un)return;if(!want){try{HB.un()}catch(e){}HB.un=null;HB.in={};return}
-  HB.un=db.collection("voices").where("k","==","in").onSnapshot(s=>{const o={};s.docs.forEach(x=>{const d=x.data(),pid=x.id.slice(2);if(Date.now()-(+d.at||0)<10*36e5)o[pid]={p:hbIds(d.p),at:+d.at||0,mv:String(d.mv||""),ma:+d.ma||0}});HB.in=o;if(role==="board")hbMoves();draw()},()=>{HB.un=null;setTimeout(draw,4000)})}
+  HB.un=db.collection("voices").where("k","==","in").onSnapshot(s=>{const o={};s.docs.forEach(x=>{const d=x.data(),pid=x.id.slice(2);if(Date.now()-(+d.at||0)<10*36e5)o[pid]={p:hbIds(d.p),at:+d.at||0,mv:String(d.mv||""),ma:+d.ma||0}});HB.in=o;HB.ing=true;if(role==="board")hbMoves();draw()},()=>{HB.un=null;setTimeout(draw,4000)})}
 const hbWho=()=>{const seen=new Set();return Object.entries(HB.in).sort((a,b)=>b[1].at-a[1].at).map(([pid,x])=>{const p=x.p.filter(i=>PPL[i]?.av&&!seen.has(i));p.forEach(i=>seen.add(i));return{pid,p,at:x.at}}).filter(x=>x.p.length).sort((a,b)=>a.at-b.at)};
 /* this phone tells everyone who's on it */
 const hbMine=()=>role==="host"?[qmId()].filter(Boolean):HB.me.filter(i=>PPL[i]);

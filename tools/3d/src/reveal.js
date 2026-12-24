@@ -95,9 +95,19 @@ function rvHost(){const e=$("#rvh");if(!e)return;const ph=rvPh(),n=rvN(),done=RV
   else h=`<section class="rvhp on"><h3>It's open!</h3><p>Look at the TV…</p></section>`;
   if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}
 function rvClick(a){switch(a){
-  case"rvgo":case"rvall":{const q=qmId();if(sgOn())sgPut({show:"linkee"});RVM.n=0;hbClear(a==="rvall");rvPut({id:"r"+Date.now().toString(36),ph:"scan",c:joinCode||"",tag:["To everybody",q?"love from "+PPL[q].name:"love from Santa"]});if(a==="rvall"){toast("All clear. The TV's back at the very start.");scrollTo({top:0,behavior:"smooth"})}return true}
+  case"rvgo":case"rvall":{if(sgOn())sgPut({show:"linkee"});RVM.n=0;hbClear(a==="rvall");rvPut({id:"r"+Date.now().toString(36),ph:"scan",c:joinCode||"",tag:rvTag()});if(a==="rvall"){toast("All clear. The TV's back at the very start.");scrollTo({top:0,behavior:"smooth"})}return true}
   case"rvpick":role=null;LS.set("lk_role",null);RV.skip=true;draw();return true;
   case"rvgift":rvPut({ph:"gift"});scrollTo({top:0,behavior:"smooth"});return true;case"rvopen":rvPut({ph:"open"});return true;case"rvoff":rvPut({ph:"off",once:true});return true;
   case"rvme":rvMotion().then(()=>{RVM.id=RV.d?.id;if(!RVM.on)toast("This phone won't share its movement.");draw()});return true;
   case"rvok":unlockSound?.();rvMotion().then(k=>{if(k){fx(rvPh()==="scan"?"pop":"bells");buzzHap(40)}rvSend(true);draw()});return true}return false}
-function rvTick(){if(RV.got||role!=="board"||gate)$("#rvt0")?.remove();rvCount();if(role==="board")rvTV();else{const e=$("#rv");if(e){RV.out=false;rvShut()}rvPhone()}if(role==="host"){RVM.id=RV.d?.id||"";rvHost()}}
+/* nobody in, and it hasn't been done today? Then the plain code's where the TV starts, without anybody having to ask for it (Matt, 24 Dec).
+   The family code's the one this screen was let in with */
+const rvTag=()=>{const q=qmId();return["To everybody",q?"love from "+PPL[q].name:"love from Santa"]},rvReady=()=>gReady&&teamsReady&&HB.got&&HB.ing;
+function rvAuto(){if(RV.au||role!=="board"||!RV.got||!rvReady()||rvPh()||window.DEMO&&!parent.__rvauto)return;const d=RV.d,q=String(G?.qm||""),had=d&&(d.ph==="done"||d.ph==="open"||d.ph==="off"&&d.once)&&Date.now()-(+d.at||0)<14*36e5;
+  if(had||G&&G.phase!=="lobby"||Object.keys(teams).length||Object.keys(G?.teams||{}).length||Object.values(HB.in).some(x=>x.p.some(i=>i!==q))||sgOn())return;
+  RV.au=1;(joinCode?Promise.resolve(joinCode):db.doc("members/"+authUid).get().then(s=>String(s.data()?.code||""))).then(c=>{if(c&&!rvPh()&&role==="board")rvPut({id:"r"+Date.now().toString(36),ph:"scan",c,tag:rvTag()})}).catch(()=>{}).then(()=>{RV.au=0;RV.aw=Date.now();draw()})}
+const rvKnown=()=>RV.got&&(!!rvPh()||rvReady()&&!RV.au);
+function rvTick(){if(role==="board"&&!(Date.now()-(RV.aw||0)<5000))rvAuto();
+  /* until the TV knows where to start, it's plain: the living room never shows for a moment before the reveal */
+  if(role==="board"&&!RV.cv){RV.cv=1;if(!$("#rvt0")&&!rvKnown()&&(!window.DEMO||parent.__rvauto)){const o=document.createElement("div");o.id="rvt0";document.body.appendChild(o);setTimeout(()=>o.remove(),9000)}}
+  if(role!=="board"||gate||rvKnown())$("#rvt0")?.remove();rvCount();if(role==="board")rvTV();else{const e=$("#rv");if(e){RV.out=false;rvShut()}rvPhone()}if(role==="host"){RVM.id=RV.d?.id||"";rvHost()}}

@@ -1289,7 +1289,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-18";
+const BUILD="20261224-99";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -3405,12 +3405,22 @@ function rvHost(){const e=$("#rvh");if(!e)return;const ph=rvPh(),n=rvN(),done=RV
   else h=`<section class="rvhp on"><h3>It's open!</h3><p>Look at the TV…</p></section>`;
   if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}
 function rvClick(a){switch(a){
-  case"rvgo":case"rvall":{const q=qmId();if(sgOn())sgPut({show:"linkee"});RVM.n=0;hbClear(a==="rvall");rvPut({id:"r"+Date.now().toString(36),ph:"scan",c:joinCode||"",tag:["To everybody",q?"love from "+PPL[q].name:"love from Santa"]});if(a==="rvall"){toast("All clear. The TV's back at the very start.");scrollTo({top:0,behavior:"smooth"})}return true}
+  case"rvgo":case"rvall":{if(sgOn())sgPut({show:"linkee"});RVM.n=0;hbClear(a==="rvall");rvPut({id:"r"+Date.now().toString(36),ph:"scan",c:joinCode||"",tag:rvTag()});if(a==="rvall"){toast("All clear. The TV's back at the very start.");scrollTo({top:0,behavior:"smooth"})}return true}
   case"rvpick":role=null;LS.set("lk_role",null);RV.skip=true;draw();return true;
   case"rvgift":rvPut({ph:"gift"});scrollTo({top:0,behavior:"smooth"});return true;case"rvopen":rvPut({ph:"open"});return true;case"rvoff":rvPut({ph:"off",once:true});return true;
   case"rvme":rvMotion().then(()=>{RVM.id=RV.d?.id;if(!RVM.on)toast("This phone won't share its movement.");draw()});return true;
   case"rvok":unlockSound?.();rvMotion().then(k=>{if(k){fx(rvPh()==="scan"?"pop":"bells");buzzHap(40)}rvSend(true);draw()});return true}return false}
-function rvTick(){if(RV.got||role!=="board"||gate)$("#rvt0")?.remove();rvCount();if(role==="board")rvTV();else{const e=$("#rv");if(e){RV.out=false;rvShut()}rvPhone()}if(role==="host"){RVM.id=RV.d?.id||"";rvHost()}}
+/* nobody in, and it hasn't been done today? Then the plain code's where the TV starts, without anybody having to ask for it (Matt, 24 Dec).
+   The family code's the one this screen was let in with */
+const rvTag=()=>{const q=qmId();return["To everybody",q?"love from "+PPL[q].name:"love from Santa"]},rvReady=()=>gReady&&teamsReady&&HB.got&&HB.ing;
+function rvAuto(){if(RV.au||role!=="board"||!RV.got||!rvReady()||rvPh()||window.DEMO&&!parent.__rvauto)return;const d=RV.d,q=String(G?.qm||""),had=d&&(d.ph==="done"||d.ph==="open"||d.ph==="off"&&d.once)&&Date.now()-(+d.at||0)<14*36e5;
+  if(had||G&&G.phase!=="lobby"||Object.keys(teams).length||Object.keys(G?.teams||{}).length||Object.values(HB.in).some(x=>x.p.some(i=>i!==q))||sgOn())return;
+  RV.au=1;(joinCode?Promise.resolve(joinCode):db.doc("members/"+authUid).get().then(s=>String(s.data()?.code||""))).then(c=>{if(c&&!rvPh()&&role==="board")rvPut({id:"r"+Date.now().toString(36),ph:"scan",c,tag:rvTag()})}).catch(()=>{}).then(()=>{RV.au=0;RV.aw=Date.now();draw()})}
+const rvKnown=()=>RV.got&&(!!rvPh()||rvReady()&&!RV.au);
+function rvTick(){if(role==="board"&&!(Date.now()-(RV.aw||0)<5000))rvAuto();
+  /* until the TV knows where to start, it's plain: the living room never shows for a moment before the reveal */
+  if(role==="board"&&!RV.cv){RV.cv=1;if(!$("#rvt0")&&!rvKnown()&&(!window.DEMO||parent.__rvauto)){const o=document.createElement("div");o.id="rvt0";document.body.appendChild(o);setTimeout(()=>o.remove(),9000)}}
+  if(role!=="board"||gate||rvKnown())$("#rvt0")?.remove();rvCount();if(role==="board")rvTV();else{const e=$("#rv");if(e){RV.out=false;rvShut()}rvPhone()}if(role==="host"){RVM.id=RV.d?.id||"";rvHost()}}
 
 /* ---------- choosing a game ----------
    Everybody picks who they are once. Then the question master chooses what to play, and either the TV draws the teams or people pick their own
@@ -3427,7 +3437,7 @@ const hbSide=g=>g&&g!=="linkee",hbIds=a=>(Array.isArray(a)?a:[]).map(String).fil
 function hbSub(){if(HB.sub||!db)return;HB.sub=true;listen(db.doc("voices/z_hub"),s=>{const d=s.exists?s.data():null;if(d&&HB.d&&s.metadata.fromCache&&(+d.at||0)<(+HB.d.at||0))return;HB.d=d;HB.got=true;draw()})}
 /* who's on each phone. If somebody's on two, the newer one counts */
 function hbList(){const want=role==="board"||role==="host";if(want===!!HB.un)return;if(!want){try{HB.un()}catch(e){}HB.un=null;HB.in={};return}
-  HB.un=db.collection("voices").where("k","==","in").onSnapshot(s=>{const o={};s.docs.forEach(x=>{const d=x.data(),pid=x.id.slice(2);if(Date.now()-(+d.at||0)<10*36e5)o[pid]={p:hbIds(d.p),at:+d.at||0,mv:String(d.mv||""),ma:+d.ma||0}});HB.in=o;if(role==="board")hbMoves();draw()},()=>{HB.un=null;setTimeout(draw,4000)})}
+  HB.un=db.collection("voices").where("k","==","in").onSnapshot(s=>{const o={};s.docs.forEach(x=>{const d=x.data(),pid=x.id.slice(2);if(Date.now()-(+d.at||0)<10*36e5)o[pid]={p:hbIds(d.p),at:+d.at||0,mv:String(d.mv||""),ma:+d.ma||0}});HB.in=o;HB.ing=true;if(role==="board")hbMoves();draw()},()=>{HB.un=null;setTimeout(draw,4000)})}
 const hbWho=()=>{const seen=new Set();return Object.entries(HB.in).sort((a,b)=>b[1].at-a[1].at).map(([pid,x])=>{const p=x.p.filter(i=>PPL[i]?.av&&!seen.has(i));p.forEach(i=>seen.add(i));return{pid,p,at:x.at}}).filter(x=>x.p.length).sort((a,b)=>a.at-b.at)};
 /* this phone tells everyone who's on it */
 const hbMine=()=>role==="host"?[qmId()].filter(Boolean):HB.me.filter(i=>PPL[i]);
