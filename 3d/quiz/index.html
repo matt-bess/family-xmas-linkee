@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boxing Day quiz box</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--felt:#14432f;--deep:#0c2e20;--paper:#fbf3df;--ink:#2b2018;--brass:#d9b25f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--paper);font:500 18px/1.3 Alegreya,Georgia,serif;background:var(--felt) repeating-linear-gradient(45deg,#0000 0 3px,#0c2e2040 3px 4px);border-top:10px solid #6b3a1d;overflow-x:clip}
+main{min-height:100%;max-width:600px;margin:auto;padding:12px 14px 16px;display:flex;flex-direction:column;gap:12px}
+button{font:inherit;color:inherit;border:0;border-radius:10px;min-height:48px;padding:8px 14px;cursor:pointer;background:var(--deep)}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{background:var(--brass);color:var(--ink);font-weight:800;font-size:21px;min-height:56px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:27px;line-height:1.05;margin:0;font-weight:800;color:var(--brass)}
+#left{font-size:16px;text-align:right}
+#lv{display:flex;background:var(--deep);border-radius:10px;padding:3px;min-height:50px}
+#lv button{flex:1;min-height:44px;padding:4px}
+#lv [aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:800}
+#card{flex:1;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:16px;padding:10px;margin-bottom:10px;box-shadow:0 4px 0 #d9cba9,0 5px 0 #a89670,0 9px 0 #e8dcbf,0 10px 0 #a89670,0 18px 18px #0006}
+#card.turn{animation:turn .32s ease-out}
+@keyframes turn{from{transform:scaleX(.04)}}
+#side{margin:0;display:flex;justify-content:space-between;gap:10px;font-size:16px;padding:0 8px 8px;border-bottom:2px solid var(--ink)}
+#rows{flex:1;display:flex;flex-direction:column}
+#rows button{flex:1;display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:center;text-align:left;background:none;border-radius:8px;padding:7px 8px;border-bottom:1px solid #cdbf9c;min-height:62px}
+#rows button:last-child{border-bottom:0}
+#rows button:focus-visible{outline-color:var(--ink)}
+#rows i{width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--c)}
+#rows small{display:block;font-size:14px;font-weight:700}
+#rows b{display:block;font-weight:500;font-size:18px;line-height:1.18;overflow-wrap:break-word}
+#rows.back b{font-weight:800;font-size:21px}
+#rows [aria-pressed=true]{background:var(--c);color:var(--t);border-color:#0000}
+#rows [aria-pressed=true] i{background:var(--t);border-color:var(--c);box-shadow:0 0 0 2px var(--t)}
+#rows [aria-pressed=true] b{font-weight:800;font-size:21px}
+#rows.dim [aria-pressed=false]{opacity:.7}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+footer{font-size:16px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+footer p{margin:8px 0}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1}.seg [aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:800}
+</style>
+<header><h1>Boxing Day quiz box</h1><span id="left" aria-live="polite">Opening the box…</span></header>
+<div id="lv"></div>
+<section id="card"><p id="side" aria-live="polite"><span id="hint">Dealing a card</span><span id="no"></span></p><div id="rows"></div></section>
+<div class="row"><button id="flip" class="main">Turn the card over</button><button id="next">Next card</button></div>
+<footer><details><summary id="opt">Options</summary><p>How many phones are dealing cards? Give each phone its own number and no card comes up twice.</p><div class="seg" id="pn" role="group" aria-label="Number of phones dealing"></div><div id="pw"><p>This phone is number</p><div class="seg" id="pp" role="group" aria-label="This phone's number"></div></div><button id="reset">Put all cards back</button><p>Used cards stay out until the box runs dry. This phone remembers them.</p></details></footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),K='quizbox1',M=()=>D.map((_,i)=>i).filter(i=>D[i].l===s.level).filter((_,k)=>k%s.n===s.p);
+const C=[['Geography','#1f5fbf','#fff'],['Entertainment','#c92c78','#fff'],['History','#f2bd13','#2b2018'],['Arts and literature','#74441f','#fff'],['Science and nature','#1c7f45','#fff'],['Sport and leisure','#c74e0b','#fff']];
+const LV=[['easy','Easier'],['classic','Classic'],['tough','Fiendish']];
+let D=[],s={level:'classic',used:[],cur:null,cat:null,open:false,n:1,p:0},sure=0;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function turn(){const c=$('card');c.classList.remove('turn');void c.offsetWidth;c.classList.add('turn');scrollTo(0,0)}
+function draw(){
+ let free=M().filter(i=>!s.used.includes(i));
+ if(!free.length){free=M();s.used=s.used.filter(i=>!free.includes(i))}
+ s.cur=free[Math.floor(Math.random()*free.length)];s.used.push(s.cur);s.cat=null;s.open=false;show();turn();
+}
+function show(){
+ const n=M().filter(i=>!s.used.includes(i)).length,k=s.open?1:0;
+ $('lv').innerHTML=LV.filter(l=>D.some(d=>d.l===l[0])).map(l=>`<button data-l="${l[0]}" aria-pressed="${l[0]===s.level}">${l[1]}</button>`).join('');
+ $('left').textContent=n+(n===1?' card left':' cards left');
+ const seg=(id,n,on)=>$(id).innerHTML=Array.from({length:n},(_,i)=>`<button data-v="${i}" aria-pressed="${i===on}">${i+1}</button>`).join('');
+ seg('pn',4,s.n-1);seg('pp',s.n,s.p);$('pw').hidden=s.n===1;$('opt').textContent=s.n>1?`Options (phone ${s.p+1} of ${s.n})`:'Options';
+ $('hint').textContent=s.open?'Answers':s.cat===null?'Tap the colour you landed on':'Read it out, then turn the card over';
+ $('no').textContent='No. '+(s.cur+1);
+ $('flip').textContent=s.open?'Back to the questions':'Turn the card over';
+ $('rows').className=(s.open?'back ':'')+(s.cat!==null?'dim':'');
+ $('rows').innerHTML=D[s.cur].q.map((x,i)=>`<button data-i="${i}" aria-pressed="${s.cat===i}" style="--c:${C[i][1]};--t:${C[i][2]}"><i></i><span><small>${C[i][0]}</small><b>${esc(x[k])}</b></span></button>`).join('');
+ save();
+}
+$('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;s.cat=s.cat===i?null:i;show();$('rows').children[i].focus({preventScroll:true})};
+$('flip').onclick=()=>{if(D.length){s.open=!s.open;show();turn()}};
+$('next').onclick=()=>{if(D.length)draw()};
+$('lv').onclick=e=>{const l=e.target.dataset.l;if(l&&l!==s.level){s.level=l;draw()}};
+const split=(n,p)=>{s.n=n;s.p=p;if(M().includes(s.cur))show();else draw()};
+$('pn').onclick=e=>{const v=e.target.dataset.v;if(v&&D.length)split(+v+1,Math.min(s.p,+v))};
+$('pp').onclick=e=>{const v=e.target.dataset.v;if(v&&D.length)split(s.n,+v)};
+$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to confirm';setTimeout(()=>{sure=0;$('reset').textContent='Put all cards back'},3000);return}
+ sure=0;$('reset').textContent='Put all cards back';s.used=[];if(D.length)draw()};
+async function start(old){
+ try{s={...s,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
+ if(old&&old.used)s={...s,...old};
+ try{const r=await fetch('cards.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json();
+  if(!M().length)s.level=D[0].l;
+  s.cur!==null&&D[s.cur]?show():draw();
+ }catch(e){$('left').textContent="Cards didn't load. Refresh to try again."}
+}
+start();
+}
+</script>
+</body>
+</html>
