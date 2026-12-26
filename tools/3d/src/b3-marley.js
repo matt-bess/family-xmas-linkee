@@ -98,7 +98,7 @@
   MAR.greet = r => { if (!MD.on || o.calm) return; if (MD.name === "greet") { MD.greets.push(r); return } if (MD.name === "move") { later(1800, () => MAR.greet(r)); return } if (MD.chair) { run("greet", (function* () { const p = { x: 1.44, y: 0, z: 2.0 }; yield* hop(p.x, p.y, p.z, { ms: 560, up: .16, s: 1 }); MD.chair = false; yield* greet(r) })()); return } if (ball.st === "mouth") drop(); run("greet", greet(r)) };
   MAR.click = () => { if (!MD.on) return; if (MD.where === "pub") { woof(1); return } if (o.calm) { woof(1); return } if (MD.name === "move" || MD.name === "greet" || MD.name === "steal") { woof(1); return } if (MD.name === "chair" || MD.name === "lap" || idSeat()) { woof(1); return } if (!quietNow()) { run("pat", pat()); return } if (MD.pats === undefined) MD.pats = 0; if (MD.pats++ % 2 === 0 && !(MD.where === "floor" && wait.x1 > 1.6)) { if (ball.st === "mouth") drop(); run("chair", chair(true)) } else run("pat", pat()) };
   MAR.fetch = to => { if (MD.on && !["move", "greet", "chair", "lap", "steal", "pub"].includes(MD.name)) run("fetch", goFetch(to)) };
-  const free = () => MD.on && !o.calm && !["move", "greet", "chair", "lap", "steal", "pub"].includes(MD.name);
+  const free = () => MD.on && !o.calm && !["odd", "move", "greet", "chair", "lap", "steal", "pub"].includes(MD.name);
   MAR.come = (r, g) => { if (!free()) { MD.on && woof(1); return } if (ball.st === "mouth") drop(); run("come", come(r, g)) };
   MAR.treat = (r, g) => { if (!free()) { MD.on && woof(1); return } if (ball.st === "mouth") drop(); run("treat", treat(r, g)) };
   /* somebody's sitting in the armchair: up on to their lap, round he goes once and down for a nap, until they want to get up */
