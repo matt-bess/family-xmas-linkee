@@ -1,8 +1,8 @@
 /* pad.js: a player's phone. Pick who you are and how you want to hit the ball, choose the game, and then the phone is the bat: flick the
    screen, or swing the whole phone. */
-import { joinNet } from "./net.js?v=test-1798305752";
-import { rankOf } from "./ranks.js?v=test-1798305752";
-import { PRO } from "./pickle.js?v=test-1798305752";
+import { joinNet } from "./net.js?v=20261224-41";
+import { rankOf } from "./ranks.js?v=20261224-41";
+import { PRO } from "./pickle.js?v=20261224-41";
 const now = () => performance.now(), clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 
 export function startPad(X) {

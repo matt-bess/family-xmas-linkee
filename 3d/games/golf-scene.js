@@ -1,9 +1,9 @@
 /* golf-scene.js: the crazy golf course, as the TV shows it. The snow, the carpets and everything that stays still have had their light worked out
    beforehand (tools/3d/golf), so they cost next to nothing to draw. The balls, the people, the sails, the train, Marley and the rest are lit
    as they move. Places are in the garden's metres: x right, y up, z towards us. golf.js does the rolling; this only draws it. */
-import { makeStage, T, PI, clamp, lerp, rnd, smooth, angd, EASE } from "./stage.js?v=test-1798305752";
-import { HOLES, ground, mover, BR, CUP, DEEP } from "./golf.js?v=test-1798305752";
-import { toWorld } from "./course.js?v=test-1798305752";
+import { makeStage, T, PI, clamp, lerp, rnd, smooth, angd, EASE } from "./stage.js?v=20261224-41";
+import { HOLES, ground, mover, BR, CUP, DEEP } from "./golf.js?v=20261224-41";
+import { toWorld } from "./course.js?v=20261224-41";
 const PS = .84, TAU = PI * 2, NIGHT = "#0d1d3d";
 export async function createCourse(o) {
   const say = (n, d) => o.sfx && o.sfx(n, d), base = "golfset/", V = o.v ? "?v=" + o.v : "";
