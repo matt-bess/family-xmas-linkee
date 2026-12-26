@@ -1,10 +1,10 @@
   /* ---------- between cards ----------
-     A few seconds after a card's finished with, it slides away and the shelves go up: everybody's down on the rug to dance, throw things and
+     When the question master says so, a finished card slides away and the shelves go up: everybody's down on the rug to dance, throw things and
      play with Marley until the next card's dealt (Matt, 24 Dec). The scores shrink to a row of little letters over each team's head. */
   const rest = { on: false, t: 0, el: null };
   const restOK = () => (S.phase === "won" || S.phase === "dead") && !!S.key && S.rest !== false && !hh.on && !fin.on && !party.on && !party.busy && !(S.steal && !S.steal.given) && MD.name !== "steal";
-  /* how long the finished card stays up: long enough to see who won it, a bit longer to read the answers nobody got, longest for a photo */
-  const restMs = () => S.turned === "photo" ? 7 : S.phase === "won" ? 3.4 : 6.5;
+  /* the finished card stays up, answers and all, until the question master deals the next one or taps "Let everybody play" (Matt, 26 Dec) */
+  const restMs = () => .2;
   /* who won it can change while everybody's down here: a Right taken back, or a Wrong that was right after all */
   const restWho = () => { const w = S.phase === "won" && rows.get(S.winner); return w ? `<b style="--c:${w.t.col}">${o.esc(w.t.name)}</b> won it` : "Nobody got it" };
   function restStep(dt) { if (rest.on) { if (!restOK()) { restStop(); return } const h = restWho(); if (rest.el && rest.who !== h) { rest.who = h; rest.el.querySelector("span").innerHTML = h } return } const w = S.phase === "won" && rows.get(S.winner); if (!restOK() || mo.name || w && (w.flying || w.hold === S.key && !w.landed)) { rest.t = 0; return } if ((rest.t += dt) > restMs()) restStart() }

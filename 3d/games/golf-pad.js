@@ -1,6 +1,6 @@
 /* golf-pad.js: the phone as a putter. The screen's a plan of the hole with the ball near the bottom and the way it's going straight up. Slide a
    finger sideways to turn, pull down to draw the putter back, let go to hit it. Or hold the grip and swing the phone like a real one. */
-import { HOLES, BR, CUP, mover, sailAt, inside, MAXS, HELPG } from "./golf.js?v=20261224-32";
+import { HOLES, BR, CUP, mover, sailAt, inside, MAXS, HELPG } from "./golf.js?v=-";
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, versus = d => d === 0 ? "level" : d < 0 ? "−" + -d : "+" + d;
 export function pad(P, def) {
   const g = {}, { esc } = P, $ = P.$, now = P.now; let cv = null, x = null, raf = 0, W = 0, HH = 0, dpr = 1, a = 0, p = 0, f = null, shot = -1, sent = -1, sentAt = 0, last = 0, lx = "", mode = "", seen = "", aimT = 0, hist = [];

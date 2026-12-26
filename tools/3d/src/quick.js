@@ -3,6 +3,8 @@
    shouts, and the question master taps whoever was right first: one of their coins slides away. With no coins left you're playing for the
    shot, and your next right answer wins it. A dead heat goes to rock, paper, scissors on the two phones. The questions are in quick.json. */
 HHG.shot={n:"Quick Shot",s:"Shout it first, slide a coin. Clear your coins, then win the shot",how:["Quickfire questions. Shout the answer out!","First one right slides one of their coins away","Coins all gone? Your next right answer wins the shot"]};
+/* so many seconds to answer, then on to the next one (Jay, 26 Dec). It counts from when the question's all on the TV. 0: no hurry */
+const QSSEC=[10,15,20,0],qsSecs=D=>QSSEC.includes(D.sx)?D.sx:15,qsLead=D=>900+(D.r>1||D.la?1500:500)+String(D.q||"").split(" ").length*165+(D.lw&&D.c?.[D.lw]===0?1900:0);
 const QSNS=[3,5,7],QSRPS=[["✊","Rock"],["✋","Paper"],["✌️","Scissors"]];
 const QSGLASS=`<svg viewBox="0 0 90 120" aria-hidden="true"><path d="M8 6h74l-13 104a6 6 0 0 1-6 5H27a6 6 0 0 1-6-5z" fill="#ffffff2e" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M14.5 24h61l-3.4 27H17.9z" fill="#f3dcae"/><path d="M17.9 51h54.2l-5.6 45a4 4 0 0 1-4 3.5h-35a4 4 0 0 1-4-3.5z" fill="#2c1208"/><path d="M24 30l8 66" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/></svg>`;
 let QB=null,qbT=0;
@@ -13,18 +15,19 @@ function qsNew(D){const u=new Set(G.qu||[]);let l=[];QB.forEach((_,i)=>{if(!u.ha
 function qsTeams(ids){const c=G.qst=G.qst||{};const l=ids.map(id=>[c[id]|0,Math.random(),id]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,2).map(x=>x[2]);l.forEach(id=>{c[id]=(c[id]|0)+1});return l}
 const qsBack=D=>D.g==="shot"&&D.ph==="done"&&!D.given&&!!D.hs?.length&&Date.now()-D.at<7500;
 const qsKeep=D=>{D.hs=(D.hs||[]).concat({r:D.r,c:{...D.c},q:D.q,a:D.a,lq:D.lq||"",la:D.la||"",lw:D.lw||""}).slice(-4)};
-function qsStart(D){D.c={};D.o.forEach(id=>{D.c[id]=D.cn});D.lq=D.la=D.lw="";D.hs=[];qsNew(D)}
+function qsStart(D){if(D.sx===undefined&&QSSEC.includes(G.qsx))D.sx=G.qsx;D.c={};D.o.forEach(id=>{D.c[id]=D.cn});D.lq=D.la=D.lw="";D.hs=[];qsNew(D)}
 /* somebody got it (or nobody did): the coin goes, and up comes the next question */
 function qsNext(id){const D=hhD();if(!D||D.g!=="shot"||D.ph!=="go"&&D.ph!=="rps"||id&&!(id in D.who))return;if(!QB){qsBank();setTimeout(()=>qsNext(id),500);return}qsKeep(D);D.by=HID;D.lq=D.q;D.la=D.a;D.lw=id||"";D.rk=null;D.rw=null;
   if(id&&(D.c[id]|0)<=0){D.res={};D.ln=D.r;hhDone(id);setTimeout(draw,7600);return}if(id)D.c[id]--;D.ph="go";D.r=(D.r|0)+1;D.at=Date.now();qsNew(D);save();hhTick(300)}
 Object.assign(H,{
-  qsgot(id){qsNext(id)},qsnone(){qsNext("")},
+  /* nobody playing any more? After eight in a row it waits for him */qsgot(id){const D=hhD();if(D)D.nb=0;qsNext(id)},qsnone(){const D=hhD();if(D)D.nb=0;qsNext("")},
   qstie(){const D=hhD();if(D?.g!=="shot"||D.ph!=="go")return;D.by=HID;D.ph="rps";D.rr=(D.rr|0)+1;D.rk=null;D.rw=null;D.at=Date.now();save();hhTick(300)},
   /* in a dead heat it's the dead heat that's taken back, and it's the same question again. The last tap of all can be taken back too, for a few seconds */
   qsundo(){const D=hhD();if(D?.g!=="shot"||D.ph==="pick"||D.ph==="done"&&!qsBack(D))return;const s=D.ph==="rps"?{}:D.hs?.pop();if(!s)return;Object.assign(D,s,{ph:"go",rk:null,rw:null,win:null,l:null,res:{},at:Date.now(),by:HID});D.un=(D.un|0)+1;save();hhTick(300)},
-  qscn(v){const D=hhD();if(D?.g!=="shot"||D.ph!=="pick")return;D.cn=G.qcn=QSNS.includes(+v)?+v:7;save()}});
+  qscn(v){const D=hhD();if(D?.g!=="shot"||D.ph!=="pick")return;D.cn=G.qcn=QSNS.includes(+v)?+v:7;save()},
+  qssx(v){const D=hhD();if(D?.g!=="shot"||D.ph!=="pick")return;D.sx=G.qsx=QSSEC.includes(+v)?+v:15;save()}});
 /* rock, paper, scissors: when both phones have picked, show it, then carry on or go again */
-function qsTick(D,now){if(D.ph!=="rps"){hhTick(1500);return}hhTick(250);
+function qsTick(D,now){if(D.ph!=="rps"){const sx=qsSecs(D);hhTick(sx?400:1500);if(D.ph==="go"&&sx&&now-D.at>qsLead(D)+sx*1000+700&&(D.nb|0)<8){D.nb=(D.nb|0)+1;qsNext("")};return}hhTick(250);
   if(D.rk){if(now-D.at>(D.rw?3500:2900)){if(D.rw)qsNext(D.rw);else{D.rr++;D.rk=null;D.at=now;save()}}return}
   const p=D.o.map(id=>{const x=hhDu(id,D);return x&&x.r===1000+D.rr&&x.v>=0&&x.v<3?x.v|0:-1});if(p.some(v=>v<0)){hhCheck();return}const d=(p[0]-p[1]+3)%3;D.rk=p;D.rw=d===0?null:D.o[d===1?0:1];D.at=now;save()}
 

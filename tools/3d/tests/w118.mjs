@@ -1,0 +1,2 @@
+// the living room tree's lights go all the way up to the star
+import{open}from'./wall.mjs';const g=await open({tvs:'1920x1080',lag:20});await g.pg.evaluate(()=>{__hub.nobots=true});await g.act('start');await g.adv(6000);await g.act('deal');await g.adv(5000);await g.act('flip');await g.act('dead');await g.adv(14000);const e=await g.pg.$('#tv');await g.tv.evaluate(()=>{document.querySelectorAll('.pill,#hud').forEach(x=>x.style.visibility='hidden')});await e.screenshot({path:'out/w118.png'});console.log(g.errs.filter(e=>!/Allow|KHR/.test(e)));await g.close();
