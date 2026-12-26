@@ -1,6 +1,6 @@
 /* smashview.js: what Bauble Smash looks like on the court. A wire across the middle with glass baubles swinging from it, a big snowman who
    pops balls out of his hat, and a lot of broken glass. smash.js decides what's hit. */
-import { Smash, PLANE, WIRE, SMAN, STAND, KINDS } from "./smash.js?v=test-1798307103";
+import { Smash, PLANE, WIRE, SMAN, STAND, KINDS } from "./smash.js?v=20261224-42";
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t;
 const GLASS = { big: ["#c5202b", "#19639f"], mid: ["#2f9a4a", "#b3238e"], small: ["#e0a93a", "#e0a93a"], star: ["#ffd23f", "#ffd23f"] };
 export function smashView(C, X) {
