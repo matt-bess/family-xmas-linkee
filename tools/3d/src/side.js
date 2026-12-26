@@ -5,7 +5,7 @@
    it to show. */
 /* the newer games, from games/extra.json (build_page.py puts them in) */
 const XG=/*XG*/[];
-const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Carols","Round the piano","carol"],...XG.map(e=>[e.id,e.n,e.s,e.pic])];
+const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Singalong","Carols and old favourites","carol"],...XG.map(e=>[e.id,e.n,e.s,e.pic])];
 const SG={d:null,first:true,ask:null,el:null,key:"",seen:0,t:0,hb:0,sub:false,g:"single"};
 const sgFree=()=>!G||G.phase==="lobby"||G.phase==="over",sgOn=()=>SG.d?.show==="games"&&Math.abs(Date.now()-SG.d.at)<200000;
 /* anything the question master does to a game that's under way brings Linkee back */

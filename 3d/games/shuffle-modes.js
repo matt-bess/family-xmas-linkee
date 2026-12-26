@@ -1,7 +1,7 @@
 /* shuffle-modes.js: how the other games on the table look, and what's said about them. What's painted on the board is painted on the map as well,
    by the same few lines, so they always match. The rules are in shuffle-more.js; shuffle-tv.js runs the show. */
-import { B, YF, GY, worth, hanging } from "./shuffle-rules.js?v=20261224-41";
-import { Row } from "./shuffle-more.js?v=20261224-41";
+import { B, YF, GY, worth, hanging } from "./shuffle-rules.js?v=test-1798307103";
+import { Row } from "./shuffle-more.js?v=test-1798307103";
 const PI = Math.PI, INK = "#3a1c0c";
 /* a colour for each side, or for each person when it's everybody for themselves */
 export const COLS = ["#19b0e6", "#f04323", "#46ac4d", "#f2b63a", "#9a5be0", "#ff6fb0", "#ff8a1f", "#20c4b4"];

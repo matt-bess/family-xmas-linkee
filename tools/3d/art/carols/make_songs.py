@@ -67,6 +67,7 @@ def arrange(k):
                 if z[0] - 1e-6 <= x < z[0] + z[1] - 1e-6: return z
             return segs[-1]
         P = lambda t, d, n, v: pn.append((t * B, d * B, n, v)); E = lambda t, d, c, n, v: bd.append((t * B + r.uniform(0, .004), d * B, c, n, v))
+        OF = 2 / 3 if s.get('tri') else .5; SL = 70 if s.get('sing') else 83   # three to a beat; and sleigh bells are for Christmas
         for bar in range(bars):
             for bt in range(nb):
                 x = at + bar * nb + bt; b0, d, c, v = ca(x); new = abs(b0 - x) < 1e-6; strong = bt == 0 or nb == 4 and bt == 2; ba = bass(c, tr); b5 = bass(c, tr, not new and d >= 3)
@@ -74,35 +75,35 @@ def arrange(k):
                     if strong: P(x, .95, b5, q + .10); P(x, .95, b5 - 12 if b5 >= 45 else b5 + 12, q); E(x, .9, BASS, b5 - 12 if b5 > 45 else b5, q + .12)
                     elif new: P(x, .9, ba, q)
                     if not strong or st == 'march' or new and bt: [P(x, .42, n, q + (.02 if not strong else -.06)) for n in v]
-                    if st == 'drive': [P(x + .5, .26, n, q - .06) for n in v[1:]]
-                    if lv >= 3 and st == 'stride' and bt == nb - 1: [P(x + .5, .3, n, q - .04) for n in v[1:]]
+                    if st == 'drive': [P(x + OF, .26, n, q - .06) for n in v[1:]]
+                    if lv >= 3 and st == 'stride' and bt == nb - 1: [P(x + OF, .3, n, q - .04) for n in v[1:]]
                 elif st == 'waltz':
                     if bt == 0: P(x, 1.0, ba, q + .12); P(x, 1.0, ba - 12 if ba >= 45 else ba + 12, q); E(x, .95, BASS, ba - 12 if ba > 45 else ba, q + .12)
                     else:
                         if new: P(x, .9, ba, q)
                         [P(x, .5, n, q) for n in v]
-                    if lv >= 3 and bt == 2: P(x + .5, .4, v[2] + (12 if lv == 4 else 0), q - .05)
+                    if lv >= 3 and bt == 2: P(x + OF, .4, v[2] + (12 if lv == 4 else 0), q - .05)
                 elif st == 'lullaby':
                     A = [ba, v[0], v[1], v[2], v[1], v[0]]
                     if bt == 0 or new: P(x, d if new else 1.5, ba, q + .10); E(x, 2.8, BASS, ba - 12 if ba > 45 else ba, q)
-                    P(x, 1.4, A[bt * 2], q); P(x + .5, 1.2, A[bt * 2 + 1], q - .05)
+                    P(x, 1.4, A[bt * 2], q); P(x + OF, 1.2, A[bt * 2 + 1], q - .05)
                 else:
                     if new or strong: P(x, min(d, 2) if new else 1.4, ba, q + .10); P(x, min(d, 2) if new else 1.4, ba - 12 if ba >= 45 else ba + 12, q); E(x, min(d, 2), BASS, ba - 12 if ba > 45 else ba, q + .06)
                     [P(x, .92, n, q) for n in v]
-                    if lv >= 4: P(x + .5, .5, v[(bt + 1) % 3] + 12, q - .12); 
+                    if lv >= 4: P(x + OF, .5, v[(bt + 1) % 3] + 12, q - .12); 
                 # bells, brushes and tambourine
                 if not intro or bar >= bars // 2:
                     g = {1: .20, 2: .30, 3: .42, 4: .52}[lv]
                     if st == 'lullaby':
                         if bt == 0 and bar % 2 == 0: E(x, .5, DR, 81, .26 + .05 * lv)
                     elif st == 'hymn':
-                        E(x, .3, DR, 83, g * (.55 if bt else .8))
+                        E(x, .3, DR, SL, g * (.55 if bt else .8))
                         if lv >= 4 and bt == nb - 1 and bar % 4 == 3: [E(x + i / 4, .2, DR, 38, .22 + .07 * i) for i in range(4)]
                     else:
-                        E(x, .3, DR, 83, g * (1 if strong else .8)); E(x + .5, .3, DR, 83, g * .62)
+                        E(x, .3, DR, SL, g * (1 if strong else .8)); E(x + OF, .3, DR, SL, g * .62)
                         if lv >= 2 and strong: E(x, .3, DR, 36, .42 + .06 * lv)
                         if lv >= 2 and not strong and not (nb == 3 and bt == 1 and lv < 3): E(x, .3, DR, 38, .24 + .07 * lv)
-                        if lv >= 3: E(x, .2, DR, 42, .26); E(x + .5, .2, DR, 42, .17)
+                        if lv >= 3: E(x, .2, DR, 42, .26); E(x + OF, .2, DR, 42, .17)
                         if lv >= 4 and not strong: E(x, .3, DR, 54, .42)
             x = at + bar * nb
             if lv >= 4 and bar % 4 == 0: c = ca(x)[2]; E(x, nb, TUB, (c[0] + tr) % 12 + 60, .50); E(x, 1, TIMP, 36 + (c[0] + tr) % 12 if (c[0] + tr) % 12 >= 4 else 48 + (c[0] + tr) % 12, .55)
@@ -195,8 +196,8 @@ def make(k):
     A = arrange(k); L = A['L']; y = play_piano(A['pn'], L) * .62 + play_band(A['bd'], PROG, L, A['s']['bpm'], k) * 1.0; f = int(1.5 * SR); y[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.4; y = master(y); y[: int(A['lead'] * SR) - 300] = 0
     # a click right at the start, taken off again by the page: it shows exactly where the recording begins, whatever the browser's decoder adds
     c = int(.100 * SR); y[c:c + 40] += (.7 * np.sin(np.arange(40) * .9) * np.hanning(40))[:, None]; sf.write(TMP + k + '.wav', y, SR); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', TMP + k + '.wav', '-codec:a', 'libmp3lame', '-b:a', '112k', OUT + k + '.mp3'], check=True)
-    s = A['s']; ch = {lv: chart(A, lv) for lv in ('easy', 'medium', 'hard')}; keys = sorted({(round(t, 2), min(2.0, round(d, 2)), m) for t, d, m, v in A['pn']}); js = dict(id=k, t=s['t'], by=s['by'], hard=s['hard'], bpm=s['bpm'], beats=s['beats'], B=round(A['B'], 5), click=.100, start=round(A['start'], 3), last=round(A['last'], 3), end=round(A['end'], 3), mel=[[round(t, 3), round(d, 3), m] for t, d, m, _ in A['mel']], lines=A['lines'], mood=A['mood'], keys=[list(x) for x in keys], ch={lv: dict(n=c['n'], notes=c['notes']) for lv, c in ch.items()}); json.dump(js, open(OUT + k + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    s = A['s']; ch = {lv: chart(A, lv) for lv in ('easy', 'medium', 'hard')}; keys = sorted({(round(t, 2), min(2.0, round(d, 2)), m) for t, d, m, v in A['pn']}); js = dict(id=k, t=s['t'], by=s['by'], hard=s['hard'], **({'g': 1} if s.get('sing') else {}), bpm=s['bpm'], beats=s['beats'], B=round(A['B'], 5), click=.100, start=round(A['start'], 3), last=round(A['last'], 3), end=round(A['end'], 3), mel=[[round(t, 3), round(d, 3), m] for t, d, m, _ in A['mel']], lines=A['lines'], mood=A['mood'], keys=[list(x) for x in keys], ch={lv: dict(n=c['n'], notes=c['notes']) for lv, c in ch.items()}); json.dump(js, open(OUT + k + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     span = A['last'] - A['start']; print(f"{k} {A['end']:5.1f}s  " + '  '.join(f"{lv} {len(c['notes'])} notes, {len(c['notes']) / span:.1f}/s, {sum(1 for n in c['notes'] if n[2])} held" for lv, c in ch.items()), f"  {os.path.getsize(OUT + k + '.mp3') // 1024} KB, json {os.path.getsize(OUT + k + '.json') // 1024} KB", flush=True)
 if __name__ == '__main__':
     for k in (sys.argv[1:] or ORDER): make(k)
-    L = [json.load(open(OUT + k + '.json')) for k in ORDER if os.path.exists(OUT + k + '.json')]; json.dump([dict(id=x['id'], t=x['t'], by=x['by'], hard=x['hard'], secs=round(x['end'])) for x in L], open(OUT + 'index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    L = [json.load(open(OUT + k + '.json')) for k in ORDER if os.path.exists(OUT + k + '.json')]; json.dump([dict(id=x['id'], t=x['t'], by=x['by'], hard=x['hard'], secs=round(x['end']), **({'g': 1} if x.get('g') else {})) for x in L], open(OUT + 'index.json', 'w'), ensure_ascii=False, separators=(',', ':'))

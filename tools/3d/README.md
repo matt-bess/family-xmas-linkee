@@ -206,3 +206,14 @@ the board or furthest from the end). Which of them are offered is the `"more"` l
 - **The LINKEE button sleeps** until 0.9 seconds after question 1 appears (`bzHold()` in `logic.js`), so a thumb that was throwing sprouts can't buzz. Test: `w116.mjs`.
 - **Making themselves at home** (`b9-idle.js`). After half a minute with nobody arriving, somebody sits in the armchair with Marley on their lap, and two others play a guess-the-face game on the rug (our own boards and faces). Test: `w115.mjs` (`N=7` for more people).
 - **Marley's toys** (`toys` in `b3-marley.js`): his ball, a light-up football and a soft carrot. `icons.mjs` makes the pictures for the buttons.
+
+## Boxing Day afternoon (26 Dec 2026)
+
+- **Answers stay up** on the TV after a card's won or binned, until the next card's dealt or the question master taps "Let everybody play" (`G.play`, action `letplay`). The letter flies to the shelf with the answers still showing. A photo finish has its few seconds first.
+- **Quick Shot has a countdown** in Linkee (`G.qsx`, 10, 15, 20 or 0 for no limit; `src/quick.js`, `src/c3-shot.js`), and **is a side game** too (`src/games/quick-tv.js`, `quick-pad.js`, `quick.css`), in the pub from shuffleboard. Buzz, say it, and the others judge. Test: `gs-quick.js`, `w121.mjs`.
+- **Board games on the rug** (`GAMES9` in `src/b9-idle.js`): a sea battle, snakes and ladders and draughts besides the faces. Test: `w119.mjs`.
+- **Odd things** happen in the waiting room and between cards (`src/b10-odd.js`). They're meant to be a surprise, so don't describe them to the family. Test: `w122.mjs`.
+- **The tree's lit to the top** (`art/treetop.py`, already run; it won't run twice).
+- **Singalong**: 24 old favourites besides the ten carols (`art/carols/songs2.py`, made with `make_songs.py`). Every one is out of copyright, tune and words. Nothing newer can go in, as the game holds the tune note by note on a public page.
+- **Two Valleys shouts** (`art/valleys.py`, same speech maker as the others: Kokoro TTS, Apache 2.0).
+

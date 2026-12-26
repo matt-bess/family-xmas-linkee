@@ -99,3 +99,5 @@ G4:1 G4:1 A4:.5 G4:.5 F#4:.5 E4:.5 | D4:3 D4:1 | E4:1 G4:1 G4:1 F#4:1 | G4:2 G4:
  '''E'en so here be- low, be- low, / Let stee- ple bells be swun- gen, / And i- o, i- o, i- o, / By priest and peo- ple sun- gen.'''],
  parts=[0, 1, 0], secs=[(0, 0, 2), (1, 0, 3), (2, 0, 3), (1, 0, 4)])
 ORDER = ['wen', 'sil', 'jin', 'wis', 'har', 'com', 'dec', 'god', 'joy', 'din']
+from songs2 import S2, ORDER2
+CAROLS = ORDER; S.update(S2); ORDER = ORDER + ORDER2

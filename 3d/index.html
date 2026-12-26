@@ -1315,7 +1315,7 @@ window.FB_CONFIG={apiKey:"AIzaSyAbsGdNfloWElit_JdrNMe0r1FPpzftvPQ",authDomain:"f
 <script>
 {
 /* Phones keep a copy of the page for up to 10 minutes: on opening, check for a newer version and load it once. */
-const BUILD="20261224-36";
+const BUILD="20261226-98";
 /* ENGINE is the live game's build this was made from. Saves keep that number, so screens on the original link are left alone
    and either version can run the same game. NS keeps the demo's screens apart in one browser. */
 const ENGINE="20261220-2",BASE="../",NS=window.DEMO?window.name+":":"",VBASE=window.DEMO&&parent.__voices||"voices/";
@@ -1357,6 +1357,8 @@ const WORD=`Family <span class="xh">X${HAT}</span>mas Linkee`;
 const VOICES=[
   {id:"classic",name:"Classic",tag:"Three friends and a chime",line:"Linkee!",pitch:1.2,rate:1.05,fx:"chime"},
   {id:"santa",name:"Santa",tag:"A big ho ho ho",line:"Ho ho ho! Linkee!",pitch:.35,rate:.75,fx:"bells"},
+  {id:"valleys",name:"Valleys lad",tag:"There's lovely, mun",line:"Linkee!",pitch:1,rate:1,fx:"chime"},
+  {id:"nan",name:"Valleys nan",tag:"Tidy, that is",line:"Linkee!",pitch:1,rate:1,fx:"chime"},
   {id:"elf",name:"Overexcited elves",tag:"Very squeaky",line:"Linkee linkee linkee!",pitch:2,rate:1.7,fx:"bells"},
   {id:"robot",name:"Robot",tag:"Beep boop",line:"Link. Ee. Answer detected.",pitch:.1,rate:.7,fx:"beep"},
   {id:"butler",name:"Posh butler",tag:"Terribly proper",line:"I do believe that is a Linkee.",pitch:.7,rate:.85,fx:"chime"},
@@ -3281,7 +3283,7 @@ function dkClick(a,v){switch(a){case"cfilt":DKL.f=v;document.querySelectorAll(".
    it to show. */
 /* the newer games, from games/extra.json (build_page.py puts them in) */
 const XG=[{"id":"golf","n":"Crazy golf","s":"Nine holes in the garden","pic":"golf","ask":"Who's teeing off?","css":true,"max":4,"min":1,"kinds":[{"k":"single","n":"Singles","sides":4,"per":1},{"k":"pairs","n":"Foursomes","sides":2,"per":2}]},{"id":"shuffle","n":"Shuffleboard","s":"Slide for the points","pic":"shuffle","ask":"Who's at the table?","css":true,"max":8,"min":1,"more":["star","row","last"],"kinds":[{"k":"solo","n":"Singles","sides":2,"per":1},{"k":"team","n":"Teams","sides":2,"per":0}]},{"id":"quick","n":"Quick Shot","s":"Buzz, shout it, win the shot","pic":"quick","ask":"Who's quick enough?","css":true,"max":8,"min":1,"kinds":[{"k":"solo","n":"Everyone for themselves","sides":8,"per":1},{"k":"team","n":"Two teams","sides":2,"per":0}]}];
-const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Carols","Round the piano","carol"],...XG.map(e=>[e.id,e.n,e.s,e.pic])];
+const SGL=[["single","Pickleball","Your phone's the bat","bat"],["smash","Bauble Smash","A minute on your own","smash"],["carol","Singalong","Carols and old favourites","carol"],...XG.map(e=>[e.id,e.n,e.s,e.pic])];
 const SG={d:null,first:true,ask:null,el:null,key:"",seen:0,t:0,hb:0,sub:false,g:"single"};
 const sgFree=()=>!G||G.phase==="lobby"||G.phase==="over",sgOn=()=>SG.d?.show==="games"&&Math.abs(Date.now()-SG.d.at)<200000;
 /* anything the question master does to a game that's under way brings Linkee back */
