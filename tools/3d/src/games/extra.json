@@ -6,5 +6,8 @@
    "kinds": [{"k": "single", "n": "Singles", "sides": 4, "per": 1}, {"k": "pairs", "n": "Foursomes", "sides": 2, "per": 2}]},
 
   {"id": "shuffle", "on": true, "n": "Shuffleboard", "s": "Slide for the points", "pic": "shuffle", "ask": "Who's at the table?", "css": true, "max": 8, "min": 1, "more": ["star", "row", "last"],
-   "kinds": [{"k": "solo", "n": "Singles", "sides": 2, "per": 1}, {"k": "team", "n": "Teams", "sides": 2, "per": 0}]}
+   "kinds": [{"k": "solo", "n": "Singles", "sides": 2, "per": 1}, {"k": "team", "n": "Teams", "sides": 2, "per": 0}]},
+
+  {"id": "quick", "on": true, "n": "Quick Shot", "s": "Buzz, shout it, win the shot", "pic": "quick", "ask": "Who's quick enough?", "css": true, "max": 8, "min": 1,
+   "kinds": [{"k": "solo", "n": "Everyone for themselves", "sides": 8, "per": 1}, {"k": "team", "n": "Two teams", "sides": 2, "per": 0}]}
 ]
