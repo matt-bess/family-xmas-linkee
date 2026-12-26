@@ -61,7 +61,7 @@ footer p{margin:6px 0 8px}
 </main>
 <script>
 {
-const $=i=>document.getElementById(i),K='quizbox2',M=()=>D.map((_,i)=>i).filter((_,k)=>k%s.n===s.p);
+const $=i=>document.getElementById(i),K='quizbox3',M=()=>D.map((_,i)=>i).filter((_,k)=>k%s.n===s.p);
 const C=[['Geography','#1f5fbf','#fff'],['Entertainment','#c92c78','#fff'],['History','#f2bd13','#2b2018'],['Arts and literature','#74441f','#fff'],['Science and nature','#1c7f45','#fff'],['Sport and leisure','#c74e0b','#fff']];
 let D=[],s={used:[],cur:null,cat:null,open:false,n:1,p:0},sure=0;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
@@ -99,7 +99,7 @@ $('pp').onclick=e=>{const v=e.target.dataset.v;if(v&&D.length)split(s.n,+v)};
 $('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to confirm';setTimeout(()=>{sure=0;$('reset').textContent='Put all cards back'},3000);return}
  sure=0;$('reset').textContent='Put all cards back';s.used=[];if(D.length)draw()};
 async function start(old){
- try{localStorage.removeItem('quizbox1');s={...s,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
+ try{localStorage.removeItem('quizbox2');s={...s,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
  if(old&&old.used)s={...s,...old};
  try{const r=await fetch('cards.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json();
   s.cur!==null&&D[s.cur]?show():draw();

@@ -20,23 +20,25 @@ for p in R:
     for c in C:
         r=R[p][c].replace(' ','');assert len(r)==len(d[c]),(p,c,len(r),len(d[c]))
         P[c]+=[(q,a,int(x)) for (q,a),x in zip(d[c],r)]
-for c,v in load('new.txt').items():P[c]+=[(q,a,int(x)) for q,a,x in v]
+for f in('new.txt','hard.txt'):
+  for c,v in load(f).items():P[c]+=[(q,a,int(x)) for q,a,x in v]
 rnd=random.Random(2026);T={}
 print('all',{c:dict(sorted(collections.Counter(x[2] for x in P[c]).items())) for c in C})
-N=120;pick={}
+N=100;Q={4:55,3:29,2:16};pick={}
 for c in C:
     out=[];ans=set()
     for k in (4,3,2):
-        v=[x for x in P[c] if x[2]==k];rnd.shuffle(v)
+        v=[x for x in P[c] if x[2]==k];rnd.shuffle(v);m=0
         for x in v:
             a=x[1].split('(')[0].strip().lower()
-            if len(out)<N and a not in ans:out.append(x);ans.add(a)
+            if m<Q[k] and a not in ans:out.append(x);ans.add(a);m+=1
+        if m<Q[k]:print(c,k,'short',Q[k]-m)
     assert len(out)==N,(c,len(out));rnd.shuffle(out);pick[c]=out
 cards=[[pick[c][i] for c in C] for i in range(N)]
 import re
 W=lambda s:set(re.findall(r'[a-z]{5,}',s.lower()))
 def cost(k):
-    s=sum(x[2] for x in k);l=[x[2] for x in k];z=(s-MEAN)**2+3*(l.count(4)>3)+3*(l.count(2)>2)+4*(4 not in l)
+    s=sum(x[2] for x in k);l=[x[2] for x in k];z=(s-MEAN)**2+3*(l.count(4)>4)+3*(l.count(4)<3)+3*(2 not in l)
     for i in range(6):
         for j in range(6):
             if i!=j and W(k[i][1].split('(')[0])&W(k[j][0]+k[j][1]):z+=5
@@ -48,7 +50,7 @@ for _ in range(60000):
     A,B=cards[a][:],cards[b][:];A[i],B[i]=B[i],A[i];x,y=cost(A),cost(B)
     if x+y<=co[a]+co[b]:cards[a],cards[b]=A,B;co[a],co[b]=x,y
 n=collections.Counter(x[2] for k in cards for x in k);print('used',{k:f'{100*v/N/6:.0f}%' for k,v in sorted(n.items())},'mean',round(MEAN,2))
-print('card totals',dict(sorted(collections.Counter(sum(x[2] for x in k) for k in cards).items())),'hard per card',dict(collections.Counter([x[2] for x in k].count(4) for k in cards)),'clashes',sum(c>=4 for c in co))
+print('card totals',dict(sorted(collections.Counter(sum(x[2] for x in k) for k in cards).items())),'hard per card',dict(collections.Counter([x[2] for x in k].count(4) for k in cards)),'clashes',sum(c>=5 for c in co))
 json_cards=[{'l':'mix','q':[[x[0],x[1]] for x in k]} for k in cards]
 open('/home/claude/quiz/cards.json','w',encoding='utf8').write('[\n'+',\n'.join(json.dumps(c,ensure_ascii=False) for c in json_cards)+'\n]')
 for k in cards[:2]:print([(x[0],x[1],x[2]) for x in k])

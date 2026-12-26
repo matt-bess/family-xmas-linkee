@@ -1,0 +1,130 @@
+@GEO
+What is the capital of Kyrgyzstan? | Bishkek | 4
+Which country spends the forint? | Hungary | 4
+What is the smallest country on the African mainland? | The Gambia | 4
+On which river does Warsaw stand? | The Vistula | 4
+What is the capital of Madagascar? | Antananarivo | 4
+Which English county town stands on the River Medway? | Maidstone | 4
+Which strait separates Tasmania from mainland Australia? | The Bass Strait | 4
+South America has two landlocked countries. One is Bolivia; what is the other? | Paraguay | 4
+What is the highest mountain in South America? | Aconcagua | 4
+Which West African country was formerly called Dahomey? | Benin | 4
+Which sea area was renamed FitzRoy in the Shipping Forecast in 2002? | Finisterre | 4
+What is the main town of Shetland? | Lerwick | 4
+Pierre is the capital of which US state? | South Dakota | 4
+Which country has Angkor Wat on its flag? | Cambodia | 4
+Which river plunges over the Victoria Falls? | The Zambezi | 4
+What was Burkina Faso called until 1984? | Upper Volta | 4
+@ENT
+Who directed The Third Man? | Carol Reed | 4
+Who composed the score for Lawrence of Arabia? | Maurice Jarre | 4
+Who was the first woman to win the Oscar for Best Director? | Kathryn Bigelow | 4
+Who co-wrote Fawlty Towers with John Cleese? | Connie Booth | 4
+Which TV comedy was set in the 4077th? | M*A*S*H | 4
+Which singer was born Gordon Sumner? | Sting | 4
+Who was the Beatles' bass player before Paul McCartney took over? | Stuart Sutcliffe | 4
+Which duo recorded Video Killed the Radio Star? | The Buggles | 4
+Which singer-songwriter was born Declan MacManus? | Elvis Costello | 4
+Which was the first Carry On film, in 1958? | Carry On Sergeant | 4
+Who played old man Steptoe? | Wilfrid Brambell | 4
+In which Stanley Kubrick film does Ryan O'Neal play an 18th-century Irish rogue? | Barry Lyndon | 4
+Who captains Stingray in the Gerry Anderson series? | Troy Tempest | 4
+Which band did Ian Curtis front? | Joy Division | 4
+Who played Compo in Last of the Summer Wine? | Bill Owen | 4
+Which Stephen Sondheim musical includes Send in the Clowns? | A Little Night Music | 4
+Who directed the 1948 Italian film Bicycle Thieves? | Vittorio De Sica | 4
+Which 1980 western was such a flop that it helped sink United Artists? | Heaven's Gate | 4
+Who sang Ode to Billie Joe? | Bobbie Gentry | 4
+Which Miles Davis album is usually named as the best-selling jazz record? | Kind of Blue | 4
+Which instrument did jazz great Charlie Parker play? | The (alto) saxophone | 4
+Which group recorded The Weight, having backed Bob Dylan? | The Band | 4
+Who played Emma Peel in The Avengers on TV? | Diana Rigg | 4
+Who walked out of the sea as Honey Ryder in Dr. No? | Ursula Andress | 4
+In which TV company's newsroom was Drop the Dead Donkey set? | GlobeLink News | 4
+Who played Captain Peacock in Are You Being Served? | Frank Thornton | 4
+Which film is about staging a surefire flop called Springtime for Hitler? | The Producers | 4
+What is the name of the prison in Porridge? | Slade (Prison) | 4
+Who created the TV series The Wire? | David Simon | 4
+Who directed the 1927 science fiction film Metropolis? | Fritz Lang | 4
+In which fictional Scottish town did Dr Finlay practise? | Tannochbrae | 4
+Which real boxer is the subject of Raging Bull? | Jake LaMotta | 4
+@HIS
+Which 1713 treaty gave Britain Gibraltar? | (The Peace of) Utrecht | 4
+Who was king of England immediately before Harold Godwinson? | Edward the Confessor | 4
+Which modern capital stands on the site of the Aztec city of Tenochtitlan? | Mexico City | 4
+Which Roman emperor made Byzantium his capital and gave it his name? | Constantine | 4
+What were the French Protestants protected by the Edict of Nantes called? | Huguenots | 4
+Which former slave led the revolution in what is now Haiti? | Toussaint Louverture | 4
+Which general did President Truman sack during the Korean War? | Douglas MacArthur | 4
+Which Athenian lawgiver was so harsh that his name became an adjective? | Draco | 4
+Which Prussian marshal arrived in time to help Wellington at Waterloo? | Blücher | 4
+Which US president made the Louisiana Purchase? | Thomas Jefferson | 4
+Which liner was torpedoed off Ireland in May 1915? | The Lusitania | 4
+Who was the first Chancellor of West Germany? | Konrad Adenauer | 4
+Who was crowned emperor by the Pope on Christmas Day 800? | Charlemagne | 4
+In which city was the first battle of the Wars of the Roses fought in 1455? | St Albans | 4
+Who was prime minister during the Abdication Crisis? | Stanley Baldwin | 4
+Which 1645 battle was the decisive defeat for Charles I's main army? | Naseby | 4
+Who wrote the 1776 pamphlet Common Sense? | Thomas Paine | 4
+Which mission station did about 150 men defend against the Zulus in 1879? | Rorke's Drift | 4
+Which six Dorset farm workers were transported to Australia in 1834? | The Tolpuddle Martyrs | 4
+@ART
+Who wrote Tristram Shandy? | Laurence Sterne | 4
+In which Sheridan play does Mrs Malaprop mangle her words? | The Rivals | 4
+Who painted Las Meninas? | Diego Velázquez | 4
+Who wrote Candide? | Voltaire | 4
+Who commits the murders in Crime and Punishment? | Raskolnikov | 4
+Who painted The Garden of Earthly Delights? | Hieronymus Bosch | 4
+Who composed the opera Peter Grimes? | Benjamin Britten | 4
+In which fictional county did Anthony Trollope set The Warden? | Barsetshire | 4
+Who painted The Arnolfini Portrait? | Jan van Eyck | 4
+Which is Shakespeare's shortest play? | The Comedy of Errors | 4
+Who wrote Things Fall Apart? | Chinua Achebe | 4
+What number is Beethoven's Pastoral Symphony? | Six | 4
+Which architect designed the Cenotaph in Whitehall? | Edwin Lutyens | 4
+Who is the scheming heroine of Vanity Fair? | Becky Sharp | 4
+Who wrote The Rime of the Ancient Mariner? | Samuel Taylor Coleridge | 4
+@SCI
+Which metal has the chemical symbol Sn? | Tin | 4
+Which planet was discovered in 1846, after its position had been worked out by maths? | Neptune | 4
+What is the medical name for the collarbone? | The clavicle | 4
+Which vitamin is also called riboflavin? | B2 | 4
+What does an entomologist study? | Insects | 4
+Which part of a flower produces the pollen? | The anther (accept stamen) | 4
+Which non-metal element is a liquid at room temperature? | Bromine | 4
+What is the SI unit of pressure? | The pascal | 4
+Who worked out the three laws of planetary motion? | Johannes Kepler | 4
+What is a young eel called? | An elver | 4
+What is a male swan called? | A cob | 4
+Which is the world's largest desert, if you count cold ones? | Antarctica | 4
+At the end of which geological period did the dinosaurs die out? | The Cretaceous | 4
+Which chemist invented a safety lamp for miners in 1815? | Humphry Davy | 4
+Which acid is named after the ants that produce it? | Formic acid | 4
+Which organ makes bile? | The liver | 4
+What is the most abundant element in the Earth's crust? | Oxygen | 4
+@SPO
+Whom did Bobby Fischer beat to become world chess champion in 1972? | Boris Spassky | 4
+Who is the only goalkeeper to have won the men's Ballon d'Or? | Lev Yashin | 4
+Which was the first British club to win the European Cup? | Celtic | 4
+How many hoops are there on a standard English croquet lawn? | Six | 4
+Which golf course has a stretch called Amen Corner? | Augusta (National) | 4
+Which jockey won the Derby a record nine times? | Lester Piggott | 4
+Who was the first to hit six sixes in an over in first-class cricket, in 1968? | Garfield (Garry) Sobers | 4
+Which cricketer finished with a Test batting average of 99.94? | Don Bradman | 4
+From which Italian region does Barolo wine come? | Piedmont | 4
+Which playing card is known as the Curse of Scotland? | The nine of diamonds | 4
+Who won a "Golden Slam" in 1988: all four tennis majors plus Olympic gold? | Steffi Graf | 4
+Which spirit is the base of a Sidecar? | Cognac (brandy) | 4
+Which martial art did Jigoro Kano found? | Judo | 4
+What does the name of the pastry mille-feuille mean? | A thousand leaves (or sheets) | 4
+How long, in metres, is a standard Olympic rowing course? | 2,000 | 4
+Who is the only driver to have won the Formula 1 title posthumously? | Jochen Rindt | 4
+Which game is traditionally played with 144 tiles? | Mahjong | 4
+Who scored the first ever Premier League goal? | Brian Deane | 4
+Which sheep's cheese goes into a traditional Roman carbonara? | Pecorino | 4
+Which club won the first FA Cup in 1872? | Wanderers | 4
+Which number sits between 20 and 18 on a dartboard? | 1 | 4
+In which Swiss resort is the Cresta Run? | St Moritz | 4
+Who captained the Hungarian side that beat England 6-3 at Wembley in 1953? | Ferenc Puskás | 4
+Which flower gives us saffron? | The crocus | 4
+Which Scot won three Formula 1 world titles between 1969 and 1973? | Jackie Stewart | 4
