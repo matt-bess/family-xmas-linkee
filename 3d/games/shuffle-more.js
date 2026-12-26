@@ -3,7 +3,7 @@
      star   Nearest the star: a star lands somewhere new every round. Nearest to it scores 3, and each other one nearer than their best scores 1
      row    Three in a row: stop in a square and it's yours, until they stop in it. Get three in a line
      last   Last one standing: everybody for themselves, one stone each. Off the board, or furthest from the end, and you lose a bauble */
-import { B, YF, XM, GY, Game, shoot, speed, pTo } from "./shuffle-rules.js?v=20261224-31";
+import { B, YF, XM, GY, Game, shoot, speed, pTo } from "./shuffle-rules.js?v=test-1798286791";
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, on = p => p.on === 1;
 
 /* every kind of game has: rank(S) who'd count now; good(S, side) how pleased a side would be, for the computer player; aims(S, side, rnd) places

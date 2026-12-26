@@ -3,6 +3,10 @@ const buzzHap=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function setAccent(hex){const h=String(hex||"#19b0e6"),n=parseInt(h.slice(1),16),r=[n>>16&255,n>>8&255,n&255],dark=r[0]+r[1]+r[2]<150,s=(dark?[74,88,98]:r).join(),st=document.documentElement.style;if(st.getPropertyValue("--tcr")!==s){st.setProperty("--tcr",s);st.setProperty("--tc",h)}}
 const rcr=t=>{const n=parseInt(tcol(t).slice(1),16),r=[n>>16&255,n>>8&255,n&255];return r[0]+r[1]+r[2]<150?"74,88,98":r.join()};
 let iceGone=null,wasMine=false;
+/* the LINKEE button wakes up a moment after question 1 does. Before that there's nothing to have got, and thumbs are still busy throwing sprouts
+   from the "Have a play" screen that's just folded away underneath them (Matt, 26 Dec) */
+const BZH={k:"",at:0,t:0,ms:900};
+function bzHold(){if(!live())return false;const q=G.phase==="q"&&(G.shown|0)>0;if(!q)return true;if(BZH.k!==dk()){BZH.k=dk();BZH.at=(G.shown|0)>1?0:Date.now();clearTimeout(BZH.t);if(BZH.at)BZH.t=setTimeout(draw,BZH.ms+20)}return Date.now()-BZH.at<BZH.ms}
 function updTeam(){
   TABS.forEach(([k])=>{const b=document.querySelector(`[data-tab="${k}"]`);b.classList.toggle("on",tab===k);b.setAttribute("aria-pressed",tab===k)});
   $("#tplay").hidden=tab!=="play";$("#tcards").hidden=tab!=="cards";$("#tboard").hidden=tab!=="board";$("#dock").hidden=tab!=="play";
@@ -10,9 +14,9 @@ function updTeam(){
   $("#status").textContent=statusText();
   const b=$("#buzz"),t=me&&G?.teams?.[me.id],w=$("#bzw");
   const out=!!(t&&G.out.includes(me.id)),mine=!!G&&G.buzzer===me?.id&&live(),qp=(G?.queue||[]).indexOf(me?.id),sent=!!G&&myBuzz===dk()&&!mine&&qp<0&&!out;
-  b.disabled=!(t&&canBuzz(me.id)&&myBuzz!==dk());
+  const hold=bzHold();b.disabled=!(t&&canBuzz(me.id)&&myBuzz!==dk())||hold;
   const between=G?.phase==="won"||G?.phase==="dead",lv=live();
-  const cap=between?`Next card incoming${dots}`:mine?"You're up!":lv&&qp>=0?`You're ${ord(qp+2)} in line`:lv&&sent?`Buzzing${dots}`:lv&&out?"Frozen out":!lv?(G?.phase==="over"?"Game over":"Waiting for a card"):G?.buzzer?"Hit it to join the queue":"Hit it when you've got the link";
+  const cap=between?`Next card incoming${dots}`:mine?"You're up!":lv&&qp>=0?`You're ${ord(qp+2)} in line`:lv&&sent?`Buzzing${dots}`:lv&&out?"Frozen out":!lv?(G?.phase==="over"?"Game over":"Waiting for a card"):hold?"Wait for question 1…":G?.buzzer?"Hit it to join the queue":"Hit it when you've got the link";
   if($("#bcap").dataset.h!==cap){$("#bcap").innerHTML=cap;$("#bcap").dataset.h=cap}
   const st=lv&&out?"ice":lv&&(mine||sent||qp>=0)?"held":b.disabled?"idle":"live";if(w.dataset.s!==st){w.dataset.s=st;w.classList.remove("ice","held","idle","live");w.classList.add(st)}
   const bl=mine?"You're up!":qp>=0&&lv?ord(qp+2)+" in line":"LINKEE!";if(b.textContent!==bl)b.textContent=bl;

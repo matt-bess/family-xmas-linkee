@@ -18,7 +18,7 @@ function sgSub(){if(SG.sub||!db)return;SG.sub=true;listen(db.doc("voices/z_tv"),
 /* ----- the TV ----- */
 function sgTick(){verTick();if(role!=="board"){if(SG.el)sgShut(false);return}
   /* (what another screen says it's doing is its own business: this one only does what the phones ask) */
-  if(SG.ask&&(gReady||window.DEMO)){const{d,first}=SG.ask,oth=!!d.tv&&d.by!==TVID;SG.ask=null;SG.seen=d.at;if(d.show!=="games"){if(oth)SG.oat=0;else{SG.nx=0;sgShut(true)}}else if(oth&&!first){SG.nx=0;SG.oat=Date.now()}else if(!SG.el&&!(Date.now()-(SG.oat||0)<20000)&&!(first&&Math.abs(Date.now()-d.at)>150000)&&(d.force||sgFree()&&!rvPh()))sgWant(d)}
+  if(SG.ask&&(gReady||window.DEMO)){const{d,first}=SG.ask,oth=!!d.tv&&d.by!==TVID;SG.ask=null;SG.seen=d.at;if(d.show!=="games"){if(oth)SG.oat=0;else{SG.nx=0;sgShut(true)}}else if(oth&&!first){SG.nx=0;SG.oat=Date.now()}else if(!SG.el&&!(Date.now()-(SG.oat||0)<20000)&&!(first&&Math.abs(Date.now()-d.at)>150000)&&(d.force||sgFree()&&!rvPh()))sgWant(d);else if(SG.el&&d.sw&&!oth&&d.g&&d.g!==SG.g){SG.g=d.g;try{SG.el.contentWindow?.postMessage({lk:"game",g:d.g,by:String(d.who||"").slice(0,30)},location.origin)}catch(e){}sgPut({show:"games",g:d.g,tv:1})}}
   if(SG.el&&SG.key!==sgKey())sgShut(true)}
 /* the game can be open as the TV in more than one place (a forgotten tab, say), and only one of them can have the side games. The one that
    fills its screen goes straight in. One in a window waits a moment to see if another screen has them, and a tab nobody's looking at waits longer */
@@ -41,8 +41,9 @@ addEventListener("message",e=>{const f=SG.el;if(!f||e.source!==f.contentWindow||
   else if(k==="full")try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){}});
 
 /* ----- phones ----- */
-function sgRow(){if(rvPh()||!sgFree()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn(),g=on&&SG.d.g==="double"?"single":SG.d?.g;
-  return`<section class="sgr${on?" on":""}"><h3>${on?"On the TV now":"Side games"} <small>${on?"tap to join in":role==="host"?"to play on this phone":"while you wait"}</small></h3><div data-n="${SGL.length}">${SGL.map(([k,n,s,i])=>`<button type="button" data-act="sggo" data-v="${k}" class="${on&&k===g?"now":""}"><img src="ui/g-${i}.webp" alt=""><b>${n}</b><span>${s}</span></button>`).join("")}</div></section>`}
+const sgChg=()=>`<button type="button" class="linkb sgchg" data-act="tvsw">Change what's on the TV</button>`;
+function sgRow(){if(rvPh()||role!=="team"&&role!=="host"||!gReady&&!window.DEMO)return"";const on=sgOn();/* a quiz is under way, but the TV's on something else */if(!sgFree())return on&&role==="team"?`<section class="sgr on"><h3>The TV's on a side game</h3>${sgChg()}</section>`:"";const g=on&&SG.d.g==="double"?"single":SG.d?.g;
+  return`<section class="sgr${on?" on":""}"><h3>${on?"On the TV now":"Side games"} <small>${on?"tap to join in":role==="host"?"to play on this phone":"while you wait"}</small></h3><div data-n="${SGL.length}">${SGL.map(([k,n,s,i])=>`<button type="button" data-act="sggo" data-v="${k}" class="${on&&k===g?"now":""}"><img src="ui/g-${i}.webp" alt=""><b>${n}</b><span>${s}</span></button>`).join("")}</div>${on?sgChg():""}</section>`}
 /* which version everybody should be on. The question master's page says so as soon as it's open, and every other screen follows. (Saving the
    game says so too, but after a refresh the next save could be a long time coming, and a TV would sit there on the old one) */
 const VER={b:null,on:false,said:false};
@@ -57,6 +58,10 @@ async function sgLeave(g,id){if(SG.off)return;SG.off=true;const p=id&&PPL[id],n=
   if(!sgOn())await Promise.race([sgPut({show:"games",g}),new Promise(r=>setTimeout(r,1200))]);setTimeout(()=>{location.href="games.html?g="+g+"&b="+BUILD+"#play"},280)}
 addEventListener("pageshow",e=>{if(e.persisted&&SG.off)location.reload()});
 /* the question master can put either one on the TV whenever he likes */
+/* anybody can change what's on the TV, from whatever they're looking at: a list, and two taps on the one they want (Matt, 26 Dec) */
+function tvSheet(){$("#sgw")?.remove();const g=SG.d?.g==="double"?"single":SG.d?.g,d=document.createElement("div");d.id="sgw";d.innerHTML=`<div class="panel sgw tvs"><h2>Change the TV</h2><p>Tap twice on what you want. It changes for everybody.</p><div>${[["linkee","Linkee"],...SGL].map(([k,n,s,i])=>`<button type="button" data-act="tvgo" data-v="${k}" ${sgOn()&&k===g?"disabled":""}>${k==="linkee"?letImg("L"):`<img src="ui/g-${i}.webp" alt="">`}<b data-n="${n}">${n}</b>${sgOn()&&k===g?"<small>on now</small>":""}</button>`).join("")}</div><button type="button" class="linkb" data-act="sgx">Leave it as it is</button></div>`;document.body.appendChild(d);fx("pop")}
+function tvGo(v){const b=document.querySelector(`#sgw [data-v="${v}"]`),t=Date.now();if(!b)return;if(!(SG.arm===v&&t-SG.armAt<3000)){SG.arm=v;SG.armAt=t;document.querySelectorAll("#sgw b[data-n]").forEach(e=>{e.textContent=e.dataset.n;e.parentNode.classList.remove("arm")});const e=b.querySelector("b");e.textContent="Tap again";b.classList.add("arm");setTimeout(()=>{if(SG.arm===v&&Date.now()-SG.armAt>2900&&e.isConnected){e.textContent=e.dataset.n;b.classList.remove("arm");SG.arm=""}},3000);buzzHap(20);return}
+  SG.arm="";$("#sgw")?.remove();buzzHap([30,30,60]);const who=hbNames(me?padPeople():HB.me),n=v==="linkee"?"Linkee":SGL.find(x=>x[0]===v)?.[1];sgPut(v==="linkee"?{show:"linkee",who}:{show:"games",g:v,sw:1,force:1,who});SG.d=v==="linkee"?{show:"linkee",at:Date.now()}:{show:"games",g:v,at:Date.now()};draw();toast(v==="linkee"?"Back to Linkee!":n+" is on its way. Tap it to join in.")}
 const sgSwitch=()=>`On the TV <button class="chip ${sgOn()?"":"on"}" data-act="sgtv" data-v="linkee">Linkee</button> <button class="chip ${sgOn()?"on":""}" data-act="sgtv" data-v="games">Side games</button><br>`;
-function sideClick(a,v){switch(a){case"sggo":sgGo(v);return true;case"sgme":{const i=v.indexOf(":");sgLeave(v.slice(0,i),v.slice(i+1));return true}case"sgx":$("#sgw")?.remove();return true;
+function sideClick(a,v){switch(a){case"sggo":sgGo(v);return true;case"sgme":{const i=v.indexOf(":");sgLeave(v.slice(0,i),v.slice(i+1));return true}case"tvsw":tvSheet();return true;case"tvgo":tvGo(v);return true;case"sgx":$("#sgw")?.remove();return true;
   case"sgtv":sgPut(v==="games"?{show:"games",g:SG.d?.g||"single",force:1}:{show:"linkee"});SG.d={show:v,g:SG.d?.g||"single",at:Date.now()};draw();return true}return false}

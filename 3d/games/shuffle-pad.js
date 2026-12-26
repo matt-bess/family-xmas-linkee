@@ -1,7 +1,7 @@
 /* shuffle-pad.js: a player's phone at the shuffleboard. The stone's under your thumb: slide it left or right to line it up (it moves on the TV as
    well), then flick it up the screen. How fast the flick is, is how hard it goes; and if the flick curves, so does the stone (Matt, 24 Dec: "the spin
    should be to do with the flick"). Only the finished shot has to reach the TV, so it works just as well on a slow connection. */
-import { reach, steady, pTo, curl, GOOD, GY, B } from "./shuffle-rules.js?v=20261224-31";
+import { reach, steady, pTo, curl, GOOD, GY, B } from "./shuffle-rules.js?v=test-1798286791";
 export function pad(P, def) {
   const g = {}, { esc, clamp, now, me } = P, EMB = ['<g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none">' + [0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a})" d="M0 0V-40M0-21l-12-11M0-21l12-11"/>`).join("") + "</g>", '<path fill="#fff" d="M0-44 12-14 43-14 18 6 27 37 0 18-27 37-18 6-43-14-12-14z"/>', '<path fill="#fff" d="M0 40C-63-4-34-44 0-15 34-44 63-4 0 40z"/>', '<path fill="#fff" d="M0-44 35 4H17L40 38H-40L-17 4H-35z"/>'];
   let el = null, S = null, x = 0, y = 0, spin = 0, mine = false, n = 0, gone = 0, sent = 0, sentAt = 0, sig = "", drag = null, raf = 0, rot = 0, lastP = null, res = null, tm = [], seen = 0, vx = 0;
@@ -16,7 +16,7 @@ export function pad(P, def) {
     <details class="card shr"><summary>How to play</summary><ul>${RULES[gm].map(t => `<li>${t}</li>`).join("")}</ul></details>` };
 
   /* ---------- playing ---------- */
-  g.play = s => { S = s; clearT(); mine = false; sig = ""; res = null; const t = Math.max(0, s.you.t | 0), c = s.you.col; gm = (s.sh || {}).gm || "regular"; P.root.innerHTML = `<div class="shp1" style="--c:${c}"><div class="sht"><b id="shsc"></b><i id="shlf"></i><button data-a="quit" aria-label="Stop playing">×</button></div>
+  g.play = s => { S = s; clearT(); mine = false; sig = ""; res = null; const t = Math.max(0, s.you.t | 0), c = s.you.col; gm = (s.sh || {}).gm || "regular"; P.root.innerHTML = `<div class="shp1" style="--c:${c}"><div class="sht"><b id="shsc"></b><i id="shlf"></i><button class="tvq" data-a="tvsw" aria-label="Change what's on the TV"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 4 4-4"/></svg></button><button data-a="quit" aria-label="Stop playing">×</button></div>
       <div class="shg" id="shg"><div class="shb"><div class="shwd"></div><div class="shlt"></div><div class="shstp"><span>Let go before the stripes</span></div></div><svg class="shl" id="shl"><path id="shpa" fill="none"/></svg><div class="shh1" id="shh"><s></s><s></s><s></s></div><div class="shst" id="shst"><u class="shsd"></u><u class="shrg"></u><u class="shcp"><svg viewBox="-50 -50 100 100">${EMB[t % 4]}</svg></u><u class="shgl"></u></div><div class="shgau g-${gm}" id="shga"><em></em><em class="z1"></em><em class="z2"></em><em class="z3"></em><em class="zo"></em><b id="shgs"></b><i></i></div><div class="shmsg" id="shm"></div></div>
       <div class="shs1" id="shs1"><svg viewBox="0 0 40 40" class="l"><path d="M27 35C30 21 25 12 13 10M20 3l-8 7 8 7"/></svg><p id="shsp"></p><svg viewBox="0 0 40 40" class="r"><path d="M13 35C10 21 15 12 27 10M20 3l8 7-8 7"/></svg></div>
       <div class="shw1" id="shw"></div></div>`; el = $(".shp1"); marks(); spin = 0; x = 0; lay(); g.state(s); cancelAnimationFrame(raf); frame() };

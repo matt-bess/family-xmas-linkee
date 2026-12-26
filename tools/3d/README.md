@@ -199,3 +199,10 @@ the board or furthest from the end). Which of them are offered is the `"more"` l
 - The landlady: **Pocket TTS by Kyutai**, Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/), copying a made-up voice mixed from two of
   Kokoro's. The room was added afterwards.
 - Voice of the umpire: Kokoro TTS, Apache 2.0. 3D: three.js, MIT. Fonts: Oswald and Gochi Hand, SIL Open Font Licence.
+
+## 26 December: changing the TV, making themselves at home, new toys
+
+- **Changing the TV.** Every screen on a phone in the side games has "Change the TV" (a little TV beside the × while playing), and so does Linkee's own page while the side games are on. Two taps on a game, or on Linkee, and it changes for everybody. `sheet()` in `games/pad.js`, `change()` in `games/tv.js`, `tvSheet()` and `tvGo()` in `side.js`; `voices/z_tv` has `sw: 1` when it's a swap. Tests: `gs-change.js`, `w117.mjs`.
+- **The LINKEE button sleeps** until 0.9 seconds after question 1 appears (`bzHold()` in `logic.js`), so a thumb that was throwing sprouts can't buzz. Test: `w116.mjs`.
+- **Making themselves at home** (`b9-idle.js`). After half a minute with nobody arriving, somebody sits in the armchair with Marley on their lap, and two others play a guess-the-face game on the rug (our own boards and faces). Test: `w115.mjs` (`N=7` for more people).
+- **Marley's toys** (`toys` in `b3-marley.js`): his ball, a light-up football and a soft carrot. `icons.mjs` makes the pictures for the buttons.
