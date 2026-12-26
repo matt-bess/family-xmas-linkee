@@ -28,9 +28,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 h1{font-size:23px;line-height:1.1;margin:0;font-weight:700}
 #left{font-size:16px;color:var(--soft)}
-#lv{display:flex;gap:4px}
-#lv button{flex:1;min-height:44px;color:var(--soft);border-bottom:2px solid #ffffff2b}
-#lv [aria-pressed=true]{color:#fff;font-weight:800;border-color:#fff}
 #deck{position:relative;flex:1;display:flex;perspective:1500px;margin-bottom:4px}
 .stock{background:linear-gradient(#faf9f5b8 0 0),#faf9f5 url(art/paper.webp);border-radius:5px}
 .under{position:absolute;inset:0;transform:rotate(-.5deg) translate(-1px,3px);box-shadow:0 10px 22px #000a,0 2px 4px #0008}
@@ -58,17 +55,15 @@ footer p{margin:6px 0 8px}
 #reset{background:#3a3a40;border-radius:8px;padding:0 16px}
 </style>
 <header><h1>Family quiz box</h1><span id="left" aria-live="polite">Opening the box…</span></header>
-<div id="lv"></div>
 <section id="deck"><div class="stock under"></div><div id="card" class="stock"><p id="side" aria-live="polite"><span id="hint">Dealing a card</span><span id="no"></span></p><div id="rows"></div></div></section>
 <div class="row"><button id="flip" class="btn main">Turn it over</button><button id="next" class="btn">Next card</button></div>
 <footer><details><summary id="opt">Options</summary><p>How many phones are dealing cards? Give each phone its own number and no card comes up twice.</p><div class="seg" id="pn" role="group" aria-label="Number of phones dealing"></div><div id="pw"><p>This phone is number</p><div class="seg" id="pp" role="group" aria-label="This phone's number"></div></div><button id="reset">Put all cards back</button><p>Used cards stay out until the box runs dry. This phone remembers them.</p></details></footer>
 </main>
 <script>
 {
-const $=i=>document.getElementById(i),K='quizbox1',M=()=>D.map((_,i)=>i).filter(i=>D[i].l===s.level).filter((_,k)=>k%s.n===s.p);
+const $=i=>document.getElementById(i),K='quizbox2',M=()=>D.map((_,i)=>i).filter((_,k)=>k%s.n===s.p);
 const C=[['Geography','#1f5fbf','#fff'],['Entertainment','#c92c78','#fff'],['History','#f2bd13','#2b2018'],['Arts and literature','#74441f','#fff'],['Science and nature','#1c7f45','#fff'],['Sport and leisure','#c74e0b','#fff']];
-const LV=[['easy','Easier'],['classic','Classic'],['tough','Fiendish']];
-let D=[],s={level:'classic',used:[],cur:null,cat:null,open:false,n:1,p:0},sure=0;
+let D=[],s={used:[],cur:null,cat:null,open:false,n:1,p:0},sure=0;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let busy=false;
@@ -85,7 +80,6 @@ function draw(){
 }
 function show(){
  const n=M().filter(i=>!s.used.includes(i)).length,k=s.open?1:0;
- $('lv').innerHTML=LV.filter(l=>D.some(d=>d.l===l[0])).map(l=>`<button data-l="${l[0]}" aria-pressed="${l[0]===s.level}">${l[1]}</button>`).join('');
  $('left').textContent=n+(n===1?' card left':' cards left');
  const seg=(id,n,on)=>$(id).innerHTML=Array.from({length:n},(_,i)=>`<button data-v="${i}" aria-pressed="${i===on}">${i+1}</button>`).join('');
  seg('pn',4,s.n-1);seg('pp',s.n,s.p);$('pw').hidden=s.n===1;$('opt').textContent=s.n>1?`Options (phone ${s.p+1} of ${s.n})`:'Options';
@@ -99,17 +93,15 @@ function show(){
 $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;s.cat=s.cat===i?null:i;show();$('rows').children[i].focus({preventScroll:true})};
 $('flip').onclick=()=>{if(D.length)move('out','in',()=>{if(!s.open)$('deck').style.minHeight=$('deck').offsetHeight+'px';s.open=!s.open;show()})};
 $('next').onclick=()=>{if(D.length)move('off','deal',draw)};
-$('lv').onclick=e=>{const l=e.target.dataset.l;if(l&&l!==s.level){move('off','deal',()=>{s.level=l;draw()})}};
 const split=(n,p)=>{s.n=n;s.p=p;if(M().includes(s.cur))show();else draw()};
 $('pn').onclick=e=>{const v=e.target.dataset.v;if(v&&D.length)split(+v+1,Math.min(s.p,+v))};
 $('pp').onclick=e=>{const v=e.target.dataset.v;if(v&&D.length)split(s.n,+v)};
 $('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to confirm';setTimeout(()=>{sure=0;$('reset').textContent='Put all cards back'},3000);return}
  sure=0;$('reset').textContent='Put all cards back';s.used=[];if(D.length)draw()};
 async function start(old){
- try{s={...s,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
+ try{localStorage.removeItem('quizbox1');s={...s,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
  if(old&&old.used)s={...s,...old};
  try{const r=await fetch('cards.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json();
-  if(!M().length)s.level=D[0].l;
   s.cur!==null&&D[s.cur]?show():draw();
  }catch(e){$('left').textContent="Cards didn't load. Refresh to try again."}
 }
