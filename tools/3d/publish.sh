@@ -10,7 +10,7 @@ for try in 1 2 3; do
   # which halves have changed, and what their next build numbers are
   next() { python3 - "$1" "$2" <<'E'
 import re,sys,subprocess
-f,pat=sys.argv[1:];t=subprocess.run(['git','show','origin/main:'+f],capture_output=True,text=True).stdout;n=[(int(a),int(b)) for a,b in re.findall(pat,t)];a,b=max(n);print(f'{a}-{b+1}')
+f,pat=sys.argv[1:];t=subprocess.run(['git','show','origin/main:'+f],capture_output=True,text=True).stdout;n=[(int(a),int(b)) for a,b in re.findall(pat,t)];a,b=max(n or [(20261224,40)]);print(f'{a}-{b+1}')
 E
   }
   CH=$(git diff --name-only $BASE HEAD); L=-; S=""
@@ -20,7 +20,7 @@ E
   # never the original game, never anybody's name
   [ "$(sha256sum index.html | cut -c1-12)" = 964758f440a7 ] || { echo "The original page (index.html) has changed. Put it back: git checkout origin/main -- index.html"; exit 1; }
   if git diff --name-only $BASE | grep -v '^3d/\|^tools/3d/'; then echo "Those files are outside 3d/ and tools/3d/, and mustn't change."; exit 1; fi
-  if grep -rIlE "figs\.json|claude/faces|mnt/user-data|elaine|ellery|agatha|amanda" 3d tools/3d --exclude=publish.sh; then echo "Family names mustn't go on the public site."; exit 1; fi
+  if grep -rIliE "figs\.json|claude/faces|mnt/user-data|elaine|ellery|agatha|amanda|\b(jay|alan)\b" 3d tools/3d --exclude=publish.sh; then echo "Family names mustn't go on the public site."; exit 1; fi
   $G add -A 3d tools/3d; if ! git diff --cached --quiet; then $G commit -qm "Build: Linkee $L, side games ${S:--}"; fi
   if git push -q origin HEAD:main; then echo "Published. Linkee: $L  side games: ${S:--}  ($(git rev-parse --short HEAD))"; exit 0; fi
 done

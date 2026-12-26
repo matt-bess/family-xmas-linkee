@@ -60,7 +60,7 @@ r('  const el=$("#card"),front=$("#cfront");if(role!=="board"||!el||!front)retur
 # the 3D card does its own dealing and turning, so skip the flat animation there; phones keep the answers up a bit longer
 r('if(!calm()){el.classList.remove("deal")','if(!calm()&&built!=="board3"){el.classList.remove("deal")')
 r('setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},4200);','setTimeout(()=>{if(wonFx.round===key){wonFx.stage=1;draw()}},role==="team"?6600:role==="board"?G.reveal?.fin?3000:1800:4200);if(role==="board"&&G.reveal?.fin)setTimeout(()=>{if(wonFx.round===key){wonFx.stage=2;draw()}},G.cr?14500:10000);'); r('setTimeout(()=>{if(deadFx.round===key){deadFx.stage=1;draw()}},4200)','setTimeout(()=>{if(deadFx.round===key){deadFx.stage=1;draw()}},role==="board"&&G.reveal?.fin?4200:6000);if(saw&&role==="board"&&G.reveal?.fin)setTimeout(()=>{if(deadFx.round===key){deadFx.stage=2;draw()}},11200)')
-# the answers stay on the TV until the next card (Matt and Alan, 26 Dec). A family photo has its few seconds first, then the answers come back
+# the answers stay on the TV until the next card (Matt, 26 Dec). A family photo has its few seconds first, then the answers come back
 r('const backTurn=live&&G.phase==="won"&&wonFx.round===key&&wonFx.stage>=1;','const backTurn=live&&G.phase==="won"&&wonFx.round===key&&wonFx.stage>=1&&(role!=="board"||wonFx.stage===1&&!!G.reveal?.fin);el._fly=role==="board"&&live&&G.phase==="won"&&wonFx.round===key&&wonFx.stage>=1;')
 r('deadFx.round===key&&deadFx.stage>=1),turned','deadFx.round===key&&deadFx.stage===1),turned')
 r('wonFx={round:key,stage:saw?0:1};','wonFx={round:key,stage:saw?0:role==="board"?2:1};'); r('deadFx={round:key,stage:saw?0:1};','deadFx={round:key,stage:saw?0:role==="board"?2:1};')

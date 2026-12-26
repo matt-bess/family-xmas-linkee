@@ -11,4 +11,4 @@ if [ -n "$1" ] && [ "$1" != - ]; then
   for f in show gift people dog; do node --input-type=module --check < $D/$f.js; done
   python3 build_page.py "$1"
 fi
-if [ -n "$2" ]; then for f in games/*.js; do node --input-type=module --check < $f || { echo "a mistake in $f"; exit 1; }; done; python3 games/build_games.py "$2"; fi
+if [ -n "$2" ] && [ "$2" != - ]; then for f in games/*.js; do node --input-type=module --check < $f || { echo "a mistake in $f"; exit 1; }; done; python3 games/build_games.py "$2"; fi

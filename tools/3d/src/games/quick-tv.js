@@ -1,4 +1,4 @@
-/* quick-tv.js: Quick Shot as a game of its own, in The Marley Arms (Agatha, 26 Dec). A question comes up with a countdown under it (Jay). First to buzz on
+/* quick-tv.js: Quick Shot as a game of its own, in The Marley Arms (26 Dec). A question comes up with a countdown under it. First to buzz on
    their phone says the answer out loud, and the others, who've got it on their phones, say whether it's right. Right slides one of your coins away.
    No coins left? Your next right answer wins the shot. The questions are Linkee's own Quick Shot ones, in quick.json. */
 import { createPub, T, PI, clamp, lerp, rnd } from "./shuffle-scene.js";
